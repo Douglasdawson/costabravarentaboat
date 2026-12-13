@@ -22,6 +22,7 @@ import { registerShopRoutes } from "./shop";
 import { registerAdminShopRoutes } from "./admin-shop";
 import { registerDiscountRoutes } from "./discounts";
 import { registerCampaignRoutes } from "./campaigns";
+import { registerSiteAccountRoutes } from "./site-accounts";
 import { registerImageResizeRoutes } from "./imageResize";
 import { registerTenantRoutes } from "./tenant";
 import { registerNewsletterRoutes } from "./newsletter";
@@ -90,6 +91,7 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
   registerAdminShopRoutes(app);
   registerDiscountRoutes(app);
   registerCampaignRoutes(app);
+  registerSiteAccountRoutes(app);
   registerImageResizeRoutes(app);
   registerTenantRoutes(app);
   registerNewsletterRoutes(app);

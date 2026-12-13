@@ -2422,3 +2422,61 @@ export async function sendCrmSenalClientConfirmation(
   }
 }
 
+
+// ===== SITE ACCOUNT: ACCESS LINK =====
+
+const ACCOUNT_LINK_STRINGS: Record<string, { subject: string; title: string; intro: (n: string) => string; cta: string; expires: string; ignore: string }> = {
+  es: {
+    subject: "Tu enlace de acceso a Costa Brava Rent a Boat",
+    title: "Confirma tu correo y entra",
+    intro: (n) => `Hola ${n}, pulsa el botón para confirmar tu correo y entrar en tu cuenta.`,
+    cta: "Entrar en mi cuenta",
+    expires: "El enlace sirve una sola vez y caduca en 1 hora.",
+    ignore: "Si no has sido tú, ignora este mensaje: nadie entrará sin el enlace.",
+  },
+  en: {
+    subject: "Your sign-in link for Costa Brava Rent a Boat",
+    title: "Confirm your email and sign in",
+    intro: (n) => `Hi ${n}, press the button to confirm your email and sign in to your account.`,
+    cta: "Go to my account",
+    expires: "The link works once and expires in 1 hour.",
+    ignore: "If this wasn't you, ignore this message: nobody can get in without the link.",
+  },
+};
+
+export async function sendAccountLinkEmail(input: {
+  to: string;
+  firstName: string;
+  url: string;
+  lang: string;
+}): Promise<EmailResult> {
+  if (!initSendGrid()) {
+    logger.info("SendGrid not configured, skipping account link email");
+    return { success: false, error: "SendGrid not configured" };
+  }
+  const s = ACCOUNT_LINK_STRINGS[input.lang] ?? ACCOUNT_LINK_STRINGS.es;
+  const name = emailEsc(input.firstName);
+  const content = `
+    ${emailHeading(emailEsc(s.title), 1)}
+    ${emailParagraph(s.intro(name))}
+    ${emailButton({ href: input.url, label: emailEsc(s.cta) })}
+    ${emailParagraph(emailEsc(s.expires))}
+    ${emailParagraph(emailEsc(s.ignore))}
+  `;
+  try {
+    await sendgridBreaker.call(() => sgMail.send({
+      to: input.to,
+      from: { email: getFromEmail(), name: "Costa Brava Rent a Boat" },
+      replyTo: { email: "info@costabravarentaboat.com", name: "Costa Brava Rent a Boat" },
+      subject: s.subject,
+      html: emailWrapper(content, s.intro(name), input.lang),
+      text: `${s.title}\n\n${s.intro(input.firstName)}\n${input.url}\n\n${s.expires}\n${s.ignore}`,
+    }));
+    logger.info("[Email] Account link sent");
+    return { success: true };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Unknown error";
+    logger.error("[Email] Error sending account link", { error: message });
+    return { success: false, error: message };
+  }
+}

@@ -1,4 +1,4 @@
-import { useState, useEffect, useId, useRef, useSyncExternalStore, type CSSProperties } from "react";
+import { lazy, Suspense, useState, useEffect, useId, useRef, useSyncExternalStore, type CSSProperties } from "react";
 import { UserCircle, Sun, Moon, ShoppingBag, ChevronDown } from "lucide-react";
 import LogoCostaBravaSVG from "@/components/icons/LogoCostavaBravaSVG";
 import { useLocation, Link } from "wouter";
@@ -8,7 +8,9 @@ import { useLanguage } from "@/hooks/use-language";
 import { getSlugForPage } from "@shared/i18n-routes";
 import { ACTIVITATUM_GUIDE_PATH, activitatumUrl } from "@shared/activitatumLinks";
 import { openActiviframe } from "@/lib/activiframe";
-import { useAuth } from "@/hooks/useAuth";
+import { useSiteAccount } from "@/hooks/useSiteAccount";
+
+const AuthDialog = lazy(() => import("@/components/account/AuthDialog"));
 import { useBookingModal } from "@/hooks/bookingModalContext";
 import { trackBookingFormOpen } from "@/utils/analytics";
 import { useTheme } from "@/hooks/use-theme";
@@ -75,7 +77,8 @@ export default function Navigation({ cartCount = 0, onCartClick }: NavigationPro
   const [, setLocation] = useLocation();
   const t = useTranslations();
   const { language, localizedPath } = useLanguage();
-  const { isAuthenticated } = useAuth();
+  const { account } = useSiteAccount();
+  const [authOpen, setAuthOpen] = useState(false);
   const { openBookingModal } = useBookingModal();
   const { theme, toggleTheme } = useTheme();
 
@@ -122,7 +125,8 @@ export default function Navigation({ cartCount = 0, onCartClick }: NavigationPro
 
   const handleMyAccountClick = () => {
     closeMenu();
-    setLocation(localizedPath("clientDashboard"));
+    if (account) setLocation(localizedPath("myAccount"));
+    else setAuthOpen(true);
   };
 
   const handleLoginClick = () => {
@@ -598,16 +602,16 @@ export default function Navigation({ cartCount = 0, onCartClick }: NavigationPro
                   variant="minimal"
                   className="text-foreground/70 hover:bg-foreground/[0.07] hover:text-foreground"
                 />
-                {isAuthenticated && (
+                {(
                   <button
                     type="button"
                     onClick={handleMyAccountClick}
                     data-testid="button-my-account"
-                    aria-label={t.a11y.accessMyAccount}
+                    aria-label={account ? t.a11y.accessMyAccount : t.account.signIn}
                     className={`flex h-9 cursor-pointer items-center gap-2 rounded-[calc(17px*var(--rs,1)_-_4px)] px-3.5 text-sm leading-none whitespace-nowrap text-foreground/70 transition-colors duration-200 hover:text-foreground ${FOCUS_RING}`}
                   >
                     <UserCircle className="h-4 w-4" aria-hidden="true" />
-                    {t.nav.myAccount}
+                    {account ? t.nav.myAccount : t.account.signIn}
                   </button>
                 )}
               </div>
@@ -705,16 +709,16 @@ export default function Navigation({ cartCount = 0, onCartClick }: NavigationPro
                 );
               })}
               <div className="mt-2 flex items-center gap-1 border-t border-border pt-2">
-                {isAuthenticated && (
+                {(
                   <button
                     type="button"
                     onClick={handleMyAccountClick}
                     data-testid="mobile-button-my-account"
-                    aria-label={t.a11y.accessMyAccount}
+                    aria-label={account ? t.a11y.accessMyAccount : t.account.signIn}
                     className={`flex h-11 cursor-pointer items-center gap-2 rounded-full px-3 text-[length:calc(15px_-_var(--fs-cut))] font-medium text-foreground/80 transition-colors hover:bg-foreground/[0.06] hover:text-foreground ${FOCUS_RING}`}
                   >
                     <UserCircle className="h-4 w-4" aria-hidden="true" />
-                    {t.nav.myAccount}
+                    {account ? t.nav.myAccount : t.account.signIn}
                   </button>
                 )}
                 <div className="ml-auto flex items-center gap-1">
@@ -736,6 +740,11 @@ export default function Navigation({ cartCount = 0, onCartClick }: NavigationPro
           </div>
         </nav>
       </div>
+      {authOpen && (
+        <Suspense fallback={null}>
+          <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />
+        </Suspense>
+      )}
     </header>
   );
 }

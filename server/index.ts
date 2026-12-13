@@ -592,6 +592,21 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     log(`[migrations] applyCampaignAdiosPedroEnsure loader threw: ${err instanceof Error ? err.message : String(err)}`);
   }
 
+  // ── STEP 2.8d: customer site accounts (site_accounts, site_account_redemptions) ──
+  try {
+    const { applySiteAccountsEnsure } = await import("./migrations/applySiteAccountsEnsure");
+    const result = await applySiteAccountsEnsure(pool);
+    if (result.applied) {
+      log(`[migrations] site accounts schema OK in ${result.durationMs}ms`);
+    } else if (result.error === "lock-held-by-other-instance") {
+      log(`[migrations] site accounts schema skipped (another instance holds lock)`);
+    } else {
+      log(`[migrations] site accounts schema FAILED: ${result.error}`);
+    }
+  } catch (err) {
+    log(`[migrations] applySiteAccountsEnsure loader threw: ${err instanceof Error ? err.message : String(err)}`);
+  }
+
   // ── STEP 2.9: Idempotent boats canonical row seed ───────────────────────────────
   // Re-seeds any missing boat row from shared/boatData.ts on every boot.
   // Same Replit Republish pattern as 2.6/2.7/2.8, but for DML rather than DDL:

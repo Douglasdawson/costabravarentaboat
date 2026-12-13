@@ -5,6 +5,7 @@ import {
   whatsappInquiries, giftCards,
   memberships, newsletterSubscribers, checkins,
   discountCodes, campaignLeads, testimonials, clientPhotos,
+  siteAccounts, siteAccountRedemptions,
 } from "@shared/schema";
 import { eq, or, sql } from "drizzle-orm";
 import { requireBusinessAdmin } from "./auth";
@@ -104,9 +105,21 @@ export function registerGdprRoutes(app: Express): void {
         .select().from(campaignLeads)
         .where(eq(campaignLeads.email, email));
 
+      // --- site_accounts (+ loyalty redemptions) ---
+      const siteAccountRows = await db
+        .select().from(siteAccounts)
+        .where(eq(siteAccounts.email, email));
+      const redemptionRows = siteAccountRows.length > 0
+        ? await db.select().from(siteAccountRedemptions)
+            .where(sql`${siteAccountRedemptions.accountId} IN ${siteAccountRows.map(a => a.id)}`)
+        : [];
+
       const payload = {
         exportDate: new Date().toISOString(),
         email,
+        // Credentials and token hashes are never exported.
+        site_accounts: siteAccountRows.map(r => stripInternal(r, ["passwordHash", "linkTokenHash", "linkTokenExpiresAt", "sessionEpoch"])),
+        site_account_redemptions: redemptionRows.map(r => stripInternal(r)),
         customer_users: userRows.map(r => stripInternal(r)),
         customers: customerRows.map(r => stripInternal(r)),
         bookings: bookingRows.map(r => stripInternal(r)),
@@ -256,6 +269,17 @@ export function registerGdprRoutes(app: Express): void {
           .delete(customers)
           .where(eq(customers.email, email));
         summary.customers = custResult.rowCount ?? 0;
+
+        // 13b. site_accounts (redemptions go with it: ON DELETE CASCADE). The FIDEL-* codes
+        // it minted are anonymised, not deleted, so single-use accounting stays intact.
+        await tx
+          .update(discountCodes)
+          .set({ customerEmail: null })
+          .where(sql`${discountCodes.code} IN (SELECT code FROM site_account_redemptions WHERE account_id IN (SELECT id FROM site_accounts WHERE email = ${email}))`);
+        const siteAccResult = await tx
+          .delete(siteAccounts)
+          .where(eq(siteAccounts.email, email));
+        summary.site_accounts = siteAccResult.rowCount ?? 0;
 
         // 14. customer_users — delete LAST (referenced by customers.userId)
         const userResult = await tx

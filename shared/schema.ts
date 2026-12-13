@@ -1022,6 +1022,53 @@ export const discountCodes = pgTable(
   })
 );
 
+// ===== SITE ACCOUNTS (customer login on the public web) =====
+// DDL: server/migrations/applySiteAccountsEnsure.ts. Email is trusted only once emailVerifiedAt is set.
+export const siteAccounts = pgTable(
+  "site_accounts",
+  {
+    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    email: text("email").notNull(),
+    passwordHash: text("password_hash").notNull(),
+    firstName: text("first_name").notNull(),
+    lastName: text("last_name").notNull(),
+    phonePrefix: text("phone_prefix").notNull(),
+    phone: text("phone").notNull(),
+    howHeard: text("how_heard"),
+    language: text("language").notNull().default("es"),
+    marketingConsent: boolean("marketing_consent").notNull().default(false),
+    marketingConsentAt: timestamp("marketing_consent_at", { withTimezone: true }),
+    termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }).notNull().default(sql`now()`),
+    emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
+    linkTokenHash: text("link_token_hash"),
+    linkTokenExpiresAt: timestamp("link_token_expires_at", { withTimezone: true }),
+    lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+    // Bumped to kill every session issued before the email was proven (see /api/account/verify).
+    sessionEpoch: integer("session_epoch").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().default(sql`now()`),
+  },
+  table => ({
+    emailUnique: uniqueIndex("site_accounts_email_uq").on(table.email),
+    linkTokenIdx: index("site_accounts_link_token_idx").on(table.linkTokenHash),
+  })
+);
+
+export type SiteAccount = typeof siteAccounts.$inferSelect;
+
+export const siteAccountRedemptions = pgTable(
+  "site_account_redemptions",
+  {
+    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    accountId: varchar("account_id").notNull().references(() => siteAccounts.id, { onDelete: "cascade" }),
+    percent: integer("percent").notNull(),
+    code: varchar("code", { length: 30 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().default(sql`now()`),
+  },
+  table => ({
+    accountIdx: index("site_account_redemptions_account_idx").on(table.accountId),
+  })
+);
+
 // ===== CAMPAIGN LEADS (promo landing registrations, e.g. ADIOSPEDRO) =====
 // One row per (campaign, email). Marketing consent is recorded separately because the promo
 // code itself is universal: registering saves the code and emails it, it is not a condition.

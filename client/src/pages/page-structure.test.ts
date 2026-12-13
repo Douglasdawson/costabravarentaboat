@@ -21,6 +21,7 @@ const OWN_DESIGN = new Set([
   "pages/tienda.tsx",
   "pages/destination-detail.tsx",
   "pages/CancelBookingPage.tsx",
+  "pages/ClientDashboardPage.tsx",
   "pages/OnboardingPage.tsx",
   "pages/OccasionMatrixPage.tsx",
   "pages/not-found.tsx",
