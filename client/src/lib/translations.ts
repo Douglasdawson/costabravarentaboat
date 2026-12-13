@@ -120,7 +120,7 @@ export interface Translations {
     phone: string;
     howHeard: string;
     howHeardOptions: { social: string; ai: string; friend: string; search: string; ad: string; press: string; other: string };
-    marketingOptIn: string;
+    marketingOptOut: string;
     acceptPrefix: string;
     termsLabel: string;
     acceptMid: string;

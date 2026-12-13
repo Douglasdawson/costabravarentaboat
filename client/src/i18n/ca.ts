@@ -26,7 +26,7 @@ export const ca: Translations = {
       press: "Un article de premsa",
       other: "Un altre",
     },
-    marketingOptIn: "Vull rebre ofertes i novetats de Costa Brava Rent a Boat per correu electrònic. Puc donar-me de baixa quan vulgui.",
+    marketingOptOut: "No vull rebre ofertes ni novetats de Costa Brava Rent a Boat per correu electrònic.",
     acceptPrefix: "Accepto les ",
     termsLabel: "condicions generals",
     acceptMid: " i he llegit la ",

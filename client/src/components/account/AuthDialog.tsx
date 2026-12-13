@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { ChevronDown, Eye, EyeOff } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,7 +14,20 @@ type HowHeard = "social" | "ai" | "friend" | "search" | "ad" | "press" | "other"
 const HOW_HEARD: readonly HowHeard[] = ["social", "ai", "friend", "search", "ad", "press", "other"];
 
 const selectClass =
-  "flex h-11 w-full rounded-md border border-input bg-background px-3 text-base ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:text-sm";
+  "h-11 w-full appearance-none truncate rounded-md border border-input bg-background pl-3 pr-10 text-base ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:text-sm";
+
+// Native select, native picker on mobile, but with our own chevron: the browser one hugs the right
+// edge and differs between Chrome and Safari.
+function SelectBox({ children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <div className="relative">
+      <select {...props} className={selectClass}>
+        {children}
+      </select>
+      <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+    </div>
+  );
+}
 
 function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
   return (
@@ -48,7 +61,7 @@ export default function AuthDialog({
   const [phonePrefix, setPhonePrefix] = useState(() => getDefaultPhonePrefixForLanguage(language));
   const [phone, setPhone] = useState("");
   const [howHeard, setHowHeard] = useState<HowHeard>("social");
-  const [marketing, setMarketing] = useState(false);
+  const [noOffers, setNoOffers] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -84,7 +97,7 @@ export default function AuthDialog({
           phonePrefix,
           phone,
           howHeard,
-          marketingConsent: marketing,
+          marketingConsent: !noOffers,
           acceptTerms: accepted,
           language,
         });
@@ -198,13 +211,13 @@ export default function AuthDialog({
                 </div>
                 <div className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-3">
                   <Field id="account-prefix" label={t.phonePrefix}>
-                    <select id="account-prefix" className={selectClass} value={phonePrefix} onChange={(e) => setPhonePrefix(e.target.value)}>
+                    <SelectBox id="account-prefix" value={phonePrefix} onChange={(e) => setPhonePrefix(e.target.value)}>
                       {PHONE_PREFIXES.map((p) => (
                         <option key={`${p.country}-${p.code}`} value={p.code}>
                           {p.country} {p.code}
                         </option>
                       ))}
-                    </select>
+                    </SelectBox>
                   </Field>
                   <Field id="account-phone" label={t.phone}>
                     <Input id="account-phone" type="tel" inputMode="tel" autoComplete="tel-national" required pattern="[\d\s.\-()]{6,20}" value={phone} onChange={(e) => setPhone(e.target.value)} />
@@ -218,17 +231,17 @@ export default function AuthDialog({
             {mode === "register" && (
               <>
                 <Field id="account-heard" label={t.howHeard}>
-                  <select id="account-heard" className={selectClass} value={howHeard} onChange={(e) => setHowHeard(e.target.value as HowHeard)}>
+                  <SelectBox id="account-heard" value={howHeard} onChange={(e) => setHowHeard(e.target.value as HowHeard)}>
                     {HOW_HEARD.map((k) => (
                       <option key={k} value={k}>
                         {t.howHeardOptions[k]}
                       </option>
                     ))}
-                  </select>
+                  </SelectBox>
                 </Field>
                 <label className="flex cursor-pointer items-start gap-3 text-sm leading-snug text-foreground/80">
-                  <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[hsl(var(--cta))]" />
-                  <span>{t.marketingOptIn}</span>
+                  <input type="checkbox" checked={noOffers} onChange={(e) => setNoOffers(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[hsl(var(--cta))]" />
+                  <span>{t.marketingOptOut}</span>
                 </label>
                 <label className="flex cursor-pointer items-start gap-3 text-sm leading-snug text-foreground/80">
                   <input type="checkbox" required checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[hsl(var(--cta))]" />

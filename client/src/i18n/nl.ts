@@ -26,7 +26,7 @@ export const nl: Translations = {
       press: "Een artikel in de pers",
       other: "Anders",
     },
-    marketingOptIn: "Ik wil aanbiedingen en nieuws van Costa Brava Rent a Boat per e-mail ontvangen. Ik kan me op elk moment afmelden.",
+    marketingOptOut: "Ik wil geen aanbiedingen en nieuws van Costa Brava Rent a Boat per e-mail ontvangen.",
     acceptPrefix: "Ik accepteer de ",
     termsLabel: "algemene voorwaarden",
     acceptMid: " en heb het ",
