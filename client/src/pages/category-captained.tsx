@@ -327,8 +327,33 @@ export default function CategoryCaptainedPage() {
         </div>
       </Sheet>
 
+      {/* PARTIES: birthdays, hen/stag dos; same facts as the rest of the page (6 pax, per-boat price). Anchor target of the Costa Brava landing. */}
+      <Sheet tone="background" next="muted" aria-labelledby="fiestas">
+        <Rise className="container mx-auto max-w-3xl px-4">
+          <h2 id="fiestas" className={`${H2} scroll-mt-24`}>
+            {cp.partyTitle}
+          </h2>
+          <p className="mt-5 text-base leading-relaxed text-muted-foreground text-pretty sm:text-lg">
+            {cp.partyIntro.replace("{price}", String(heroPrice))}
+          </p>
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground text-pretty sm:text-lg">
+            {cp.partyGroups}
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a href={localizedPath("sharedSailing")} className={PILL_LINK}>
+              {cp.partyLinkShared}
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <button type="button" onClick={handleBookingWhatsApp} className={PILL_LINK}>
+              {cp.partyLinkWhatsApp}
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </Rise>
+      </Sheet>
+
       {/* FAQ: mirrored 1:1 by the server-side FAQPage schema; cards born folded, answers stay in the DOM */}
-      <FaqSheet items={faqItems} idPrefix="captained-faq" tone="background" next="navy" />
+      <FaqSheet items={faqItems} idPrefix="captained-faq" tone="muted" next="navy" />
 
       {/* CTA: navy band, closes over the related-content band */}
       <Sheet tone="navy" next="muted" aria-labelledby="captained-cta-title">

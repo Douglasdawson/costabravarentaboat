@@ -4821,6 +4821,10 @@ ${olHtml(cap.howToSteps.map((i) => `${i.title}: ${i.text}`))}
 <p>${esc(cap.vsCaptainedText)}</p>
 <h3>${esc(cap.vsSelfDriveTitle)}</h3>
 <p>${esc(cap.vsSelfDriveText)}</p>
+<h2 id="fiestas">${esc(cap.partyTitle)}</h2>
+<p>${esc(cap.partyIntro.replace("{price}", String(BOAT_DATA[CAPTAINED_BOAT_ID].pricing.BAJA.prices["2h"])))}</p>
+<p>${esc(cap.partyGroups)}</p>
+<p><a href="${BASE_URL}${getLocalizedPath("sharedSailing", lang)}">${esc(cap.partyLinkShared)}</a> · <a href="https://wa.me/34611500372">${esc(cap.partyLinkWhatsApp)}</a></p>
 ${faqSectionHtml((I18N_BY_LANG[lang] ?? i18nEs).faqPreview?.title ?? "FAQ", cap.faq.map((f): [string, string] => [f.q, f.a]))}
 <p><a href="https://wa.me/34611500372">${esc(cap.ctaButton)}</a></p>
       `.trim();

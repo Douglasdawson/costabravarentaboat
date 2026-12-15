@@ -5730,6 +5730,11 @@ export const de: Translations = {
       "Mit der Licencia de Navegación (an 1 Tag erhältlich, ohne Prüfung) oder einem höheren Schein können Sie unsere Motorboote mit 80-115 PS mieten und Ihre eigene Route festlegen.",
     vsLinkLicensed: "Boote ohne Skipper (mit Bootsführerschein)",
     vsLinkFree: "Was der Titulín ist",
+    partyTitle: "Boot für Partys, Geburtstage und Junggesellenabschiede an der Costa Brava",
+    partyIntro: "Sie feiern einen Geburtstag, einen Junggesellen- oder Junggesellinnenabschied oder eine Party mit Freunden? Die private Tour mit Skipper startet im Hafen von Blanes mit dem ganzen Boot für Ihre Gruppe: bis zu 6 Personen an Bord der Pacific Craft 625, und der Skipper belegt keinen Ihrer Plätze. Spielen Sie Ihre eigene Musik über Bluetooth, machen Sie es sich auf dem Sonnendeck bequem, und der Skipper bringt Sie entlang der Buchten bis Tossa de Mar, mit einem Badestopp vor Anker. Niemand muss am Steuer bleiben. Der Preis gilt pro Boot, ab {price}€ für 2 Stunden.",
+    partyGroups: "Sind Sie mehr als 6 Personen, passen Sie nicht auf ein Boot: Die Versicherungspolice führt die Insassen auf, und wir nehmen niemanden zusätzlich an Bord. Schreiben Sie uns als größere Gruppe per WhatsApp, dann schauen wir uns die Möglichkeiten für Ihren Termin an, oder sehen Sie sich die geteilten Bootsfahrten an.",
+    partyLinkShared: "Geteilte Bootsfahrten ansehen",
+    partyLinkWhatsApp: "Schreiben Sie uns per WhatsApp",
     faq: [
       {
         q: "Brauche ich einen Bootsführerschein oder Erfahrung für diese Bootstour?",
@@ -5738,6 +5743,10 @@ export const de: Translations = {
       {
         q: "Wie viele Personen dürfen mitfahren?",
         a: "Bis zu 6 Personen, und der Skipper belegt keinen Ihrer Plätze. Die Grenze ist verbindlich: Die Versicherungspolice führt die Insassen des Bootes namentlich auf und wir dürfen niemanden zusätzlich mitnehmen.",
+      },
+      {
+        q: "Kann man das Boot für eine Party oder einen Junggesellenabschied mieten?",
+        a: "Ja. Die private Tour mit Skipper ist nur für Ihre Gruppe, sie passt also für Geburtstage, Junggesellenabschiede und Partys mit Freunden, mit Musik über Bluetooth und Badestopp. Die Grenze liegt bei 6 Personen pro Boot (der Skipper belegt keinen Platz); sind Sie mehr, passen Sie nicht auf ein Boot: Schreiben Sie uns per WhatsApp oder sehen Sie sich die geteilten Bootsfahrten an.",
       },
       {
         q: "Was ist im Preis enthalten?",
@@ -6542,6 +6551,7 @@ export const de: Translations = {
         noLicenseFuel: 'Treibstoff bei keinem Boot inklusive',
         noLicensePrice: 'Ausfahrten von 2 bis 4 Stunden',
         noLicenseDesc: 'Die private Tour mit Skipper ist die Option für Familien und Gruppen, die die Buchten entdecken möchten, ohne selbst zu fahren: Der Skipper wählt die Bucht des Tages nach dem Wind, Sie genießen einfach. Abfahrt im Hafen Blanes mit der Pacific Craft 625, für bis zu 6 Personen plus Skipper. MwSt., Skipper, Liegeplatz, Reinigung und Versicherung inklusive; Treibstoff wird separat bezahlt.',
+        partyLinkLabel: "Boot für Partys und Junggesellenabschiede",
         licensedTitle: 'Boote mit Führerschein',
         licensedPower: '80 PS bis 115 PS',
         licensedCapacity: 'Bis zu 7 Personen an Bord',
