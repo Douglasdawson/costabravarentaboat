@@ -7,7 +7,7 @@ export const BOAT_PAGES_LASTMOD = "2026-11-24";
 
 /** Landings del segmento con licencia: subir a mano al cambiar su contenido. */
 export const LICENSED_LANDING_LASTMOD = "2026-11-24";
-export const CAPTAINED_LANDING_LASTMOD = "2026-11-24";
+export const CAPTAINED_LANDING_LASTMOD = "2026-12-15";
 export const TITULIN_PILLAR_LASTMOD = "2026-11-24";
 export const TOSSA_LANDING_LASTMOD = "2026-11-24";
 

@@ -5709,6 +5709,11 @@ export const ca: Translations = {
       "Amb la Llicència de Navegació (es treu en 1 dia, sense examen) o un títol superior pots llogar les nostres llanxes de 80-115 CV i marcar la teva pròpia ruta.",
     vsLinkLicensed: "Llanxes sense patró (amb titulació)",
     vsLinkFree: "Què és el titulí",
+    partyTitle: "Barca per a festes, aniversaris i comiats a la Costa Brava",
+    partyIntro: "Celebreu un aniversari, un comiat de solter o soltera o una festa entre amics? L'excursió privada amb patró surt del Port de Blanes amb la barca sencera per al vostre grup: fins a 6 persones a bord del Pacific Craft 625, i el patró no ocupa cap de les vostres places. Poseu la vostra música per bluetooth, estireu-vos al solàrium i el patró us porta per les cales fins a Tossa de Mar amb una parada fondejats per nedar. Ningú s'ha de quedar al timó. El preu és per barca, des de {price}€ les 2 hores.",
+    partyGroups: "Si sou més de 6, no hi cabeu en una sola barca: la pòlissa de l'assegurança declara els ocupants i no embarquem ningú de més. Per a grups més grans, escriviu-nos per WhatsApp i mirem les opcions per a la vostra data, o mireu les sortides compartides.",
+    partyLinkShared: "Veure les sortides compartides",
+    partyLinkWhatsApp: "Escriu-nos per WhatsApp",
     faq: [
       {
         q: "Necessito llicència o experiència per a aquesta excursió?",
@@ -5717,6 +5722,10 @@ export const ca: Translations = {
       {
         q: "Quantes persones hi poden pujar?",
         a: "Fins a 6 persones, i el patró no ocupa cap de les vostres places. El límit és ferm: la pòlissa de l'assegurança declara els ocupants del vaixell i no podem embarcar ningú de més.",
+      },
+      {
+        q: "Es pot llogar la barca per a una festa o un comiat?",
+        a: "Sí. L'excursió privada amb patró és només per al vostre grup, així que serveix per a aniversaris, comiats de solter o soltera i festes entre amics, amb música per bluetooth i parada per nedar. El límit és de 6 persones per barca (el patró no ocupa plaça); si sou més, no hi cabeu en una sola barca: escriviu-nos per WhatsApp o mireu les sortides compartides.",
       },
       {
         q: "Què inclou el preu?",
@@ -6521,6 +6530,7 @@ export const ca: Translations = {
         noLicenseFuel: 'Combustible no inclòs en cap barca',
         noLicensePrice: 'Sortides de 2 a 4 hores',
         noLicenseDesc: 'L\'excursió privada amb patró és l\'opció per a famílies i grups que volen descobrir les cales sense pilotar: el patró tria la cala del dia segons el vent i tu només gaudeixes. Surt del Port de Blanes amb el Pacific Craft 625, per a fins a 6 persones més el patró. Inclou IVA, patró, amarratge, neteja i assegurança; el combustible es paga a part.',
+        partyLinkLabel: "barca per a festes i comiats",
         licensedTitle: 'Barques Amb Llicència',
         licensedPower: 'De 80 CV a 115 CV',
         licensedCapacity: 'Fins a 7 persones a bord',

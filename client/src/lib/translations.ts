@@ -1812,6 +1812,8 @@ export interface Translations {
         noLicenseFuel: string;
         noLicensePrice: string;
         noLicenseDesc: string;
+        /** Anchor text of the link to the party section of the captained page. */
+        partyLinkLabel?: string;
         licensedTitle: string;
         licensedPower: string;
         licensedCapacity: string;
@@ -3602,6 +3604,12 @@ export interface Translations {
     vsSelfDriveText: string;
     vsLinkLicensed: string;
     vsLinkFree: string;
+    /** Party / birthday / hen-stag section; "{price}" is replaced by the catalog 2h low-season price. */
+    partyTitle: string;
+    partyIntro: string;
+    partyGroups: string;
+    partyLinkShared: string;
+    partyLinkWhatsApp: string;
     faq: { q: string; a: string }[];
     linksTitle: string;
     linksBlanes: string;

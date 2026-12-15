@@ -5720,6 +5720,11 @@ export const it: Translations = {
       "Con la Licencia de Navegación (si ottiene in 1 giorno, senza esame) o un titolo superiore puoi noleggiare le nostre imbarcazioni da 80-115 cv e tracciare la tua rotta.",
     vsLinkLicensed: "Barche senza skipper (con patente nautica)",
     vsLinkFree: "Cos'è il titulín",
+    partyTitle: "Barca per feste, compleanni e addii al celibato e al nubilato in Costa Brava",
+    partyIntro: "Festeggiate un compleanno, un addio al celibato o al nubilato o una festa tra amici? L'escursione privata con skipper parte dal porto di Blanes con la barca intera per il vostro gruppo: fino a 6 persone a bordo del Pacific Craft 625, e lo skipper non occupa nessuno dei vostri posti. Mettete la vostra musica via bluetooth, sdraiatevi sul prendisole e lo skipper vi porta lungo le cale fino a Tossa de Mar, con una sosta all'ancora per fare il bagno. Nessuno deve restare al timone. Il prezzo è per barca, da {price}€ per 2 ore.",
+    partyGroups: "Se siete più di 6, non entrate in una sola barca: la polizza assicurativa dichiara gli occupanti e non imbarchiamo nessuno in più. Per i gruppi più numerosi, scriveteci su WhatsApp e vediamo le opzioni per la vostra data, oppure guardate le gite in barca condivise.",
+    partyLinkShared: "Vedi le gite condivise",
+    partyLinkWhatsApp: "Scrivici su WhatsApp",
     faq: [
       {
         q: "Serve la patente o esperienza per questa escursione?",
@@ -5728,6 +5733,10 @@ export const it: Translations = {
       {
         q: "Quante persone possono salire?",
         a: "Fino a 6 persone, e lo skipper non occupa nessuno dei vostri posti. Il limite è tassativo: la polizza assicurativa dichiara gli occupanti della barca e non possiamo imbarcare nessuno in più.",
+      },
+      {
+        q: "Si può noleggiare la barca per una festa o un addio al celibato?",
+        a: "Sì. L'escursione privata con skipper è solo per il vostro gruppo, quindi va bene per compleanni, addii al celibato e al nubilato e feste tra amici, con musica via bluetooth e sosta per il bagno. Il limite è di 6 persone per barca (lo skipper non occupa posto); se siete di più, non entrate in una sola barca: scriveteci su WhatsApp o guardate le gite condivise.",
       },
       {
         q: "Cosa include il prezzo?",
@@ -6532,6 +6541,7 @@ export const it: Translations = {
         noLicenseFuel: 'Carburante non incluso su nessuna barca',
         noLicensePrice: 'Uscite da 2 a 4 ore',
         noLicenseDesc: 'L\'escursione privata con skipper è l\'opzione per famiglie e gruppi che vogliono scoprire le cale senza guidare: lo skipper sceglie la cala del giorno in base al vento e tu ti godi il mare. Parte dal porto di Blanes sul Pacific Craft 625, fino a 6 persone più lo skipper. IVA, skipper, ormeggio, pulizia e assicurazione inclusi; il carburante si paga a parte.',
+        partyLinkLabel: "barca per feste e addii al celibato",
         licensedTitle: 'Barche Con Patente',
         licensedPower: 'Da 80 CV a 115 CV',
         licensedCapacity: 'Fino a 7 persone a bordo',

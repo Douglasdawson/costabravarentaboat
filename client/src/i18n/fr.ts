@@ -5728,6 +5728,11 @@ export const fr: Translations = {
       "Avec la Licencia de Navegación (s'obtient en 1 jour, sans examen) ou un titre supérieur, vous pouvez louer nos bateaux à moteur de 80-115 CV et tracer votre propre route.",
     vsLinkLicensed: "Bateaux à moteur sans skipper (avec titre nautique)",
     vsLinkFree: "Qu'est-ce que le titulín",
+    partyTitle: "Bateau pour fêtes, anniversaires et EVJF ou EVG sur la Costa Brava",
+    partyIntro: "Vous fêtez un anniversaire, un enterrement de vie de jeune fille ou de garçon, ou une soirée entre amis ? L'excursion privée avec skipper part du port de Blanes avec le bateau entier pour votre groupe : jusqu'à 6 personnes à bord du Pacific Craft 625, et le skipper n'occupe aucune de vos places. Mettez votre musique en bluetooth, allongez-vous sur le solarium et le skipper vous emmène le long des criques jusqu'à Tossa de Mar, avec un arrêt au mouillage pour nager. Personne n'a besoin de rester à la barre. Le prix est par bateau, à partir de {price}€ les 2 heures.",
+    partyGroups: "Si vous êtes plus de 6, vous ne tiendrez pas sur un seul bateau : la police d'assurance déclare les occupants et nous n'embarquons personne en plus. Pour les groupes plus nombreux, écrivez-nous sur WhatsApp et nous verrons les options pour votre date, ou consultez les sorties partagées.",
+    partyLinkShared: "Voir les sorties partagées",
+    partyLinkWhatsApp: "Écrivez-nous sur WhatsApp",
     faq: [
       {
         q: "Faut-il un permis ou de l'expérience pour cette excursion ?",
@@ -5736,6 +5741,10 @@ export const fr: Translations = {
       {
         q: "Combien de personnes peuvent embarquer ?",
         a: "Jusqu'à 6 personnes, et le skipper ne prend aucune de vos places. La limite est stricte : la police d'assurance déclare les occupants du bateau et nous ne pouvons embarquer personne de plus.",
+      },
+      {
+        q: "Peut-on louer le bateau pour une fête ou un enterrement de vie de jeune fille ou de garçon ?",
+        a: "Oui. L'excursion privée avec skipper est réservée à votre groupe, elle convient donc aux anniversaires, aux EVJF et EVG et aux fêtes entre amis, avec musique en bluetooth et arrêt baignade. La limite est de 6 personnes par bateau (le skipper n'occupe pas de place) ; si vous êtes plus nombreux, vous ne tiendrez pas sur un seul bateau : écrivez-nous sur WhatsApp ou consultez les sorties partagées.",
       },
       {
         q: "Qu'est-ce que le prix comprend ?",
@@ -6540,6 +6549,7 @@ export const fr: Translations = {
         noLicenseFuel: 'Carburant non inclus sur aucun bateau',
         noLicensePrice: 'Sorties de 2 à 4 heures',
         noLicenseDesc: 'L\'excursion privée avec skipper est l\'option pour les familles et les groupes qui veulent découvrir les criques sans piloter : le skipper choisit la crique du jour selon le vent et vous n\'avez qu\'à profiter. Départ du port de Blanes sur le Pacific Craft 625, jusqu\'à 6 personnes plus le skipper. TVA, skipper, amarrage, nettoyage et assurance inclus ; le carburant se paie à part.',
+        partyLinkLabel: "bateau pour fêtes et EVJF",
         licensedTitle: 'Bateaux Avec Permis',
         licensedPower: 'De 80 CV à 115 CV',
         licensedCapacity: 'Jusqu\'à 7 personnes à bord',

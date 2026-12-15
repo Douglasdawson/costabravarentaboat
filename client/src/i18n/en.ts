@@ -5755,6 +5755,11 @@ export const en: Translations = {
       "With the Licencia de Navegación (obtained in 1 day, no exam) or a higher qualification you can rent our 80-115 hp powerboats and set your own route.",
     vsLinkLicensed: "Self-drive powerboats (licence required)",
     vsLinkFree: "What the titulín is",
+    partyTitle: "Boat for parties, birthdays and hen or stag dos on the Costa Brava",
+    partyIntro: "Celebrating a birthday, a stag or hen do or a party with friends? The private excursion with a skipper leaves Blanes Port with the whole boat for your group: up to 6 people aboard the Pacific Craft 625, and the skipper does not take up any of your seats. Play your own music over bluetooth, stretch out on the sun pads and let the skipper take you along the coves to Tossa de Mar, with a stop at anchor for a swim. Nobody has to stay at the helm. The price is per boat, from {price}€ for 2 hours.",
+    partyGroups: "If there are more than 6 of you, you will not fit on one boat: the insurance policy declares the occupants and we do not take anyone extra on board. For bigger groups, message us on WhatsApp and we will look at the options for your date, or check the shared boat trips.",
+    partyLinkShared: "See the shared boat trips",
+    partyLinkWhatsApp: "Message us on WhatsApp",
     faq: [
       {
         q: "Do I need a licence or experience for this trip?",
@@ -5763,6 +5768,10 @@ export const en: Translations = {
       {
         q: "How many people can come on board?",
         a: "Up to 6 people, and the skipper does not take up any of your seats. The limit is firm: the insurance policy declares the boat's occupants and we cannot take anyone extra on board.",
+      },
+      {
+        q: "Can we rent the boat for a party or a stag or hen do?",
+        a: "Yes. The private excursion with a skipper is for your group only, so it works for birthdays, stag and hen dos and parties with friends, with music over bluetooth and a swim stop. The limit is 6 people per boat (the skipper does not take a seat); if there are more of you, you will not fit on one boat: message us on WhatsApp or check the shared boat trips.",
       },
       {
         q: "What does the price include?",
@@ -6567,6 +6576,7 @@ export const en: Translations = {
         noLicenseFuel: 'Fuel not included on any boat',
         noLicensePrice: 'Trips of 2 to 4 hours',
         noLicenseDesc: 'The private excursion with a skipper is the option for families and groups who want to discover the coves without driving: the skipper picks the cove of the day according to the wind and you just enjoy. It leaves Blanes Port on the Pacific Craft 625, for up to 6 people plus the skipper. VAT, skipper, mooring, cleaning and insurance included; fuel is paid separately.',
+        partyLinkLabel: "boat for parties and stag or hen dos",
         licensedTitle: 'Licensed Boats',
         licensedPower: '80 HP to 115 HP',
         licensedCapacity: 'Up to 7 persons on board',

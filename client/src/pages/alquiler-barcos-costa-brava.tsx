@@ -456,6 +456,15 @@ export default function LocationCostaBravaPage() {
                   <p className="mt-4 text-sm leading-relaxed text-muted-foreground text-pretty">
                     {s?.noLicenseDesc || ""}
                   </p>
+                  {s?.partyLinkLabel && (
+                    <a
+                      href={`${localizedPath("categoryCaptained")}#fiestas`}
+                      className={`${PILL_LINK} mt-5`}
+                    >
+                      {s.partyLinkLabel}
+                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
                 <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
                   <h3 className="font-heading text-xl font-semibold tracking-tight text-foreground">

@@ -5726,6 +5726,11 @@ export const nl: Translations = {
       "Met de Licencia de Navegación (te halen in 1 dag, zonder examen) of een hoger vaarbewijs kun je onze speedboten van 80-115 pk huren en je eigen route bepalen.",
     vsLinkLicensed: "Speedboten zonder schipper (met vaarbewijs)",
     vsLinkFree: "Wat de titulín is",
+    partyTitle: "Boot voor feesten, verjaardagen en vrijgezellenfeesten aan de Costa Brava",
+    partyIntro: "Vier je een verjaardag, een vrijgezellenfeest of een feestje met vrienden? De privétocht met schipper vertrekt vanuit de haven van Blanes met de hele boot voor jullie groep: maximaal 6 personen aan boord van de Pacific Craft 625, en de schipper neemt geen van jullie plaatsen in. Zet je eigen muziek op via bluetooth, ga liggen op het zonnedek en de schipper vaart jullie langs de baaien tot Tossa de Mar, met een stop voor anker om te zwemmen. Niemand hoeft aan het roer te blijven. De prijs is per boot, vanaf {price}€ voor 2 uur.",
+    partyGroups: "Zijn jullie met meer dan 6, dan passen jullie niet op één boot: de verzekeringspolis vermeldt de opvarenden en we nemen niemand extra mee aan boord. Voor grotere groepen: stuur ons een WhatsApp en we bekijken de mogelijkheden voor jullie datum, of bekijk de gedeelde boottochten.",
+    partyLinkShared: "Bekijk de gedeelde boottochten",
+    partyLinkWhatsApp: "Stuur ons een WhatsApp",
     faq: [
       {
         q: "Heb ik een vaarbewijs of ervaring nodig voor deze tocht?",
@@ -5734,6 +5739,10 @@ export const nl: Translations = {
       {
         q: "Hoeveel mensen kunnen er mee?",
         a: "Tot 6 personen, en de schipper neemt geen van jullie plaatsen in. De limiet is strikt: de verzekeringspolis vermeldt de opvarenden van de boot en we kunnen niemand extra meenemen.",
+      },
+      {
+        q: "Kun je de boot huren voor een feest of een vrijgezellenfeest?",
+        a: "Ja. De privétocht met schipper is alleen voor jullie groep, dus hij past bij verjaardagen, vrijgezellenfeesten en feestjes met vrienden, met muziek via bluetooth en een zwemstop. De limiet is 6 personen per boot (de schipper neemt geen plaats in); zijn jullie met meer, dan passen jullie niet op één boot: stuur ons een WhatsApp of bekijk de gedeelde boottochten.",
       },
       {
         q: "Wat is bij de prijs inbegrepen?",
@@ -6538,6 +6547,7 @@ export const nl: Translations = {
         noLicenseFuel: 'Brandstof bij geen enkele boot inbegrepen',
         noLicensePrice: 'Tochten van 2 tot 4 uur',
         noLicenseDesc: 'De privétocht met schipper is de optie voor gezinnen en groepen die de baaien willen ontdekken zonder zelf te varen: de schipper kiest de baai van de dag op basis van de wind en jij geniet. Vertrek vanuit de haven van Blanes met de Pacific Craft 625, voor maximaal 6 personen plus de schipper. Inclusief btw, schipper, ligplaats, schoonmaak en verzekering; brandstof betaal je apart.',
+        partyLinkLabel: "boot voor feesten en vrijgezellenfeesten",
         licensedTitle: 'Boten Met Vaarbewijs',
         licensedPower: '80 pk tot 115 pk',
         licensedCapacity: 'Tot 7 personen aan boord',

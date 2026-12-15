@@ -2620,6 +2620,7 @@ export const es: Translations = {
         noLicensePrice: "Salidas de 2 a 4 horas",
         noLicenseDesc:
           "La excursión privada con patrón es la opción para familias y grupos que quieren descubrir las calas sin pilotar: el patrón elige la cala del día según el viento y tú solo disfrutas. Sale del Puerto de Blanes en el Pacific Craft 625, para hasta 6 personas más el patrón. Incluye IVA, patrón, amarre, limpieza y seguro; el combustible se paga aparte.",
+        partyLinkLabel: "barco para fiestas y despedidas",
         licensedTitle: "Barcos Con Licencia",
         licensedPower: "De 80 CV a 115 CV",
         licensedCapacity: "Hasta 7 personas a bordo",
@@ -7051,6 +7052,11 @@ export const es: Translations = {
       "Con la Licencia de Navegación (se saca en 1 día, sin examen) o un título superior puedes alquilar nuestras lanchas de 80-115 cv y marcar tu propia ruta.",
     vsLinkLicensed: "Lanchas sin patrón (con titulación)",
     vsLinkFree: "Qué es el titulín",
+    partyTitle: "Barco para fiestas, cumpleaños y despedidas en la Costa Brava",
+    partyIntro: "¿Celebráis un cumpleaños, una despedida de soltero o de soltera o una fiesta entre amigos? La excursión privada con patrón sale del Puerto de Blanes con el barco entero para vuestro grupo: hasta 6 personas a bordo del Pacific Craft 625, y el patrón no ocupa ninguna de vuestras plazas. Ponéis vuestra música por bluetooth, os tumbáis en el solárium y el patrón os lleva por las calas hasta Tossa de Mar con una parada fondeados para nadar. Nadie tiene que quedarse al timón. El precio es por barco, desde {price}€ las 2 horas.",
+    partyGroups: "Si sois más de 6, no cabéis en un solo barco: la póliza del seguro declara los ocupantes y no embarcamos a nadie de más. Para grupos más grandes, escribidnos por WhatsApp y vemos las opciones para vuestra fecha, o mirad las salidas compartidas.",
+    partyLinkShared: "Ver salidas compartidas",
+    partyLinkWhatsApp: "Escríbenos por WhatsApp",
     faq: [
       {
         q: "¿Necesito licencia o experiencia para esta excursión?",
@@ -7059,6 +7065,10 @@ export const es: Translations = {
       {
         q: "¿Cuántas personas pueden subir?",
         a: "Hasta 6 personas, y el patrón no ocupa ninguna de vuestras plazas. El límite es firme: la póliza del seguro declara los ocupantes del barco y no podemos embarcar a nadie de más.",
+      },
+      {
+        q: "¿Se puede alquilar el barco para una fiesta o una despedida?",
+        a: "Sí. La excursión privada con patrón es solo para vuestro grupo, así que sirve para cumpleaños, despedidas de soltero o soltera y fiestas entre amigos, con música por bluetooth y parada para nadar. El límite es de 6 personas por barco (el patrón no ocupa plaza); si sois más, no cabéis en un solo barco: escribidnos por WhatsApp o mirad las salidas compartidas.",
       },
       {
         q: "¿Qué incluye el precio?",
