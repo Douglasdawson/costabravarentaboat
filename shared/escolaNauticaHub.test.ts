@@ -2,8 +2,10 @@ import { describe, it, expect } from "vitest";
 import {
   ESCOLA_NAUTICA_HUB_LANGS,
   SCHOOL_MAILBOX,
+  SCHOOL_PRICES,
   escolaNauticaHubCopy,
   schoolHubJsonLd,
+  schoolPrice,
   type SchoolHubCopy,
 } from "./escolaNauticaHub";
 import {
@@ -81,6 +83,8 @@ describe("hub de la escuela: el copy no promete lo que la escuela no controla", 
     const shape = (c: SchoolHubCopy) => [
       c.facts.length,
       c.course.steps.length,
+      c.prices.plans.length,
+      c.prices.details.length,
       c.requirements.items.length,
       c.faq.length,
       c.towns.items.length,
@@ -94,9 +98,34 @@ describe("hub de la escuela: el copy no promete lo que la escuela no controla", 
     expect(shape(escolaNauticaHubCopy("en")!)).toEqual(shape(escolaNauticaHubCopy("es")!));
   });
 
-  it("no vende: ni cifra de precio ni imperativo de compra", () => {
+  it("las unicas cifras son los seis precios previstos, y el bloque dice que hoy no se puede reservar", () => {
+    const permitidas = SCHOOL_PRICES.flatMap(p => [p.weekday, p.weekend]);
+    const noReservable =
+      /IVA incluido.*Hoy no se puede reservar|IVA inclòs.*Avui no es pot reservar|VAT included.*You can't book yet/;
+    for (const lang of HUB_LANGS) {
+      const c = escolaNauticaHubCopy(lang)!;
+      expect(c.prices.plans, lang).toHaveLength(SCHOOL_PRICES.length);
+      expect(c.prices.note, lang).toMatch(noReservable);
+      expect(c.prices.title, lang).toMatch(/previstos|expected/i);
+      const texto = textOf(c);
+      const cifras = [...texto.matchAll(/(\d[\d.,]*)\s*(?:€|eur)|€\s*(\d[\d.,]*\d)/gi)].map(m =>
+        Number(m[1] ?? m[2])
+      );
+      for (const n of cifras) expect(permitidas, `${lang} ${n}`).toContain(n);
+      // La pregunta del precio lleva las seis, con el formato del idioma.
+      for (const n of permitidas) expect(texto, lang).toContain(schoolPrice(lang, n));
+      // Ninguna frase vuelve a negar que haya precios.
+      expect(texto, lang).not.toMatch(/\b(ni|sin) precio|\b(ni|sense) preu|no (published )?price/i);
+      // La teoria es presencial; que sea a bordo no lo dice la escuela.
+      expect(texto, lang).not.toMatch(
+        /presencial y a bordo|presencial i a bord|in person and on board/i
+      );
+    }
+  });
+
+  it("no vende: ningun imperativo de compra", () => {
     const selling =
-      /\d+\s*(€|eur)|€\s*\d|reserva (tu|la)|inscr[ií]b(ete|ase)|apúntate al curso|book (now|your)|sign up for|enrol now/i;
+      /reserva (tu|la)|inscr[ií]b(ete|ase)|apúntate al curso|book (now|your)|sign up for|enrol now/i;
     for (const lang of HUB_LANGS)
       expect(textOf(escolaNauticaHubCopy(lang)!).match(selling), lang).toBeNull();
   });
@@ -123,7 +152,7 @@ describe("hub de la escuela: el copy no promete lo que la escuela no controla", 
     }
   });
 
-  it("dice que no hay matricula, fechas ni precio y que lo unico abierto es la lista de espera", () => {
+  it("dice que no hay matricula ni fechas y que lo unico abierto es la lista de espera", () => {
     for (const lang of HUB_LANGS) {
       const { hero, status } = escolaNauticaHubCopy(lang)!;
       expect(`${hero.subtitle} ${status.callout}`.toLowerCase(), lang).toMatch(
@@ -172,7 +201,7 @@ describe("hub de la escuela: el copy no promete lo que la escuela no controla", 
 });
 
 describe("hub de la escuela: JSON-LD", () => {
-  it("solo WebPage + FAQPage + BreadcrumbList, sin precio, oferta, rating ni organizacion educativa", () => {
+  it("solo WebPage + FAQPage + BreadcrumbList, sin nodo de precio, oferta, rating ni organizacion educativa", () => {
     for (const lang of HUB_LANGS) {
       const nodes = schoolHubJsonLd(lang, BASE);
       expect(
@@ -218,12 +247,12 @@ describe("hub de la escuela: JSON-LD", () => {
     }
   });
 
-  it("las condiciones del 10 % dicen que hoy no hay matricula ni precio, en las palabras de la escuela", () => {
+  it("las condiciones del 10 % dicen que hoy no hay matricula y que los precios son previstos, en las palabras de la escuela", () => {
     for (const lang of HUB_LANGS) {
       const { conditions } = escolaNauticaHubCopy(lang)!.program;
       expect(conditions, lang).toHaveLength(6);
       expect(conditions.join("\n").toLowerCase(), lang).toMatch(
-        /no hay matrícula abierta ni precio publicado|no hi ha matrícula oberta ni preu publicat|enrolment is not open and there is no published price/
+        /no hay matrícula abierta y los precios publicados son los previstos|no hi ha matrícula oberta i els preus publicats són els previstos|enrolment is not open and the published prices are the expected ones/
       );
     }
   });
@@ -271,11 +300,11 @@ describe("hub de la escuela: JSON-LD", () => {
             "Al curs els descomptes se sumen, fins a un 30 %: el del codi d'un amic, el de client de Costa Brava Rent a Boat i el d'apuntar-te abans que obrim.",
             "El teu descompte en el lloguer té sostre: el 30 %. A partir del segon amic que fa el curs, deixa de pujar.",
             "És personal i va lligat al teu telèfon. No es traspassa ni es ven, i reenviar el teu codi no trasllada el teu descompte a una altra persona.",
-            "Els descomptes s'apliquen quan l'escola obri i hi hagi convocatòria. Avui no hi ha matrícula oberta ni preu publicat.",
+            "Els descomptes s'apliquen quan l'escola obri i hi hagi convocatòria. Avui no hi ha matrícula oberta i els preus publicats són els previstos, no els definitius.",
             "El descompte del lloguer l'aplica Costa Brava Rent a Boat sobre les seves embarcacions amb llicència, i va amb tu mentre lloguis: no caduca.",
             "Si demanes que t'esborrem de la llista d'espera, el teu codi deixa de valer en aquell moment. És la teva dada, i esborrar-la l'esborra sencera.",
           ],
-          "earlyBird": "Si t'apuntes abans d'obrir: 10<nbsp>% al curs.",
+          "earlyBird": "10<nbsp>% de descompte si t'apuntes abans d'obrir.",
           "successEarlyBird": "Tens un 10<nbsp>% al curs per apuntar-te abans que obrim.",
         },
         "en": {
@@ -283,11 +312,11 @@ describe("hub de la escuela: JSON-LD", () => {
             "On the course the discounts add up, to a maximum of 30 %: the friend's code, the Costa Brava Rent a Boat customer discount and the one for joining before we open.",
             "Your hire discount has a ceiling: 30 %. From the second friend who takes the course, it stops going up.",
             "It is personal and tied to your phone number. It cannot be transferred or sold, and forwarding your code does not pass your discount to anybody else.",
-            "The discounts apply once the school opens and there are course dates. Today enrolment is not open and there is no published price.",
+            "The discounts apply once the school opens and there are course dates. Today enrolment is not open and the published prices are the expected ones, not final.",
             "The hire discount is applied by Costa Brava Rent a Boat on its licence-class boats, and it stays with you as long as you keep hiring: it doesn't expire.",
             "If you ask us to delete you from the waiting list, your code stops working at that moment. It is your data, and deleting it deletes all of it.",
           ],
-          "earlyBird": "Sign up before we open: 10<nbsp>% off the course.",
+          "earlyBird": "10<nbsp>% off if you sign up before we open.",
           "successEarlyBird": "You have 10<nbsp>% off the course for signing up before we open.",
         },
         "es": {
@@ -295,11 +324,11 @@ describe("hub de la escuela: JSON-LD", () => {
             "En el curso los descuentos se suman, hasta un 30 %: el del código de un amigo, el de cliente de Costa Brava Rent a Boat y el de apuntarte antes de que abramos.",
             "Tu descuento en el alquiler tiene techo: el 30 %. A partir del segundo amigo que hace el curso, deja de subir.",
             "Es personal y va atado a tu teléfono. No se traspasa ni se vende, y reenviar tu código no traslada tu descuento a otra persona.",
-            "Los descuentos se aplican cuando la escuela abra y haya convocatoria. Hoy no hay matrícula abierta ni precio publicado.",
+            "Los descuentos se aplican cuando la escuela abra y haya convocatoria. Hoy no hay matrícula abierta y los precios publicados son los previstos, no los definitivos.",
             "El descuento del alquiler lo aplica Costa Brava Rent a Boat sobre sus barcos con licencia, y va contigo mientras alquiles: no caduca.",
             "Si pides que te borremos de la lista de espera, tu código deja de valer en ese momento. Es tu dato, y borrarlo lo borra entero.",
           ],
-          "earlyBird": "Si te apuntas antes de abrir: 10<nbsp>% en el curso.",
+          "earlyBird": "10<nbsp>% de descuento si te apuntas antes de abrir.",
           "successEarlyBird": "Tienes un 10<nbsp>% en el curso por apuntarte antes de que abramos.",
         },
       }

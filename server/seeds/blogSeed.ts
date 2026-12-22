@@ -5088,7 +5088,7 @@ Son **6 horas en un solo día**:
 
 Hoy lo imparten escuelas náuticas autorizadas de la comarca. El precio lo pone cada escuela y varía con la temporada, así que conviene preguntarlo antes. Si quieres sacártelo antes de tu próximo alquiler, [escríbenos por WhatsApp](https://wa.me/34611500372) y te orientamos sobre las escuelas más cercanas al Puerto de Blanes.
 
-Y habrá una más: la nuestra. [Escola Nàutica Blanes](${escolaNauticaUrl("es", "blog")}) es la escuela náutica de la misma empresa que Costa Brava Rent a Boat, en el mismo puerto. Todavía no tiene matrícula abierta ni precio publicado: en su web puedes ver cómo será el día de prácticas y apuntarte a la lista de espera.
+Y habrá una más: la nuestra. [Escola Nàutica Blanes](${escolaNauticaUrl("es", "blog")}) es la escuela náutica de la misma empresa que Costa Brava Rent a Boat, en el mismo puerto. Todavía no tiene matrícula abierta: en su web puedes ver los precios previstos y cómo será el día de prácticas, y apuntarte a la lista de espera.
 
 ## Qué puedes alquilar con el titulín
 

@@ -87,3 +87,12 @@ Contexto: en produccion no hay prerender, asi que el `bodyFallback` de `server/s
 ## Hub de Escola Nàutica Blanes: es la unica landing de la escuela (2026-12-07)
 
 Pagina `client/src/pages/escuela-nautica-blanes.tsx` (es/ca/en, 404 real en el resto) con copy unico en `shared/escolaNauticaHub.ts`; las condiciones del 10 % van con la redaccion EXACTA de la escuela en `shared/escolaNauticaHubProgram.ts` (no reescribir: `gemela.test.ts` las compara con su repo y `escolaNauticaHub.test.ts` fija la promesa), aviso de datos junto al formulario, anclas `#lista-de-espera`/`#trae-a-un-amigo`/`#condiciones`, reenvio server-to-server con `x-cbrb-key`.
+
+## La escuela conserva su web; la pagina de aqui se sincroniza con ella (2026-12-22)
+
+Sustituye, en lo que toca a la escuela, a la decision del 2026-12-07 (el Boat Club no cambia). Ivan decidio que escolanauticablanes.com es la web principal: el 301 a este dominio, nunca encendido, queda descartado y su codigo se borro en el repo de la escuela. Motivo: la escuela publico precios previstos el 13-dic y esta pagina seguia diciendo que no los habia.
+
+- Precios previstos (IVA incluido): individual 160/180, Pack Duo 280/320, Grupo Privado 750/850 (entre semana / fin de semana). Una sola constante, `SCHOOL_PRICES`; `gemela.test.ts` la compara con `precios.ts` de la escuela, y tambien la nota y las ventajas.
+- La teoria es presencial; se quito «a bordo», que la escuela no dice.
+- No se copio nada que la escuela marque «Por confirmar» o «Proximamente» (Boat Club, menu, bono regalo, cambio de fecha).
+- La escuela se gestiona desde su propio panel; el modulo de escuela de NauticFlow sigue apagado y el Trimarchi 57S se bloquea a mano al crear un curso.

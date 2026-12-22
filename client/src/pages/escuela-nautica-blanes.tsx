@@ -26,13 +26,17 @@ import { BASE_DOMAIN } from "@/utils/seo-config";
 import {
   escolaNauticaHubCopy,
   schoolHubJsonLd,
+  schoolPrice,
+  SCHOOL_PRICES,
   ESCOLA_NAUTICA_HUB_LANGS,
 } from "@shared/escolaNauticaHub";
-import { SCHOOL_HUB_WAITLIST_ANCHOR } from "@shared/escolaNauticaLinks";
+import { SCHOOL_HUB_WAITLIST_ANCHOR, escolaNauticaUrl } from "@shared/escolaNauticaLinks";
 import { getLocalizedPath, getSchoolHubPath, isSchoolHubLang } from "@shared/i18n-routes";
 import { HREFLANG_CODES } from "@shared/seoConstants";
 
 const SUBHEAD = "font-heading text-xl font-semibold leading-snug text-foreground text-balance";
+const PRICE =
+  "whitespace-nowrap py-4 text-right font-heading text-lg font-semibold tabular-nums text-foreground sm:text-2xl";
 const PROSE = "text-base leading-relaxed text-muted-foreground text-pretty sm:text-lg";
 
 /**
@@ -41,13 +45,13 @@ const PROSE = "text-base leading-relaxed text-muted-foreground text-pretty sm:te
  *
  * All copy, the SSR meta, the crawler body and the JSON-LD come from shared/escolaNauticaHub.ts, so the
  * server and this page cannot drift. The school is NOT authorised yet: the copy is future tense with its
- * status first, there is no date, price or seat, and the only action is the waiting list (the form at the
+ * status first, there is no date or seat, the prices are the school's EXPECTED ones, and the only action is the waiting list (the form at the
  * foot, #lista-de-espera). Layout follows the page kit: navy hero (no photo exists of the school yet),
- * status, the course as a real sequence, requirements and what the licence allows, how to get there from
+ * status, the course as a real sequence, expected prices, requirements and what the licence allows, how to get there from
  * Lloret and Malgrat, the visitor's version, the "trae a un amigo" programme with its conditions (the
  * school's own words, see shared/escolaNauticaHubProgram.ts), folded FAQ, form band with the data notice.
  *
- * The school's own site redirects here, so this page is its only landing: the form reads `ref` and `utm_*`
+ * The school's own site is the main one and this page mirrors it (gemela.test.ts). The form reads `ref` and `utm_*`
  * from this URL, and the anchors #lista-de-espera, #trae-a-un-amigo and #condiciones are stable.
  */
 
@@ -137,8 +141,67 @@ export default function EscuelaNauticaBlanesPage() {
         </div>
       </Sheet>
 
+      {/* EXPECTED PRICES: the school's own figures; nothing can be booked, and the note says so */}
+      <Sheet tone="background" next="muted" contained aria-labelledby="school-prices-title">
+        <div className="grid gap-8 lg:grid-cols-[5fr_7fr] lg:gap-16">
+          <Rise>
+            <h2 id="school-prices-title" className={H2}>
+              {c.prices.title}
+            </h2>
+            <p className={cn("mt-4 max-w-md", PROSE)}>{c.prices.note}</p>
+            <a
+              href={escolaNauticaUrl(language, "hub")}
+              className={cn(PILL_LINK, "mt-6")}
+              data-testid="link-school-site"
+            >
+              {c.prices.siteLink}
+            </a>
+          </Rise>
+          <Rise className="space-y-6">
+            <div className="overflow-hidden rounded-2xl border border-border bg-card">
+              <table className="w-full" aria-labelledby="school-prices-title">
+                <thead>
+                  <tr className="border-b border-border align-bottom text-sm text-muted-foreground">
+                    <th scope="col" className="py-3 pl-5 pr-2 text-left font-medium sm:pl-6">
+                      {c.prices.planColumn}
+                    </th>
+                    <th scope="col" className="px-2 py-3 text-right font-medium">
+                      {c.prices.weekday}
+                    </th>
+                    <th scope="col" className="py-3 pl-2 pr-5 text-right font-medium sm:pr-6">
+                      {c.prices.weekend}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {c.prices.plans.map((plan, i) => (
+                    <tr key={plan.name} className="border-b border-border last:border-b-0">
+                      <th scope="row" className="py-4 pl-5 pr-2 text-left font-normal sm:pl-6">
+                        <span className="block font-heading text-base font-semibold leading-snug text-foreground">
+                          {plan.name}
+                        </span>
+                        <span className="mt-1 block text-sm leading-snug text-muted-foreground text-pretty">
+                          {plan.desc}
+                        </span>
+                      </th>
+                      <td className={cn(PRICE, "px-2")}>
+                        {schoolPrice(language, SCHOOL_PRICES[i].weekday)}
+                      </td>
+                      <td className={cn(PRICE, "pl-2 pr-5 sm:pr-6")}>
+                        {schoolPrice(language, SCHOOL_PRICES[i].weekend)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <DefList items={c.prices.details} />
+          </Rise>
+        </div>
+      </Sheet>
+
       {/* WHAT YOU NEED + WHAT THE LICENCE ALLOWS (links to the pillar for the full explanation) */}
-      <Sheet tone="background" next="muted" contained aria-labelledby="school-req-title">
+      <Sheet tone="muted" next="background" contained aria-labelledby="school-req-title">
         <div className="grid gap-8 lg:grid-cols-[5fr_7fr] lg:gap-16">
           <Rise>
             <h2 id="school-req-title" className={H2}>
@@ -171,7 +234,7 @@ export default function EscuelaNauticaBlanesPage() {
       </Sheet>
 
       {/* HOW TO GET THERE: the two towns the school will serve (the school's own directions) */}
-      <Sheet tone="muted" next="background" contained aria-labelledby="school-towns-title">
+      <Sheet tone="background" next="muted" contained aria-labelledby="school-towns-title">
         <div className="grid gap-8 lg:grid-cols-[5fr_7fr] lg:gap-16">
           <Rise>
             <h2 id="school-towns-title" className={H2}>
@@ -186,7 +249,7 @@ export default function EscuelaNauticaBlanesPage() {
       </Sheet>
 
       {/* THE VISITOR'S VERSION: passport, English, what the licence is not */}
-      <Sheet tone="background" next="muted" contained aria-labelledby="school-tourists-title">
+      <Sheet tone="muted" next="background" contained aria-labelledby="school-tourists-title">
         <div className="grid gap-8 lg:grid-cols-[5fr_7fr] lg:gap-16">
           <Rise>
             <h2 id="school-tourists-title" className={H2}>
@@ -208,8 +271,8 @@ export default function EscuelaNauticaBlanesPage() {
       {/* TRAE A UN AMIGO: the school's programme and its conditions, in its own words */}
       <Sheet
         id="trae-a-un-amigo"
-        tone="muted"
-        next="background"
+        tone="background"
+        next="muted"
         contained
         aria-labelledby="school-program-title"
       >
@@ -277,11 +340,11 @@ export default function EscuelaNauticaBlanesPage() {
         items={c.faq.map(f => ({ question: f.q, answer: f.a }))}
         idPrefix="school"
         title={c.faqTitle}
-        tone="background"
+        tone="muted"
         next="navy"
       />
 
-      {/* THE ONLY ACTION: the waiting list. Nothing is sold, so there is no price, no seat and no payment. */}
+      {/* THE ONLY ACTION: the waiting list. Nothing is sold: no seat and no payment. */}
       <Sheet
         id={SCHOOL_HUB_WAITLIST_ANCHOR}
         tone="navy"

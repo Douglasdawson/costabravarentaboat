@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { BOAT_DATA } from "./boatData";
 import { escolaNauticaHandoff, ESCOLA_NAUTICA_LANGS } from "./escolaNauticaLinks";
+import { SCHOOL_PRICES, escolaNauticaHubCopy } from "./escolaNauticaHub";
 import { SCHOOL_PROGRAM } from "./escolaNauticaHubProgram";
 
 /**
@@ -84,12 +85,39 @@ describe.skipIf(!hay)("lo que las dos webs dicen de la escuela y de la flota", (
   });
 });
 
+describe.skipIf(!hay)("los precios previstos del hub son los que publica la escuela", () => {
+  it("las seis cifras", () => {
+    const precios = leer("client/src/components/nueva/precios.ts");
+    const de = (nombre: string) => {
+      const m = precios.match(new RegExp(`${nombre} = \\{ entre: (\\d+), fin: (\\d+) \\}`));
+      return m && { weekday: Number(m[1]), weekend: Number(m[2]) };
+    };
+    expect(SCHOOL_PRICES).toEqual(["PRECIO_INDIVIDUAL", "PRECIO_PAREJA", "PRECIO_GRUPO"].map(de));
+    expect(precios).toMatch(/GRUPO_MAX = 6\b/);
+  });
+
+  it("la nota de los precios, los nombres de los planes y las ventajas", () => {
+    const norm = (x: string) => x.replaceAll("\u00a0", " ").replaceAll("\\u00a0", " ");
+    const fuente = norm(
+      leer("client/src/components/nueva/planesCopy.ts") +
+        leer("client/src/components/nueva/planesTiersCopy.ts")
+    );
+    for (const lang of ["es", "ca", "en"] as const) {
+      const { note, plans, details } = escolaNauticaHubCopy(lang)!.prices;
+      for (const texto of [note, ...plans.map(p => p.name)]) expect(fuente, lang).toContain(texto);
+      const [primero, vida] = norm(details[2].desc).split(/ (?:y|i|and) (?=10 %)/);
+      expect(fuente, lang).toContain(primero);
+      expect(fuente, lang).toContain(vida.replace(/\.$/, ""));
+    }
+  });
+});
+
 describe.skipIf(!hay)("el programa de la escuela dentro del hub, palabra por palabra", () => {
   /*
-   * La escuela redirige su web al hub y su correo de alta enlaza a las condiciones del 10 %: el
-   * dueno decidio que se publiquen con SU redaccion exacta. `escolaNauticaHubProgram.ts` solo
+   * La web principal de la escuela es la suya y aqui se publica una copia de las condiciones del 10 %:
+   * el dueno decidio que vayan con SU redaccion exacta. `escolaNauticaHubProgram.ts` solo
    * resuelve marcadores ({sitio}, {tope}, el enlace), cambia un guion largo por una coma y deja el
-   * correo como {email}. Todo lo demas tiene que seguir apareciendo tal cual en su diccionario:
+   * correo como {email}; {pct} es el 10 de `DESCUENTO_LISTA_ESPERA`. Todo lo demas tiene que seguir apareciendo tal cual en su diccionario:
    * si ella reescribe una condicion, este test avisa de que el hub ha quedado desfasado.
    */
   for (const lang of ["es", "ca", "en"] as const) {
@@ -99,6 +127,7 @@ describe.skipIf(!hay)("el programa de la escuela dentro del hub, palabra por pal
       const crudo = leer(`shared/i18n/${lang}.ts`)
         .replaceAll("{sitio}", "Costa Brava Rent a Boat")
         .replaceAll("{tope}", "30")
+        .replaceAll("{pct}", "10")
         .replaceAll(" \u2014 ", ", ");
       // {enlace} es un enlace en su web (a la empresa hermana o a «seis horas en un dia»): aqui es el
       // texto del enlace, asi que se prueban las dos lecturas.

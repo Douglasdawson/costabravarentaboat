@@ -38,9 +38,14 @@ import express from "express";
 import request from "supertest";
 import { serveWithSEO, isValidSPARoute } from "./seoInjector";
 import { registerSitemapRoutes } from "./routes/sitemaps";
-import { SCHOOL_MAILBOX, escolaNauticaHubCopy } from "../shared/escolaNauticaHub";
+import {
+  SCHOOL_MAILBOX,
+  SCHOOL_PRICES,
+  escolaNauticaHubCopy,
+  schoolPrice,
+} from "../shared/escolaNauticaHub";
 import { HREFLANG_CODES } from "../shared/seoConstants";
-import { ESCOLA_NAUTICA_DOMAIN } from "../shared/escolaNauticaLinks";
+import { ESCOLA_NAUTICA_DOMAIN, escolaNauticaUrl } from "../shared/escolaNauticaLinks";
 
 const BASE = "https://www.costabravarentaboat.com";
 const SCHOOL_HOST = new URL(ESCOLA_NAUTICA_DOMAIN).hostname;
@@ -121,9 +126,14 @@ describe("hub in es/ca/en: SSR for crawlers", () => {
         expect(unescape(r.text)).toContain(copy.hero.title);
         expect(unescape(r.text)).toContain(copy.status.callout);
         for (const f of copy.faq) expect(unescape(r.text), f.q).toContain(f.a);
-        // The school's whole web redirects here, so crawlers without JS must see every section of it:
+        // Crawlers without JS must see every section of the page: the expected prices with their caveat,
         // the towns, the visitor's version, the programme with its conditions and its FAQ, the data notice.
         const body = unescape(r.text);
+        expect(body).toContain(copy.prices.note);
+        for (const p of SCHOOL_PRICES)
+          expect(body).toContain(
+            `<td>${schoolPrice(lang, p.weekday)}</td><td>${schoolPrice(lang, p.weekend)}</td>`
+          );
         expect(body).toContain(copy.towns.title);
         for (const t of copy.towns.items) expect(body, t.title).toContain(t.desc);
         expect(body).toContain(copy.tourists.title);
@@ -146,9 +156,11 @@ describe("hub in es/ca/en: SSR for crawlers", () => {
             `href="/${lang}/(licencia-navegacion-titulin|boat-license-course|llicencia-navegacio-titulin)"`
           )
         );
-        // The school's domain never appears in the hub body, except inside its mailbox (the school's own
-        // wording tells people to write to it; it is built from ESCOLA_NAUTICA_DOMAIN, see SCHOOL_MAILBOX).
-        expect(r.text.replaceAll(SCHOOL_MAILBOX, "")).not.toContain(SCHOOL_HOST);
+        // The school's site is the main one: the hub links to it exactly once, in its own language, and its
+        // domain appears nowhere else except inside the mailbox (SCHOOL_MAILBOX).
+        const link = `href="${escolaNauticaUrl(lang, "hub")}"`;
+        expect(body.split(link)).toHaveLength(2);
+        expect(body.replaceAll(SCHOOL_MAILBOX, "").replace(link, "")).not.toContain(SCHOOL_HOST);
       });
 
       it("JSON-LD is only WebPage + FAQPage + BreadcrumbList", async () => {
@@ -190,8 +202,7 @@ describe("hub: slug of another language inside es/ca/en", () => {
   });
 
   it("the 301s keep the whole query: the school's invite links carry ref and utm_*", async () => {
-    // The school redirects its web here with its query, and CBRB then redirects again if the slug is
-    // wrong. A hop that dropped the query would silently lose the referral code.
+    // CBRB redirects if the slug belongs to another language. A hop that dropped the query would silently lose the referral code.
     const q = "?ref=AB12CD&utm_source=whatsapp&utm_medium=invite";
     for (const [from, to] of [
       ["/es/nautical-school-blanes", HUB.es],

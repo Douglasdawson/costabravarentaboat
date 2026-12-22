@@ -5,7 +5,8 @@
  * Dos reglas de negocio, y las dos son del destino, no nuestras:
  *
  * 1. La escuela NO VENDE todavía. No tiene el AGR163 resuelto y hoy solo capta lista de
- *    espera. Ningún copy de aquí puede prometer plaza, fecha ni precio.
+ *    espera. Ningún copy de aquí puede prometer plaza ni fecha, y los precios solo se
+ *    nombran como previstos (las cifras viven en escolaNauticaHub.ts, no aquí).
  *
  *    🔴 **Y no puede dar FECHA DE APERTURA.** Hasta el 22-sep-2026 este copy decía «abre en
  *    abril de 2027» en las tres versiones. La escuela retiró esa fecha de su propia web a
@@ -63,6 +64,7 @@ const ESCOLA_NAUTICA_PATH: Record<string, string> = {
 /** Superficie desde la que sale el enlace. Se lee en su GA4 como utm_campaign. */
 export type EscolaNauticaSurface =
   | "titulin-course"
+  | "hub"
   | "faq"
   | "llms"
   | "category-small"
@@ -92,7 +94,7 @@ export interface EscolaNauticaHandoff {
 const COPY: Record<string, Omit<EscolaNauticaHandoff, "url" | "waitlistUrl">> = {
   es: {
     title: "Nuestra escuela náutica abrirá en el puerto de Blanes",
-    body: "El curso lo dan escuelas autorizadas y una será la nuestra: Escola Nàutica Blanes, de la misma empresa, en el puerto de Blanes. Todavía no está autorizada, así que no hay matrícula abierta ni precio; puedes dejar tu correo en la lista de espera. Si lo necesitas ya, escríbenos por WhatsApp y te orientamos sobre otras escuelas autorizadas de la zona.",
+    body: "El curso lo dan escuelas autorizadas y una será la nuestra: Escola Nàutica Blanes, de la misma empresa, en el puerto de Blanes. Todavía no está autorizada, así que no hay matrícula abierta y los precios son los previstos; puedes dejar tu correo en la lista de espera. Si lo necesitas ya, escríbenos por WhatsApp y te orientamos sobre otras escuelas autorizadas de la zona.",
     cta: "Conocer Escola Nàutica Blanes",
     waitlistCta: "Apuntarme a la lista de espera",
     finalTitle: "El titulín, con la escuela de la casa",
@@ -101,7 +103,7 @@ const COPY: Record<string, Omit<EscolaNauticaHandoff, "url" | "waitlistUrl">> = 
   },
   ca: {
     title: "La nostra escola nàutica obrirà al port de Blanes",
-    body: "El curs el fan escoles autoritzades i una serà la nostra: Escola Nàutica Blanes, de la mateixa empresa, al port de Blanes. Encara no està autoritzada, així que no hi ha matrícula oberta ni preu; pots deixar el teu correu a la llista d'espera. Si el necessites ja, escriu-nos per WhatsApp i t'orientem sobre altres escoles autoritzades de la zona.",
+    body: "El curs el fan escoles autoritzades i una serà la nostra: Escola Nàutica Blanes, de la mateixa empresa, al port de Blanes. Encara no està autoritzada, així que no hi ha matrícula oberta i els preus són els previstos; pots deixar el teu correu a la llista d'espera. Si el necessites ja, escriu-nos per WhatsApp i t'orientem sobre altres escoles autoritzades de la zona.",
     cta: "Conèixer Escola Nàutica Blanes",
     waitlistCta: "Apuntar-me a la llista d'espera",
     finalTitle: "El titulí, amb l'escola de la casa",
@@ -110,7 +112,7 @@ const COPY: Record<string, Omit<EscolaNauticaHandoff, "url" | "waitlistUrl">> = 
   },
   en: {
     title: "Our own nautical school will open in Blanes harbour",
-    body: "The course is run by authorised schools and one of them will be ours: Escola Nàutica Blanes, from the same company, in Blanes harbour. It is not authorised yet, so enrolment is not open and there is no price; you can leave your email on the waiting list. If you need it now, message us on WhatsApp and we will point you to other authorised schools nearby.",
+    body: "The course is run by authorised schools and one of them will be ours: Escola Nàutica Blanes, from the same company, in Blanes harbour. It is not authorised yet, so enrolment is not open and the prices are the expected ones; you can leave your email on the waiting list. If you need it now, message us on WhatsApp and we will point you to other authorised schools nearby.",
     cta: "Visit Escola Nàutica Blanes",
     waitlistCta: "Join the waiting list",
     finalTitle: "The titulín, with our own school",

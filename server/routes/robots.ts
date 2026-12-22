@@ -1125,7 +1125,7 @@ export function registerRobotsRoutes(app: Express): void {
 
       // Sister nautical school (same company). Declared as its own node so an agent asked
       // "who teaches the titulín in Blanes" resolves the entity instead of a bare sameAs URL.
-      // No offers and no price on purpose: it cannot sell until the AGR163 authorisation.
+      // No offers node on purpose: it cannot sell until the AGR163 authorisation.
       //
       // 🔴 And the verb is FUTURE ("impartirá" / "will teach"), never present. This
       // node is served to GPTBot, ClaudeBot and PerplexityBot, and an extractor that
@@ -1143,8 +1143,8 @@ export function registerRobotsRoutes(app: Express): void {
         url: "https://escolanauticablanes.com",
         parentOrganization: { "@id": `${BASE_URL}/#organization` },
         description: lang === "es"
-          ? "Escuela náutica de DAMAR COSTA BRAVA S.L., la misma empresa que Costa Brava Rent a Boat, en el Puerto de Blanes. Impartirá la Licencia de Navegación (titulín), con 2 h de teoría y 4 h de prácticas y sin examen. Todavía no está autorizada —el expediente sigue en trámite—, así que hoy solo hay lista de espera, sin precio ni fechas."
-          : "Nautical school of DAMAR COSTA BRAVA S.L., the same company as Costa Brava Rent a Boat, in Blanes harbour. Will teach the Licencia de Navegación (titulín), with 2 h of theory, 4 h of practice and no exam. Not authorised yet — the application is still pending — so today there is a waiting list only, no price and no dates.",
+          ? "Escuela náutica de DAMAR COSTA BRAVA S.L., la misma empresa que Costa Brava Rent a Boat, en el Puerto de Blanes. Impartirá la Licencia de Navegación (titulín), con 2 h de teoría y 4 h de prácticas y sin examen. Todavía no está autorizada —el expediente sigue en trámite—, así que hoy solo hay lista de espera, sin fechas y con precios previstos, no definitivos."
+          : "Nautical school of DAMAR COSTA BRAVA S.L., the same company as Costa Brava Rent a Boat, in Blanes harbour. Will teach the Licencia de Navegación (titulín), with 2 h of theory, 4 h of practice and no exam. Not authorised yet — the application is still pending — so today there is a waiting list only, with no dates and expected prices, not final.",
         areaServed: { "@id": `${BASE_URL}/#place` },
       };
 

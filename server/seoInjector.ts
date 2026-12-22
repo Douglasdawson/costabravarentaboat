@@ -30,8 +30,8 @@ import { getFleetStats, getSegmentPriceRange } from "./lib/fleetStatsCache";
 import { getShopStats } from "./lib/shopStatsCache";
 import { ACTIVITATUM_PICKS, activitatumPicksBySlot, activitatumTopicUrl, activitatumUrl } from "../shared/activitatumLinks";
 import { CARABELA, COASTRENT_DOMAIN, COASTRENT_ORG_ID, carabelaOpen, carabelaPosJsonLd, coastrentUrl, type CoastrentSurface } from "../shared/coastrentLinks";
-import { ESCOLA_NAUTICA_DOMAIN, SCHOOL_MAILBOX, escolaNauticaHandoff, escolaNauticaHubLinks } from "../shared/escolaNauticaLinks";
-import { ESCOLA_NAUTICA_HUB_LANGS, escolaNauticaHubCopy, schoolHubJsonLd } from "../shared/escolaNauticaHub";
+import { ESCOLA_NAUTICA_DOMAIN, SCHOOL_MAILBOX, escolaNauticaHandoff, escolaNauticaHubLinks, escolaNauticaUrl } from "../shared/escolaNauticaLinks";
+import { ESCOLA_NAUTICA_HUB_LANGS, SCHOOL_PRICES, escolaNauticaHubCopy, schoolHubJsonLd, schoolPrice } from "../shared/escolaNauticaHub";
 import { SEASON_YEAR, eraCopy, isLicenseFreeEraActive, townBodiesLive } from "../shared/constants";
 import { postEraMeta } from "../shared/postEraMeta";
 import { SHOP_PRODUCTS } from "../shared/shopData";
@@ -4902,6 +4902,16 @@ ${internalLinksHtml(lang, ["titulin", "home"])}
 <ol>
 ${c.course.steps.map((step) => `  <li>${esc(step.title)}: ${esc(step.text)}</li>`).join("\n")}
 </ol>
+<h2>${esc(c.prices.title)}</h2>
+<table>
+<thead><tr><th>${esc(c.prices.planColumn)}</th><th>${esc(c.prices.weekday)}</th><th>${esc(c.prices.weekend)}</th></tr></thead>
+<tbody>
+${c.prices.plans.map((p, i) => `<tr><th>${esc(p.name)}. ${esc(p.desc)}</th><td>${schoolPrice(lang, SCHOOL_PRICES[i].weekday)}</td><td>${schoolPrice(lang, SCHOOL_PRICES[i].weekend)}</td></tr>`).join("\n")}
+</tbody>
+</table>
+<p>${esc(c.prices.note)}</p>
+${li(c.prices.details)}
+<p><a href="${esc(escolaNauticaUrl(lang, "hub"))}">${esc(c.prices.siteLink)}</a></p>
 <h2>${esc(c.requirements.title)}</h2>
 ${li(c.requirements.items.map((item) => ({ title: item.title, desc: item.desc })))}
 <h2>${esc(c.allows.title)}</h2>

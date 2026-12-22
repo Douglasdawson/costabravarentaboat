@@ -80,9 +80,9 @@ describe("la URL", () => {
 });
 
 describe("el copy no vende lo que la escuela no puede dar", () => {
-  it("no promete matricula, plaza ni precio", () => {
-    // Ojo: "matricula" y "precio" SI pueden aparecer, porque el copy dice justo que no las
-    // hay ("todavia no hay matricula abierta ni precio"). Lo que no puede aparecer es una
+  it("no promete matricula ni plaza, ni da cifras", () => {
+    // Ojo: "matricula" y "precio" SI pueden aparecer, porque el copy dice justo que no hay
+    // matricula abierta y que los precios son los previstos. Lo que no puede aparecer es una
     // cifra ni un imperativo de compra.
     const selling = /\d+\s*(€|eur)|€\s*\d|reserva (tu|la)|inscr[ií]b(ete|ase)|apúntate al curso|book (now|your)|sign up for|enrol now/i;
     for (const lang of GATED) {
@@ -114,11 +114,11 @@ describe("el copy no vende lo que la escuela no puede dar", () => {
     }
   });
 
-  it("dice explicitamente que todavia no hay matricula ni precio", () => {
+  it("dice explicitamente que todavia no hay matricula y que los precios son previstos", () => {
     for (const lang of GATED) {
       const { body } = escolaNauticaHandoff(lang, "titulin-course")!;
       expect(body.toLowerCase(), lang).toMatch(
-        /no hay matrícula abierta ni precio|no hi ha matrícula oberta ni preu|enrolment is not open and there is no price/,
+        /no hay matrícula abierta y los precios son los previstos|no hi ha matrícula oberta i els preus són els previstos|enrolment is not open and the prices are the expected ones/,
       );
     }
   });

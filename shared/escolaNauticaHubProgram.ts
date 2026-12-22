@@ -2,17 +2,16 @@
  * Program "trae a un amigo" and the 10 % early-bird conditions of Escola Nàutica Blanes, in the
  * school's OWN words (es/ca/en).
  *
- * EXACT WORDING BY DECISION OF THE OWNER (7-dic-2026): the school's web (amigos, faqAmigos and the
- * "hecho" screen of its form) is redirected to the hub, so this text lives here now and must not be
- * reworded: a published discount cannot be withdrawn, and the school's welcome e-mail points to
- * these conditions. Only three mechanical changes were made when it was moved:
+ * EXACT WORDING BY DECISION OF THE OWNER: the school's web is the main one and this is a copy of it
+ * (amigos, faqAmigos and the "hecho" screen of its form), so it is changed THERE first and then here:
+ * a published discount cannot be withdrawn, and `gemela.test.ts` fails if the two drift. Only three mechanical changes were made when it was moved:
  *  - the placeholders the school resolves at render time are resolved ("Costa Brava Rent a Boat",
  *    the 30 % ceiling, the link text "six hours in one day" as plain text);
  *  - one em dash became a comma (design-system rule: no em dashes in visible copy);
  *  - the school's mailbox is the placeholder {email}: it is filled in at runtime from
  *    ESCOLA_NAUTICA_DOMAIN (the domain is never written in a file outside the link module).
- * No opening date, no price and no seats appear in it; "today there is no open enrolment and no
- * published price" is one of the conditions, in the school's own words.
+ * No opening date, no figures and no seats appear in it; "today enrolment is not open and the published
+ * prices are the expected ones" is one of the conditions, in the school's own words.
  */
 import type { SchoolHubLang } from "./i18n-routes";
 
@@ -21,7 +20,7 @@ export interface SchoolProgramCopy {
   titleA: string;
   titleB: string;
   lead: string;
-  /** "Si te apuntas antes de abrir: 10 % en el curso." */
+  /** "10 % de descuento si te apuntas antes de abrir." */
   earlyBird: string;
   /** What each of the two people gets. */
   split: Array<{ title: string; desc: string }>;
@@ -43,7 +42,7 @@ export const SCHOOL_PROGRAM: Record<SchoolHubLang, SchoolProgramCopy> = {
     titleA: "Tu amigo ahorra en el curso.",
     titleB: "Tú, en el\u00a0barco.",
     lead: "Al apuntarte a la lista de espera te damos un código. Quien se apunte con él se lleva un 10\u00a0% cuando haga el curso; tú te llevas el tuyo en el alquiler de Costa Brava Rent a Boat, la empresa hermana del mismo grupo. Son dos monedas distintas a propósito: el curso se hace una vez, y alquilar\u00a0no.",
-    earlyBird: "Si te apuntas antes de abrir: 10\u00a0% en el curso.",
+    earlyBird: "10\u00a0% de descuento si te apuntas antes de abrir.",
     split: [
       {
         title: "Quien viene con tu código",
@@ -69,7 +68,7 @@ export const SCHOOL_PROGRAM: Record<SchoolHubLang, SchoolProgramCopy> = {
       "En el curso los descuentos se suman, hasta un 30 %: el del código de un amigo, el de cliente de Costa Brava Rent a Boat y el de apuntarte antes de que abramos.",
       "Tu descuento en el alquiler tiene techo: el 30 %. A partir del segundo amigo que hace el curso, deja de subir.",
       "Es personal y va atado a tu teléfono. No se traspasa ni se vende, y reenviar tu código no traslada tu descuento a otra persona.",
-      "Los descuentos se aplican cuando la escuela abra y haya convocatoria. Hoy no hay matrícula abierta ni precio publicado.",
+      "Los descuentos se aplican cuando la escuela abra y haya convocatoria. Hoy no hay matrícula abierta y los precios publicados son los previstos, no los definitivos.",
       "El descuento del alquiler lo aplica Costa Brava Rent a Boat sobre sus barcos con licencia, y va contigo mientras alquiles: no caduca.",
       "Si pides que te borremos de la lista de espera, tu código deja de valer en ese momento. Es tu dato, y borrarlo lo borra entero.",
     ],
@@ -93,7 +92,7 @@ export const SCHOOL_PROGRAM: Record<SchoolHubLang, SchoolProgramCopy> = {
       },
       {
         q: "¿Cuándo se aplican estos descuentos?",
-        a: "Cuando la escuela abra y puedas matricularte. Hoy no hay convocatoria ni precio publicado: lo que se puede hacer ya es apuntarse y repartir el código, y la cuenta va contando a quién has traído.",
+        a: "Cuando la escuela abra y puedas matricularte. Hoy no hay convocatoria y los precios publicados son los previstos: lo que se puede hacer ya es apuntarse y repartir el código, y la cuenta va contando a quién has traído.",
       },
       {
         q: "¿Qué pasa si mi amigo ya estaba apuntado a la lista?",
@@ -101,7 +100,7 @@ export const SCHOOL_PROGRAM: Record<SchoolHubLang, SchoolProgramCopy> = {
       },
       {
         q: "¿Le escribís vosotros a la gente que invito?",
-        a: "No. El mensaje sale de tu WhatsApp, con el texto ya escrito, y lo mandas tú. La escuela no escribe a nadie que no lo haya pedido: quien se apunta lo hace él, con su consentimiento y su casilla.",
+        a: "No. El mensaje sale de tu WhatsApp, con el texto ya escrito, y lo mandas tú. La escuela no escribe a nadie que no lo haya pedido: quien se apunta lo hace él, con su consentimiento.",
       },
     ],
     yourCode:
@@ -112,7 +111,7 @@ export const SCHOOL_PROGRAM: Record<SchoolHubLang, SchoolProgramCopy> = {
     titleA: "El teu amic estalvia al curs.",
     titleB: "Tu, a la\u00a0llanxa.",
     lead: "En apuntar-te a la llista d'espera et donem un codi. Qui s'apunti amb ell s'endú un 10\u00a0% quan faci el curs; tu t'endús el teu en el lloguer de Costa Brava Rent a Boat, l'empresa germana del mateix grup. Són dues monedes diferents a propòsit: el curs es fa una vegada, i llogar\u00a0no.",
-    earlyBird: "Si t'apuntes abans d'obrir: 10\u00a0% al curs.",
+    earlyBird: "10\u00a0% de descompte si t'apuntes abans d'obrir.",
     split: [
       {
         title: "Qui ve amb el teu codi",
@@ -138,7 +137,7 @@ export const SCHOOL_PROGRAM: Record<SchoolHubLang, SchoolProgramCopy> = {
       "Al curs els descomptes se sumen, fins a un 30 %: el del codi d'un amic, el de client de Costa Brava Rent a Boat i el d'apuntar-te abans que obrim.",
       "El teu descompte en el lloguer té sostre: el 30 %. A partir del segon amic que fa el curs, deixa de pujar.",
       "És personal i va lligat al teu telèfon. No es traspassa ni es ven, i reenviar el teu codi no trasllada el teu descompte a una altra persona.",
-      "Els descomptes s'apliquen quan l'escola obri i hi hagi convocatòria. Avui no hi ha matrícula oberta ni preu publicat.",
+      "Els descomptes s'apliquen quan l'escola obri i hi hagi convocatòria. Avui no hi ha matrícula oberta i els preus publicats són els previstos, no els definitius.",
       "El descompte del lloguer l'aplica Costa Brava Rent a Boat sobre les seves embarcacions amb llicència, i va amb tu mentre lloguis: no caduca.",
       "Si demanes que t'esborrem de la llista d'espera, el teu codi deixa de valer en aquell moment. És la teva dada, i esborrar-la l'esborra sencera.",
     ],
@@ -162,7 +161,7 @@ export const SCHOOL_PROGRAM: Record<SchoolHubLang, SchoolProgramCopy> = {
       },
       {
         q: "Quan s'apliquen aquests descomptes?",
-        a: "Quan l'escola obri i puguis matricular-t'hi. Avui no hi ha convocatòria ni preu publicat: el que ja es pot fer és apuntar-se i repartir el codi, i el compte va comptant qui has portat.",
+        a: "Quan l'escola obri i puguis matricular-t'hi. Avui no hi ha convocatòria i els preus publicats són els previstos: el que ja es pot fer és apuntar-se i repartir el codi, i el compte va comptant qui has portat.",
       },
       {
         q: "Què passa si el meu amic ja estava apuntat a la llista?",
@@ -170,7 +169,7 @@ export const SCHOOL_PROGRAM: Record<SchoolHubLang, SchoolProgramCopy> = {
       },
       {
         q: "Escriviu vosaltres a la gent que convido?",
-        a: "No. El missatge surt del teu WhatsApp, amb el text ja escrit, i l'envies tu. L'escola no escriu a ningú que no ho hagi demanat: qui s'apunta ho fa ell, amb el seu consentiment i la seva casella.",
+        a: "No. El missatge surt del teu WhatsApp, amb el text ja escrit, i l'envies tu. L'escola no escriu a ningú que no ho hagi demanat: qui s'apunta ho fa ell, amb el seu consentiment.",
       },
     ],
     yourCode:
@@ -181,7 +180,7 @@ export const SCHOOL_PROGRAM: Record<SchoolHubLang, SchoolProgramCopy> = {
     titleA: "Your friend saves on the course.",
     titleB: "You, on the\u00a0water.",
     lead: "When you sign up to the waiting list we give you a code. Whoever signs up with it gets 10\u00a0% off when they take the course; you get yours on boat hire at Costa Brava Rent a Boat, the sister company in the same group. Two different currencies on purpose: the course you take once, and hiring a boat you\u00a0don't.",
-    earlyBird: "Sign up before we open: 10\u00a0% off the course.",
+    earlyBird: "10\u00a0% off if you sign up before we open.",
     split: [
       {
         title: "Whoever comes with your code",
@@ -207,7 +206,7 @@ export const SCHOOL_PROGRAM: Record<SchoolHubLang, SchoolProgramCopy> = {
       "On the course the discounts add up, to a maximum of 30 %: the friend's code, the Costa Brava Rent a Boat customer discount and the one for joining before we open.",
       "Your hire discount has a ceiling: 30 %. From the second friend who takes the course, it stops going up.",
       "It is personal and tied to your phone number. It cannot be transferred or sold, and forwarding your code does not pass your discount to anybody else.",
-      "The discounts apply once the school opens and there are course dates. Today enrolment is not open and there is no published price.",
+      "The discounts apply once the school opens and there are course dates. Today enrolment is not open and the published prices are the expected ones, not final.",
       "The hire discount is applied by Costa Brava Rent a Boat on its licence-class boats, and it stays with you as long as you keep hiring: it doesn't expire.",
       "If you ask us to delete you from the waiting list, your code stops working at that moment. It is your data, and deleting it deletes all of it.",
     ],
@@ -231,7 +230,7 @@ export const SCHOOL_PROGRAM: Record<SchoolHubLang, SchoolProgramCopy> = {
       },
       {
         q: "When do these discounts apply?",
-        a: "Once the school opens and you can enrol. Today there are no course dates and no published price: what you can do now is sign up and share your code, and your account keeps count of who you have brought in.",
+        a: "Once the school opens and you can enrol. Today there are no course dates and the published prices are the expected ones: what you can do now is sign up and share your code, and your account keeps count of who you have brought in.",
       },
       {
         q: "What if my friend was already on the list?",
@@ -239,7 +238,7 @@ export const SCHOOL_PROGRAM: Record<SchoolHubLang, SchoolProgramCopy> = {
       },
       {
         q: "Do you write to the people I invite?",
-        a: "No. The message goes from your WhatsApp, with the text already written, and you are the one who sends it. The school writes to nobody who hasn't asked for it: whoever signs up does it themselves, with their consent and their tick box.",
+        a: "No. The message goes from your WhatsApp, with the text already written, and you are the one who sends it. The school writes to nobody who hasn't asked for it: whoever signs up does it themselves, with their consent.",
       },
     ],
     yourCode:

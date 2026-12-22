@@ -14,7 +14,8 @@
  * The school's rules are the sister site's, and `shared/escolaNauticaLinks.test.ts` polices this file:
  *  - FUTURE tense for anything the school does ("impartirá", "will teach"), with its status first.
  *    The AGR163 is unresolved: it does not run courses nor certify anything yet.
- *  - No opening date, no price, no places, no claim that it is authorised.
+ *  - No opening date, no places, no claim that it is authorised. The only prices are the six EXPECTED ones
+ *    the school publishes (`SCHOOL_PRICES`), always next to "you cannot book yet".
  *  - The only call to action is the waiting list (no sale, no payment).
  * The copy is adapted from the school's own public pages (course and FAQ), not invented here.
  * Never write the school's domain or e-mail in this file: the domain test allows it only in the
@@ -35,6 +36,17 @@ export interface SchoolHubCopy {
   facts: string[];
   status: { title: string; callout: string; body: string };
   course: { title: string; intro: string; steps: Array<{ title: string; text: string }> };
+  /** Expected prices: `plans` in the order of `SCHOOL_PRICES`, where the figures live. */
+  prices: {
+    title: string;
+    note: string;
+    planColumn: string;
+    weekday: string;
+    weekend: string;
+    plans: Array<{ name: string; desc: string }>;
+    details: Array<{ title: string; desc: string }>;
+    siteLink: string;
+  };
   requirements: { title: string; items: Array<{ title: string; desc: string }> };
   allows: { title: string; body: string; pillarLink: string };
   /** How to reach Blanes from the two towns the school will serve (Lloret de Mar, Malgrat de Mar). */
@@ -79,24 +91,37 @@ export interface SchoolHubCopy {
   };
 }
 
+/**
+ * Expected prices (EUR, VAT included) of Individual, Pack Dúo and Grupo Privado. Same figures as the school's
+ * `client/src/components/nueva/precios.ts`; `gemela.test.ts` fails if they drift.
+ */
+export const SCHOOL_PRICES = [
+  { weekday: 160, weekend: 180 },
+  { weekday: 280, weekend: 320 },
+  { weekday: 750, weekend: 850 },
+] as const;
+
+export const schoolPrice = (lang: SchoolHubLang, amount: number): string =>
+  lang === "en" ? `€${amount}` : `${amount}\u00a0€`;
+
 const RAW_COPY: Record<SchoolHubLang, SchoolHubCopy> = {
   es: {
     seoTitle: "Escola Nàutica Blanes: escuela náutica y Licencia de Navegación",
     seoDescription:
-      "Escola Nàutica Blanes, escuela náutica de Costa Brava Rent a Boat, impartirá el curso de Licencia de Navegación en Blanes. Aún sin autorizar: lista de espera.",
+      "Escola Nàutica Blanes: curso de Licencia de Navegación en un día y sin examen, con precios previstos desde 160 €. Aún sin autorizar: lista de espera.",
     crumbHome: "Inicio",
     crumbHub: "Escola Nàutica Blanes",
     hero: {
       title: "Escola Nàutica Blanes: el curso de la Licencia de Navegación",
       subtitle:
-        "Todavía no está autorizada: hoy no hay matrícula, fechas ni precio. Cuando lo esté, impartirá el curso en el puerto de Blanes, en un solo día. Deja tu correo en la lista de espera y te avisamos.",
+        "Todavía no está autorizada: hoy no hay matrícula ni fechas, solo precios previstos. Cuando lo esté, impartirá el curso en el puerto de Blanes, en un solo día. Deja tu correo en la lista de espera y te avisamos.",
       cta: "Apuntarme a la lista de espera",
     },
     facts: ["Hasta 6 m de eslora", "Hasta 2 millas de un puerto", "Un solo día", "Sin examen"],
     status: {
       title: "Escuela náutica en Blanes: en qué punto está",
       callout:
-        "Escola Nàutica Blanes está en trámite de autorización. Hasta que la obtenga no hay matrícula abierta, ni fechas, ni plazas, ni precio: lo único abierto es la lista de espera.",
+        "Escola Nàutica Blanes está en trámite de autorización. Hasta que la obtenga no hay matrícula abierta, ni fechas, ni plazas, y los precios publicados son los previstos, no los definitivos: lo único abierto es la lista de espera.",
       body: "Es la escuela náutica de DAMAR COSTA BRAVA S.L., la misma empresa que Costa Brava Rent a Boat, y tendrá su base en el mismo puerto de Blanes. Se dedicará solo a la Licencia de Navegación.",
     },
     course: {
@@ -106,7 +131,7 @@ const RAW_COPY: Record<SchoolHubLang, SchoolHubCopy> = {
       steps: [
         {
           title: "Teoría (2 h)",
-          text: "Seguridad, balizamiento, reglas de paso y emergencias: lo que se usa a dos millas. Será presencial y a bordo, porque la Generalitat exige que la teoría de la licencia sea presencial.",
+          text: "Seguridad, balizamiento, reglas de paso y emergencias: lo que se usa a dos millas. Será presencial, porque la Generalitat exige que la teoría de la licencia sea presencial.",
         },
         {
           title: "Prácticas a bordo (4 h)",
@@ -117,6 +142,33 @@ const RAW_COPY: Record<SchoolHubLang, SchoolHubCopy> = {
           text: "La escuela certificará la formación y expedirá la licencia bajo su responsabilidad. Sin examen ni convocatorias.",
         },
       ],
+    },
+    prices: {
+      title: "Precios previstos del curso",
+      note: "Precios previstos para el lanzamiento, IVA incluido. Te lo confirmamos todo por escrito antes de que pagues nada. Hoy no se puede reservar: apúntate a la lista de espera.",
+      planColumn: "Opción",
+      weekday: "Entre semana",
+      weekend: "Fin de semana",
+      plans: [
+        { name: "Individual", desc: "Por persona." },
+        { name: "Pack Dúo", desc: "Precio para dos, en pareja o con un amigo." },
+        { name: "Grupo Privado", desc: "Precio para todo el grupo, hasta 6 personas." },
+      ],
+      details: [
+        {
+          title: "Incluido",
+          desc: "2 h de teoría presencial, 4 h de prácticas, la licencia y una tote bag de regalo para cada alumno.",
+        },
+        {
+          title: "No incluido",
+          desc: "El reconocimiento médico, que el alumno paga en el centro donde se lo haga.",
+        },
+        {
+          title: "Ventajas de ser alumno",
+          desc: "15\u00a0% de descuento en tu primer alquiler con Costa Brava Rent a Boat y 10\u00a0% de descuento de por vida en tus alquileres.",
+        },
+      ],
+      siteLink: "Ver la web de la escuela",
     },
     requirements: {
       title: "Lo que hace falta",
@@ -180,7 +232,7 @@ const RAW_COPY: Record<SchoolHubLang, SchoolHubCopy> = {
           title: "Lo que la licencia no es",
           items: [
             "No es un permiso internacional. Es un título español para navegar en España, y fuera de aquí no cuentes con que te lo reconozcan.",
-            "No tiene parte online. La teoría es presencial por ley: se da a bordo, dentro de las mismas seis horas.",
+            "No tiene parte online. La teoría es presencial por ley: se dará en persona, dentro de las mismas seis horas.",
             "No vale para cualquier barco: motor, hasta 6 metros de eslora, de día y a un máximo de 2 millas de un puerto o lugar de abrigo. Ni para cualquier moto de agua: solo las de clase C y menos de 55 CV.",
           ],
         },
@@ -190,7 +242,11 @@ const RAW_COPY: Record<SchoolHubLang, SchoolHubCopy> = {
     faq: [
       {
         q: "¿Puedo apuntarme ya al curso?",
-        a: "Todavía no. Escola Nàutica Blanes está en trámite de autorización, así que no hay matrícula abierta, ni fechas, ni plazas, ni precio. Si dejas tu correo en la lista de espera, te avisamos cuando haya fecha.",
+        a: "Todavía no. Escola Nàutica Blanes está en trámite de autorización, así que no hay matrícula abierta, ni fechas, ni plazas. Si dejas tu correo en la lista de espera, te avisamos cuando haya fecha.",
+      },
+      {
+        q: "¿Cuánto costará el curso?",
+        a: `Los precios previstos, IVA incluido, son ${schoolPrice("es", 160)} entre semana y ${schoolPrice("es", 180)} en fin de semana por persona. El Pack Dúo, para dos, ${schoolPrice("es", 280)} o ${schoolPrice("es", 320)}, y el Grupo Privado, hasta 6 personas, ${schoolPrice("es", 750)} o ${schoolPrice("es", 850)}. No son definitivos y hoy no se puede reservar.`,
       },
       {
         q: "¿Cuánto durará el curso de la Licencia de Navegación?",
@@ -202,7 +258,7 @@ const RAW_COPY: Record<SchoolHubLang, SchoolHubCopy> = {
       },
       {
         q: "¿La teoría se puede hacer online?",
-        a: "No. La Generalitat exige que las dos horas de teoría de la licencia sean presenciales. Podrán darse a bordo, pero no por videollamada.",
+        a: "No. La Generalitat exige que las dos horas de teoría de la licencia sean presenciales. Se darán en persona, el mismo día que las prácticas.",
       },
       {
         q: "¿Qué necesito llevar?",
@@ -325,20 +381,20 @@ const RAW_COPY: Record<SchoolHubLang, SchoolHubCopy> = {
   ca: {
     seoTitle: "Escola Nàutica Blanes: curs Llicència de Navegació, en tràmit",
     seoDescription:
-      "Escola Nàutica Blanes, de Costa Brava Rent a Boat, impartirà el curs de la Llicència de Navegació al port de Blanes. Encara sense autorització: llista d'espera.",
+      "Escola Nàutica Blanes: curs de Llicència de Navegació en un dia i sense examen, amb preus previstos des de 160 €. Encara sense autoritzar: llista d'espera.",
     crumbHome: "Inici",
     crumbHub: "Escola Nàutica Blanes",
     hero: {
       title: "Escola Nàutica Blanes: el curs de la Llicència de Navegació",
       subtitle:
-        "Encara no està autoritzada: avui no hi ha matrícula, dates ni preu. Quan ho estigui, impartirà el curs al port de Blanes, en un sol dia. Deixa el teu correu a la llista d'espera i t'avisem.",
+        "Encara no està autoritzada: avui no hi ha matrícula ni dates, només preus previstos. Quan ho estigui, impartirà el curs al port de Blanes, en un sol dia. Deixa el teu correu a la llista d'espera i t'avisem.",
       cta: "Apuntar-me a la llista d'espera",
     },
     facts: ["Fins a 6 m d'eslora", "Fins a 2 milles d'un port", "Un sol dia", "Sense examen"],
     status: {
       title: "Escola nàutica a Blanes: en quin punt està",
       callout:
-        "Escola Nàutica Blanes està en tràmit d'autorització. Fins que l'obtingui no hi ha matrícula oberta, ni dates, ni places, ni preu: l'única cosa oberta és la llista d'espera.",
+        "Escola Nàutica Blanes està en tràmit d'autorització. Fins que l'obtingui no hi ha matrícula oberta, ni dates, ni places, i els preus publicats són els previstos, no els definitius: l'única cosa oberta és la llista d'espera.",
       body: "És l'escola nàutica de DAMAR COSTA BRAVA S.L., la mateixa empresa que Costa Brava Rent a Boat, i tindrà la base al mateix port de Blanes. Es dedicarà només a la Llicència de Navegació.",
     },
     course: {
@@ -348,7 +404,7 @@ const RAW_COPY: Record<SchoolHubLang, SchoolHubCopy> = {
       steps: [
         {
           title: "Teoria (2 h)",
-          text: "Seguretat, abalisament, regles de pas i emergències: el que es fa servir a dues milles. Serà presencial i a bord, perquè la Generalitat exigeix que la teoria de la llicència sigui presencial.",
+          text: "Seguretat, abalisament, regles de pas i emergències: el que es fa servir a dues milles. Serà presencial, perquè la Generalitat exigeix que la teoria de la llicència sigui presencial.",
         },
         {
           title: "Pràctiques a bord (4 h)",
@@ -359,6 +415,33 @@ const RAW_COPY: Record<SchoolHubLang, SchoolHubCopy> = {
           text: "L'escola certificarà la formació i expedirà la llicència sota la seva responsabilitat. Sense examen ni convocatòries.",
         },
       ],
+    },
+    prices: {
+      title: "Preus previstos del curs",
+      note: "Preus previstos per al llançament, IVA inclòs. T'ho confirmem tot per escrit abans que paguis res. Avui no es pot reservar: apunta't a la llista d'espera.",
+      planColumn: "Opció",
+      weekday: "Entre setmana",
+      weekend: "Cap de setmana",
+      plans: [
+        { name: "Individual", desc: "Per persona." },
+        { name: "Pack Dúo", desc: "Preu per a dos, en parella o amb un amic." },
+        { name: "Grup Privat", desc: "Preu per a tot el grup, fins a 6 persones." },
+      ],
+      details: [
+        {
+          title: "Inclòs",
+          desc: "2 h de teoria presencial, 4 h de pràctiques, la llicència i una tote bag de regal per a cada alumne.",
+        },
+        {
+          title: "No inclòs",
+          desc: "El reconeixement mèdic, que l'alumne paga al centre on se'l faci.",
+        },
+        {
+          title: "Avantatges de ser alumne",
+          desc: "15\u00a0% de descompte en el teu primer lloguer amb Costa Brava Rent a Boat i 10\u00a0% de descompte per a tota la vida en els teus lloguers.",
+        },
+      ],
+      siteLink: "Veure el web de l'escola",
     },
     requirements: {
       title: "El que cal",
@@ -422,7 +505,7 @@ const RAW_COPY: Record<SchoolHubLang, SchoolHubCopy> = {
           title: "El que la llicència no és",
           items: [
             "No és un permís internacional. És un títol espanyol per navegar a Espanya, i fora d'aquí no comptis que te'l reconeguin.",
-            "No té part en línia. La teoria és presencial per llei: es fa a bord, dins de les mateixes sis hores.",
+            "No té part en línia. La teoria és presencial per llei: es farà en persona, dins de les mateixes sis hores.",
             "No serveix per a qualsevol barca: motor, fins a 6 metres d'eslora, de dia i a un màxim de 2 milles d'un port o lloc d'abric. Ni per a qualsevol moto aquàtica: només les de classe C i de menys de 55 CV.",
           ],
         },
@@ -432,7 +515,11 @@ const RAW_COPY: Record<SchoolHubLang, SchoolHubCopy> = {
     faq: [
       {
         q: "Puc apuntar-me ja al curs?",
-        a: "Encara no. Escola Nàutica Blanes està en tràmit d'autorització, així que no hi ha matrícula oberta, ni dates, ni places, ni preu. Si deixes el teu correu a la llista d'espera, t'avisem quan hi hagi data.",
+        a: "Encara no. Escola Nàutica Blanes està en tràmit d'autorització, així que no hi ha matrícula oberta, ni dates, ni places. Si deixes el teu correu a la llista d'espera, t'avisem quan hi hagi data.",
+      },
+      {
+        q: "Quant costarà el curs?",
+        a: `Els preus previstos, IVA inclòs, són ${schoolPrice("ca", 160)} entre setmana i ${schoolPrice("ca", 180)} en cap de setmana per persona. El Pack Dúo, per a dos, ${schoolPrice("ca", 280)} o ${schoolPrice("ca", 320)}, i el Grup Privat, fins a 6 persones, ${schoolPrice("ca", 750)} o ${schoolPrice("ca", 850)}. No són definitius i avui no es pot reservar.`,
       },
       {
         q: "Quant durarà el curs de la Llicència de Navegació?",
@@ -444,7 +531,7 @@ const RAW_COPY: Record<SchoolHubLang, SchoolHubCopy> = {
       },
       {
         q: "La teoria es pot fer en línia?",
-        a: "No. La Generalitat exigeix que les dues hores de teoria de la llicència siguin presencials. Es podran fer a bord, però no per videotrucada.",
+        a: "No. La Generalitat exigeix que les dues hores de teoria de la llicència siguin presencials. Es faran en persona, el mateix dia que les pràctiques.",
       },
       {
         q: "Què necessito portar?",
@@ -567,20 +654,20 @@ const RAW_COPY: Record<SchoolHubLang, SchoolHubCopy> = {
   en: {
     seoTitle: "Escola Nàutica Blanes: nautical school and Navigation Licence",
     seoDescription:
-      "Escola Nàutica Blanes, from Costa Brava Rent a Boat, will teach the Navigation Licence course in Blanes harbour. Not yet authorised: join the waiting list.",
+      "Escola Nàutica Blanes: Navigation Licence course in a single day, no exam, with expected prices from €160. Not yet authorised: join the waiting list.",
     crumbHome: "Home",
     crumbHub: "Escola Nàutica Blanes",
     hero: {
       title: "Escola Nàutica Blanes: the Navigation Licence course",
       subtitle:
-        "It is not authorised yet: today there is no enrolment, no dates and no price. Once it is, it will teach the course in Blanes harbour, in a single day. Leave your email on the waiting list and we will let you know.",
+        "It is not authorised yet: today there is no enrolment and there are no dates, only expected prices. Once it is, it will teach the course in Blanes harbour, in a single day. Leave your email on the waiting list and we will let you know.",
       cta: "Join the waiting list",
     },
     facts: ["Boats up to 6 m", "Up to 2 miles from a port", "A single day", "No exam"],
     status: {
       title: "Nautical school in Blanes: where it stands",
       callout:
-        "Escola Nàutica Blanes is awaiting authorisation. Until it has it there is no open enrolment, no dates, no places and no price: the waiting list is the only thing open.",
+        "Escola Nàutica Blanes is awaiting authorisation. Until it has it there is no open enrolment, no dates and no places, and the published prices are the expected ones, not final: the waiting list is the only thing open.",
       body: "It is the nautical school of DAMAR COSTA BRAVA S.L., the same company as Costa Brava Rent a Boat, and it will be based in the same harbour in Blanes. It will focus only on the Navigation Licence.",
     },
     course: {
@@ -590,7 +677,7 @@ const RAW_COPY: Record<SchoolHubLang, SchoolHubCopy> = {
       steps: [
         {
           title: "Theory (2 h)",
-          text: "Safety, buoyage, rules of the road and emergencies: what you use two miles out. It will be in person and on board, because the Generalitat requires the licence theory to be taught in person.",
+          text: "Safety, buoyage, rules of the road and emergencies: what you use two miles out. It will be in person, because the Generalitat requires the licence theory to be taught in person.",
         },
         {
           title: "Practical on board (4 h)",
@@ -601,6 +688,33 @@ const RAW_COPY: Record<SchoolHubLang, SchoolHubCopy> = {
           text: "The school will certify the training and issue the licence on its own responsibility. No exam, no exam dates.",
         },
       ],
+    },
+    prices: {
+      title: "Expected course prices",
+      note: "Expected prices for launch, VAT included. We confirm everything in writing before you pay anything. You can't book yet: join the waitlist.",
+      planColumn: "Option",
+      weekday: "Weekdays",
+      weekend: "Weekends",
+      plans: [
+        { name: "Individual", desc: "Per person." },
+        { name: "Pack Dúo", desc: "Price for two, as a couple or with a friend." },
+        { name: "Private Group", desc: "Price for the whole group, up to 6 people." },
+      ],
+      details: [
+        {
+          title: "Included",
+          desc: "2 h of in-person theory, 4 h of practical training, the licence and a free tote bag for every student.",
+        },
+        {
+          title: "Not included",
+          desc: "The medical check, which the student pays for at the centre where they take it.",
+        },
+        {
+          title: "Perks of being a student",
+          desc: "15\u00a0% off your first rental with Costa Brava Rent a Boat and 10\u00a0% off for life on your rentals.",
+        },
+      ],
+      siteLink: "Visit the school's website",
     },
     requirements: {
       title: "What you need",
@@ -667,7 +781,7 @@ const RAW_COPY: Record<SchoolHubLang, SchoolHubCopy> = {
           title: "What the licence is not",
           items: [
             "It's not an international permit. It's a Spanish qualification for boating in Spain, and you shouldn't count on it being recognised anywhere else.",
-            "There's no online part. By law the theory is taught in person: on board, within the same six hours.",
+            "There's no online part. By law the theory has to be taught in person, within the same six hours.",
             "It's not for any boat: motor only, up to 6 metres long, in daylight and no more than 2 nautical miles from a port or shelter. Nor for just any jet ski: only class C, under 55 hp.",
           ],
         },
@@ -677,7 +791,11 @@ const RAW_COPY: Record<SchoolHubLang, SchoolHubCopy> = {
     faq: [
       {
         q: "Can I already enrol on the course?",
-        a: "Not yet. Escola Nàutica Blanes is awaiting authorisation, so there is no open enrolment, no dates, no places and no price. Leave your email on the waiting list and we will tell you when there is a date.",
+        a: "Not yet. Escola Nàutica Blanes is awaiting authorisation, so there is no open enrolment, no dates and no places. Leave your email on the waiting list and we will tell you when there is a date.",
+      },
+      {
+        q: "How much will the course cost?",
+        a: `The expected prices, VAT included, are ${schoolPrice("en", 160)} on weekdays and ${schoolPrice("en", 180)} at weekends per person. The Pack Dúo, for two, is ${schoolPrice("en", 280)} or ${schoolPrice("en", 320)}, and the Private Group, up to 6 people, ${schoolPrice("en", 750)} or ${schoolPrice("en", 850)}. They are not final and you cannot book yet.`,
       },
       {
         q: "How long will the Navigation Licence course last?",
@@ -689,7 +807,7 @@ const RAW_COPY: Record<SchoolHubLang, SchoolHubCopy> = {
       },
       {
         q: "Can the theory be done online?",
-        a: "No. The Generalitat requires the two hours of licence theory to be taught in person. They can take place on board, but not by video call.",
+        a: "No. The Generalitat requires the two hours of licence theory to be taught in person. They will be, on the same day as the practical training.",
       },
       {
         q: "What do I need to bring?",
@@ -832,7 +950,7 @@ export function escolaNauticaHubCopy(lang: string): SchoolHubCopy | null {
 
 /**
  * JSON-LD nodes of the hub: WebPage + FAQPage + BreadcrumbList and nothing else. No Service, offers,
- * price or aggregateRating (the school sells nothing yet) and no EducationalOrganization (that would
+ * price node or aggregateRating (the school sells nothing yet; the FAQ text does state the expected prices) and no EducationalOrganization (that would
  * assert a school that is not authorised). Used by the SSR injector AND by the page.
  */
 export function schoolHubJsonLd(
