@@ -107,17 +107,14 @@ export default function ActivityFamiliesPage() {
       <PageHero
         variant="photo"
         media={
-          <picture>
-            <source type="image/webp" srcSet="/images/blog/familias-barco.webp" />
-            <img
-              src="/images/blog/familias-barco.jpg"
-              alt="Families enjoying a day on the water in Costa Brava"
-              width={1920}
-              height={600}
-              decoding="async"
-              draggable={false}
-            />
-          </picture>
+          <img
+            src="/images/blog/navegar-con-ninos-costa-brava-guia-familias.webp"
+            alt="Family aboard a boat off the Costa Brava"
+            width={1200}
+            height={901}
+            decoding="async"
+            draggable={false}
+          />
         }
         title={f?.heroTitle ?? "Alquiler de Barco para Familias en Costa Brava"}
         subtitle={f?.heroDescription}

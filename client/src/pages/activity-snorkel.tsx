@@ -131,8 +131,8 @@ export default function ActivitySnorkelPage() {
         variant="photo"
         media={
           <img
-            src="/images/blog/snorkel-mar.webp"
-            alt="Snorkeling in the crystal-clear waters of Costa Brava"
+            src="/images/sesion/bano-cala-barco-blanes.webp"
+            alt="Diving into the sea from a boat in a cove near Blanes"
             width={1920}
             height={600}
             decoding="async"
@@ -168,8 +168,8 @@ export default function ActivitySnorkelPage() {
           </Rise>
           <Rise delay={0.1} className="hidden lg:block">
             <img
-              src="/images/alquiler-barco-trimarchi-57s-rent-a-boat-costa-brava-blanes-amigos-snorkel.webp"
-              alt="Friends enjoying snorkeling from a rented boat"
+              src="/images/boats/pacific-craft/alquiler-barco-pacific-craft-625-rent-a-boat-costa-brava-blanes-cala-agua-cristalina.webp"
+              alt="Rental boat anchored in a clear-water cove on the Costa Brava"
               className="aspect-[4/5] w-full rounded-2xl object-cover"
               loading="lazy"
               width={640}

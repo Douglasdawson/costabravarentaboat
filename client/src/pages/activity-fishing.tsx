@@ -106,17 +106,15 @@ export default function ActivityFishingPage() {
       <PageHero
         variant="photo"
         media={
-          <picture>
-            <source type="image/webp" srcSet="/images/blog/puerto-barcos.webp" />
-            <img
-              src="/images/blog/puerto-barcos.jpg"
-              alt="Boats in the port of Blanes, Costa Brava"
-              width={1920}
-              height={600}
-              decoding="async"
-              draggable={false}
-            />
-          </picture>
+          <img
+            src="/images/sesion/barco-puerto-de-blanes.webp"
+            alt="Boat leaving the port of Blanes, Costa Brava"
+            width={1920}
+            height={1231}
+            decoding="async"
+            draggable={false}
+            className="object-[82%_50%]"
+          />
         }
         title={fi?.heroTitle ?? "Pesca desde Barco en Blanes - Costa Brava"}
         subtitle={fi?.heroDescription}

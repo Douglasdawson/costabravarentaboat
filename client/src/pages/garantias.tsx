@@ -19,7 +19,7 @@ import { CtaSheet, H2, PageHero, Rise, Sheet, TONE_BG } from "@/components/page"
 const NAVY_CTA =
   "inline-flex items-center justify-center gap-2 rounded-full bg-cta text-cta-foreground hover:bg-cta/90 font-semibold btn-elevated transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2";
 
-const HERO_IMAGE = "/images/blog/atardecer-mar.webp";
+const HERO_IMAGE = "/images/sesion/barco-puerto-de-blanes.webp";
 
 /**
  * Header of a guarantee record: the name, and its price in the page's mono
@@ -116,7 +116,7 @@ export default function GarantiasPage() {
               aria-hidden="true"
               decoding="async"
               draggable={false}
-              className="object-[center_55%]"
+              className="object-[82%_50%]"
             />
           }
         />

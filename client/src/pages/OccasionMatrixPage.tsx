@@ -28,10 +28,10 @@ import { translateBoatText } from "@shared/boatTextTranslations";
 
 /** Same photo as the occasion's own page. */
 const HERO_PHOTO: Record<OccasionId, string> = {
-  snorkel: "/images/blog/snorkel-mar.webp",
-  families: "/images/blog/familias-barco.webp",
-  sunset: "/images/blog/atardecer-mar.webp",
-  fishing: "/images/blog/puerto-barcos.webp",
+  snorkel: "/images/sesion/bano-cala-barco-blanes.webp",
+  families: "/images/blog/navegar-con-ninos-costa-brava-guia-familias.webp",
+  sunset: "/images/sesion/atardecer-barco-castillo-blanes.webp",
+  fishing: "/images/sesion/barco-puerto-de-blanes.webp",
 };
 
 interface OccasionMatrixPageProps {
@@ -106,6 +106,7 @@ export default function OccasionMatrixPage({ combo }: OccasionMatrixPageProps) {
             height={600}
             decoding="async"
             draggable={false}
+            className={combo.occasion.id === "fishing" ? "object-[82%_50%]" : undefined}
           />
         }
         title={copy.h1}

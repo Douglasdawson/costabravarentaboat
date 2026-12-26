@@ -117,17 +117,14 @@ export default function ActivitySunsetPage() {
       <PageHero
         variant="photo"
         media={
-          <picture>
-            <source type="image/webp" srcSet="/images/blog/atardecer-mar.webp" />
-            <img
-              src="/images/blog/atardecer-mar.jpg"
-              alt="Golden sunset over the Mediterranean sea from a boat"
-              width={1920}
-              height={600}
-              decoding="async"
-              draggable={false}
-            />
-          </picture>
+          <img
+            src="/images/sesion/atardecer-barco-castillo-blanes.webp"
+            alt="Boat at sunset below the castle hill of Blanes, Costa Brava"
+            width={1600}
+            height={1280}
+            decoding="async"
+            draggable={false}
+          />
         }
         title={s.heroTitle}
         subtitle={s.heroDescription}
@@ -158,8 +155,8 @@ export default function ActivitySunsetPage() {
           </Rise>
           <Rise delay={0.1} className="hidden lg:block">
             <img
-              src="/images/boats/trimarchi/alquiler-barco-trimarchi-57s-rent-a-boat-costa-brava-blanes-popa-atardecer.webp"
-              alt="Boat stern at sunset on the Costa Brava waters"
+              src="/images/sesion/barco-saliendo-puerto-de-blanes.webp"
+              alt="Boat leaving the port of Blanes in the evening light"
               className="aspect-[4/5] w-full rounded-2xl object-cover"
               loading="lazy"
               width={640}

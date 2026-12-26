@@ -20,8 +20,7 @@ import {
   getDefaultPhonePrefixForLanguage,
 } from "@/utils/phone-prefixes";
 
-const HERO_IMAGE =
-  "/images/alquiler-barco-trimarchi-57s-rent-a-boat-costa-brava-blanes-amigos-snorkel.webp";
+const HERO_IMAGE = "/images/sesion/atardecer-barco-castillo-blanes.webp";
 
 type SubmitStatus = "idle" | "submitting" | "success" | "error";
 
