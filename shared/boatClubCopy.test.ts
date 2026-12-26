@@ -28,7 +28,7 @@ const LOCALES = { es, ca, en, de, fr, it: itLocale, nl, ru };
 const FORBIDDEN: Array<[string, RegExp]> = [
   ["seguro todo riesgo", /todo riesgo|all[- ]risks?|tous risques|vollkasko|tot risc|tutto rischio|allrisk|все риски|всех рисков/i],
   ["navegacion ilimitada", /ilimitad|unlimited|illimit|unbegrenzt|onbeperkt|sense l[ií]mit|безлимит|неограничен/i],
-  // El alta (250 EUR) es legitima; lo prohibido es valorar la LNB en euros dentro de la misma frase.
+  // El alta (500 EUR) es legitima; lo prohibido es valorar la LNB en euros dentro de la misma frase.
   ["LNB incluida valorada en euros", /(lnb|licen[cs]\w*|lizenz|licentie|лицензи\w*)[^"]{0,80}\b250\s?(€|eur)|\b250\s?(€|eur)[^"]{0,80}(lnb|licen[cs]\w*|lizenz|licentie|лицензи\w*)/i],
   // El cupo (12 socios por barco, 6 con fin de semana) es canonico desde 2026-12-03 y se publica como
   // "socios"; lo que sigue vetado es hablar de otras cifras de "plazas".
@@ -93,7 +93,10 @@ describe("boatClubPage", () => {
         expect(JSON.stringify(page.weekend)).toMatch(/\b12\b/);
         expect(JSON.stringify(page.weekend)).toMatch(/\b4\b/);
         expect(JSON.stringify(page.weekend)).toMatch(/\b24\b/);
-        expect(page.signup.rows).toHaveLength(3);
+        expect(page.signup.rows).toHaveLength(4);
+        // Las tres primeras filas son media alta; la cuarta, la salida de prueba.
+        for (const r of page.signup.rows.slice(0, 3))
+          expect(r.text).toContain(String(BOAT_CLUB_SIGNUP_EUR / 2));
         expect(page.signup.title).toMatch(new RegExp(String(BOAT_CLUB_SIGNUP_EUR)));
         expect(page.waitlist.privacyLink.length).toBeGreaterThan(3);
         // Los marcadores {x} de outing y proof son los de es.ts, o se pintarian en pantalla.

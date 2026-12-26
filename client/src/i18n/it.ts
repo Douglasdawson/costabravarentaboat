@@ -5392,7 +5392,7 @@ export const it: Translations = {
       },
       {
         title: "Prenoti la tua fascia",
-        text: "Scegli giorno e fascia nel calendario: mattina o pomeriggio (4 ore ciascuna) oppure l'intera giornata. Lì vedi cosa è libero.",
+        text: "Scegli giorno e fascia nel calendario: 3 al giorno da maggio ad agosto e 2 nel resto della stagione, di 4 ore ciascuna. Puoi prenderne due nello stesso giorno usando due prenotazioni. Si rientra sempre prima che faccia buio.",
       },
       {
         title: "Vieni, e si naviga!",
@@ -5404,8 +5404,8 @@ export const it: Translations = {
       "Ormeggio nel Porto di Blanes, manutenzione e revisioni della barca",
       "Calendario di prenotazioni del club, con le stesse regole per tutti i soci",
       "Last Call: fasce libere nelle 48 ore precedenti, senza usare nessuna delle tue prenotazioni",
-      "Prima uscita accompagnata di 1 ora con il team, per conoscere la barca prima di uscire da solo",
-      "20 % di sconto sul noleggio delle altre barche di Costa Brava Rent a Boat",
+      "2 ore di formazione pratica sulla barca con il nostro team quando ti iscrivi, prima di uscire da solo",
+      "Sconto sul noleggio delle altre barche di Costa Brava Rent a Boat: 50 % ad aprile, maggio, settembre e ottobre, e 30 % a giugno, luglio e agosto",
       "Fino a 7 persone a bordo, te compreso",
     ],
     plansTitle: "Piani e prezzi del Boat Club",
@@ -5446,16 +5446,16 @@ export const it: Translations = {
       },
     ],
     plansFootnote:
-      "Prezzi previsti per il lancio, IVA inclusa, più una quota di iscrizione unica di 250 € a cui non si applica lo sconto. Il contratto vale per una stagione, da aprile a ottobre (7 quote). Ti confermiamo tutto per iscritto prima che tu paghi qualsiasi cosa.",
+      "Prezzi previsti per il lancio, IVA inclusa, più una quota di iscrizione unica di 500 € a cui non si applica lo sconto. Il contratto vale per una stagione, da aprile a ottobre (7 quote). Ti confermiamo tutto per iscritto prima che tu paghi qualsiasi cosa.",
     offSeason: {
       name: "Primavera e Autunno",
-      price: "230 €",
+      price: "190 €",
       per: "al mese",
       summary: "Per navigare quando c'è meno gente, senza l'estate.",
       totalLine: "4 quote: aprile, maggio, settembre e ottobre. {total} a stagione",
       features: [
         "Prenotazioni nei giorni feriali",
-        "Fino a 2 uscite al mese nel fine settimana",
+        "Fine settimana solo se c'è posto",
       ],
       note: "Fino a 4 posti, a parte i 12 soci dell'estate. Non include giugno, luglio e agosto.",
     },
@@ -5468,16 +5468,17 @@ export const it: Translations = {
         { label: "Se è libera", text: "Anche l'altra fascia della giornata è per te" },
         { label: "Per prenotare", text: "Almeno 24 ore prima. Poi la fascia ancora libera si apre al noleggio" },
       ],
-      note: "Salvo maltempo o guasto.",
+      note: "Salvo maltempo o guasto. Se la barca del club ha un guasto, esci con un'altra delle nostre barche con licenza se ce n'è una libera; altrimenti recuperi l'uscita.",
     },
     signup: {
-      title: "Quando non paghi i 250 € di iscrizione",
+      title: "Iscrizione da 500 €: quando paghi meno",
       rows: [
-        { label: "Hai già noleggiato con noi", text: "Iscrizione gratuita" },
-        { label: "Hai noleggiato nel 2025 o nel 2026", text: "Iscrizione gratuita e prima quota a metà prezzo" },
-        { label: "Sei socio fondatore: formalizzi il tuo posto prima del 1° aprile 2027", text: "Iscrizione gratuita e la stessa quota nella seconda stagione" },
+        { label: "Hai già noleggiato con noi", text: "Metà iscrizione: 250 €" },
+        { label: "Hai noleggiato nel 2025 o nel 2026", text: "Metà iscrizione (250 €) e prima quota a metà prezzo" },
+        { label: "Sei socio fondatore: formalizzi il tuo posto prima del 1° aprile 2027", text: "Metà iscrizione (250 €) e la stessa quota nella seconda stagione" },
+        { label: "Provi prima la barca del club con un noleggio di 2 ore", text: "Se diventi socio entro 30 giorni, scaliamo dall'iscrizione quanto hai pagato" },
       ],
-      note: "La prima quota a metà prezzo non si somma allo sconto del pagamento unico. Le esenzioni dalla quota di iscrizione non si sommano.",
+      note: "La prima quota a metà prezzo non si somma allo sconto del pagamento unico. I vantaggi sull'iscrizione non si sommano: si applica quello che ti conviene di più, e l'uscita di prova non conta come noleggio precedente.",
     },
     outing: {
       title: "Quanto costa ogni uscita?",
@@ -5504,7 +5505,7 @@ export const it: Translations = {
       monthlyLine: "{months} quote da aprile a ottobre: {total} a stagione",
       upfrontLine: "A stagione, in un solo pagamento. Mese per mese sarebbero {total}",
       perPartner: "{amount} per socio al mese",
-      signupLine: "+ {amount} di iscrizione, una sola volta",
+      signupLine: "+ {amount} di iscrizione, una sola volta, con 2 ore di formazione",
       allPlans: "In tutti i piani: dopo un'uscita puoi già prenotare la successiva, fino a 30 giorni prima.",
       planCta: "Mi interessa",
     },
@@ -5557,7 +5558,7 @@ export const it: Translations = {
       },
       {
         q: "Quanto costa il Boat Club a Blanes?",
-        a: "I piani previsti vanno da 220 a 490 euro al mese nella stagione da aprile a ottobre (7 quote), IVA inclusa, più una quota di iscrizione unica di 250 euro. Puoi pagare mese per mese o in un'unica soluzione con il 10 % di sconto sulle quote. Per primavera e autunno c'è un piano a parte da 230 euro al mese (4 quote). Tutto viene confermato per iscritto prima di pagare.",
+        a: "I piani previsti vanno da 220 a 490 euro al mese nella stagione da aprile a ottobre (7 quote), IVA inclusa, più una quota di iscrizione unica di 500 euro. Puoi pagare mese per mese o in un'unica soluzione con il 10 % di sconto sulle quote. Per primavera e autunno c'è un piano a parte da 190 euro al mese (4 quote). Tutto viene confermato per iscritto prima di pagare.",
       },
       {
         q: "Cosa devo metterci io?",
@@ -5576,8 +5577,8 @@ export const it: Translations = {
         a: "Solo 4 posti hanno il piano weekend (Settimana intera e Duo), su un massimo di 12 soci in estate. Ognuno ha 1 fascia garantita ogni fine settimana, anche a giugno, luglio e agosto. Si prenota con almeno 24 ore di anticipo: scaduto quel termine, la fascia ancora libera si apre al noleggio. Salvo maltempo o guasto.",
       },
       {
-        q: "Cos'è la prima uscita accompagnata e il Last Call?",
-        a: "Prima di uscire da solo fai una prima uscita di 1 ora con il nostro team per conoscere la barca. Il Last Call ti permette di prenotare le fasce ancora libere nelle 48 ore precedenti senza usare nessuna delle tue prenotazioni.",
+        q: "Quale formazione comprende l'iscrizione e cos'è il Last Call?",
+        a: "Prima di uscire da solo fai 2 ore di formazione pratica sulla barca con il nostro team, anche se paghi metà iscrizione. Non è il corso per la licenza: devi già averla. Il Last Call ti permette di prenotare le fasce ancora libere nelle 48 ore precedenti senza usare nessuna delle tue prenotazioni.",
       },
       {
         q: "E se il mio titolo nautico non è spagnolo?",
@@ -5585,7 +5586,7 @@ export const it: Translations = {
       },
       {
         q: "C'è un piano solo per primavera e autunno?",
-        a: "Sì: Primavera e Autunno, 230 euro al mese in 4 quote (aprile, maggio, settembre e ottobre), con prenotazioni nei giorni feriali e fino a 2 uscite al mese nel fine settimana. Ci sono fino a 4 posti, a parte i 12 soci dell'estate, e non include giugno, luglio e agosto.",
+        a: "Sì: Primavera e Autunno, 190 euro al mese in 4 quote (aprile, maggio, settembre e ottobre), con prenotazioni nei giorni feriali e fine settimana solo se c'è posto. Ci sono fino a 4 posti, a parte i 12 soci dell'estate, e non include giugno, luglio e agosto.",
       },
     ],
     waitlist: {

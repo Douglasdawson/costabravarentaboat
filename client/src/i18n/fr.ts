@@ -5399,7 +5399,7 @@ export const fr: Translations = {
       },
       {
         title: "Vous réservez votre créneau",
-        text: "Vous choisissez le jour et le créneau dans le calendrier : le matin ou l'après-midi (4 heures chacun) ou la journée entière. Vous y voyez ce qui est libre.",
+        text: "Vous choisissez le jour et le créneau dans le calendrier : 3 par jour de mai à août et 2 le reste de la saison, de 4 heures chacun. Vous pouvez en prendre deux le même jour en utilisant deux réservations. Le retour se fait toujours avant la nuit.",
       },
       {
         title: "Vous venez, et on navigue !",
@@ -5411,8 +5411,8 @@ export const fr: Translations = {
       "Amarrage au port de Blanes, entretien et révisions du bateau",
       "Calendrier de réservations du club, avec les mêmes règles pour tous les membres",
       "Last Call : créneaux libres dans les 48 heures qui précèdent, sans utiliser aucune de vos réservations",
-      "Première sortie accompagnée de 1 heure avec l'équipe, pour découvrir le bateau avant de sortir seul",
-      "20 % de remise sur la location des autres bateaux de Costa Brava Rent a Boat",
+      "2 heures de formation pratique sur le bateau avec notre équipe à l'inscription, avant de sortir seul",
+      "Remise sur la location des autres bateaux de Costa Brava Rent a Boat : 50 % en avril, mai, septembre et octobre, et 30 % en juin, juillet et août",
       "Jusqu'à 7 personnes à bord, vous compris",
     ],
     plansTitle: "Formules et prix du Boat Club",
@@ -5453,16 +5453,16 @@ export const fr: Translations = {
       },
     ],
     plansFootnote:
-      "Tarifs prévus pour le lancement, TVA incluse, plus des frais d'inscription uniques de 250 € qui ne bénéficient pas de la remise. Le contrat porte sur une saison, d'avril à octobre (7 mensualités). Nous vous confirmons tout par écrit avant que vous ne payiez quoi que ce soit.",
+      "Tarifs prévus pour le lancement, TVA incluse, plus des frais d'inscription uniques de 500 € qui ne bénéficient pas de la remise. Le contrat porte sur une saison, d'avril à octobre (7 mensualités). Nous vous confirmons tout par écrit avant que vous ne payiez quoi que ce soit.",
     offSeason: {
       name: "Printemps et Automne",
-      price: "230 €",
+      price: "190 €",
       per: "par mois",
       summary: "Pour naviguer quand il y a moins de monde, sans l'été.",
       totalLine: "4 mensualités : avril, mai, septembre et octobre. {total} la saison",
       features: [
         "Réservations en semaine",
-        "Jusqu'à 2 sorties par mois le week-end",
+        "Week-ends, seulement s'il reste de la place",
       ],
       note: "Jusqu'à 4 places, en plus des 12 membres d'été. Ne comprend ni juin, ni juillet, ni août.",
     },
@@ -5475,16 +5475,17 @@ export const fr: Translations = {
         { label: "S'il est libre", text: "L'autre créneau de la journée est aussi pour vous" },
         { label: "Pour réserver", text: "Au moins 24 heures avant. Ensuite, le créneau resté libre est ouvert à la location" },
       ],
-      note: "Sauf mauvais temps ou panne.",
+      note: "Sauf mauvais temps ou panne. Si le bateau du club tombe en panne, vous sortez avec un autre de nos bateaux avec permis s'il y en a un de libre ; sinon, vous récupérez la sortie.",
     },
     signup: {
-      title: "Quand vous ne payez pas les 250 € d'inscription",
+      title: "Inscription à 500 € : quand vous payez moins",
       rows: [
-        { label: "Vous avez déjà loué chez nous", text: "Inscription offerte" },
-        { label: "Vous avez loué en 2025 ou 2026", text: "Inscription offerte et première mensualité à moitié prix" },
-        { label: "Vous êtes membre fondateur : vous formalisez votre place avant le 1er avril 2027", text: "Inscription offerte et la même cotisation la deuxième saison" },
+        { label: "Vous avez déjà loué chez nous", text: "Inscription à moitié prix : 250 €" },
+        { label: "Vous avez loué en 2025 ou 2026", text: "Inscription à moitié prix (250 €) et première mensualité à moitié prix" },
+        { label: "Vous êtes membre fondateur : vous formalisez votre place avant le 1er avril 2027", text: "Inscription à moitié prix (250 €) et la même cotisation la deuxième saison" },
+        { label: "Vous essayez d'abord le bateau du club avec une location de 2 heures", text: "Si vous devenez membre dans les 30 jours, nous déduisons de l'inscription ce que vous avez payé" },
       ],
-      note: "La première mensualité à moitié prix ne se cumule pas avec la remise du paiement unique. Les exonérations des frais d'inscription ne se cumulent pas.",
+      note: "La première mensualité à moitié prix ne se cumule pas avec la remise du paiement unique. Les avantages sur l'inscription ne se cumulent pas : le plus intéressant pour vous s'applique, et la sortie d'essai ne compte pas comme une location antérieure.",
     },
     outing: {
       title: "Combien coûte chaque sortie ?",
@@ -5511,7 +5512,7 @@ export const fr: Translations = {
       monthlyLine: "{months} mensualités d'avril à octobre : {total} la saison",
       upfrontLine: "Par saison, en un seul paiement. Mois par mois, ce serait {total}",
       perPartner: "{amount} par membre et par mois",
-      signupLine: "+ {amount} d'inscription, une seule fois",
+      signupLine: "+ {amount} d'inscription, une seule fois, avec 2 heures de formation",
       allPlans: "Dans toutes les formules : après une sortie, vous pouvez réserver la suivante, jusqu'à 30 jours à l'avance.",
       planCta: "Ça m'intéresse",
     },
@@ -5564,7 +5565,7 @@ export const fr: Translations = {
       },
       {
         q: "Combien coûte le Boat Club à Blanes ?",
-        a: "Les formules prévues vont de 220 à 490 euros par mois sur la saison d'avril à octobre (7 mensualités), TVA incluse, plus des frais d'inscription uniques de 250 euros. Vous pouvez payer mois par mois ou en un seul paiement avec 10 % de remise sur les mensualités. Pour le printemps et l'automne, il existe une formule à part de 230 euros par mois (4 mensualités). Tout est confirmé par écrit avant de payer.",
+        a: "Les formules prévues vont de 220 à 490 euros par mois sur la saison d'avril à octobre (7 mensualités), TVA incluse, plus des frais d'inscription uniques de 500 euros. Vous pouvez payer mois par mois ou en un seul paiement avec 10 % de remise sur les mensualités. Pour le printemps et l'automne, il existe une formule à part de 190 euros par mois (4 mensualités). Tout est confirmé par écrit avant de payer.",
       },
       {
         q: "Qu'est-ce que je dois fournir ?",
@@ -5583,8 +5584,8 @@ export const fr: Translations = {
         a: "Seulement 4 places ont une formule week-end (Semaine complète et Duo), sur un maximum de 12 membres en été. Chacune a 1 créneau garanti chaque week-end, y compris en juin, juillet et août. On réserve au moins 24 heures à l'avance : passé ce délai, le créneau resté libre est ouvert à la location. Sauf mauvais temps ou panne.",
       },
       {
-        q: "Qu'est-ce que la première sortie accompagnée et le Last Call ?",
-        a: "Avant de sortir seul, vous faites une première sortie de 1 heure avec notre équipe pour découvrir le bateau. Le Last Call vous permet de réserver les créneaux restés libres dans les 48 heures qui précèdent, sans utiliser aucune de vos réservations.",
+        q: "Quelle formation comprend l'inscription et qu'est-ce que le Last Call ?",
+        a: "Avant de sortir seul, vous suivez 2 heures de formation pratique sur le bateau avec notre équipe, même si vous payez l'inscription à moitié prix. Ce n'est pas le cours de la licence : vous devez déjà l'avoir. Le Last Call vous permet de réserver les créneaux restés libres dans les 48 heures qui précèdent, sans utiliser aucune de vos réservations.",
       },
       {
         q: "Et si mon titre de navigation n'est pas espagnol ?",
@@ -5592,7 +5593,7 @@ export const fr: Translations = {
       },
       {
         q: "Existe-t-il une formule uniquement pour le printemps et l'automne ?",
-        a: "Oui : Printemps et Automne, 230 euros par mois en 4 mensualités (avril, mai, septembre et octobre), avec des réservations en semaine et jusqu'à 2 sorties par mois le week-end. Il y a jusqu'à 4 places, en plus des 12 membres d'été, et la formule ne comprend ni juin, ni juillet, ni août.",
+        a: "Oui : Printemps et Automne, 190 euros par mois en 4 mensualités (avril, mai, septembre et octobre), avec des réservations en semaine et les week-ends seulement s'il reste de la place. Il y a jusqu'à 4 places, en plus des 12 membres d'été, et la formule ne comprend ni juin, ni juillet, ni août.",
       },
     ],
     waitlist: {

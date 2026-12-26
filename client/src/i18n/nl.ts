@@ -5397,7 +5397,7 @@ export const nl: Translations = {
       },
       {
         title: "Je reserveert je tijdslot",
-        text: "Je kiest in de agenda dag en tijdslot: ochtend of middag (elk 4 uur) of de hele dag. Daar zie je wat vrij is.",
+        text: "Je kiest dag en tijdslot in de kalender: 3 per dag van mei tot en met augustus en 2 in de rest van het seizoen, van elk 4 uur. Je kunt er twee op dezelfde dag nemen en gebruikt dan twee reserveringen. Je bent altijd terug voor het donker.",
       },
       {
         title: "Je komt, en we gaan varen!",
@@ -5409,8 +5409,8 @@ export const nl: Translations = {
       "Ligplaats in de haven van Blanes, onderhoud en controles van de boot",
       "Reserveringsagenda van de club, met dezelfde regels voor alle leden",
       "Last Call: vrije tijdsloten in de laatste 48 uur ervoor, zonder een van je reserveringen te gebruiken",
-      "Eerste begeleide tocht van 1 uur met het team, om de boot te leren kennen voordat je zelf uitvaart",
-      "20 % korting op het huren van de andere boten van Costa Brava Rent a Boat",
+      "2 uur praktijktraining op de boot met ons team als je lid wordt, voordat je zelf uitvaart",
+      "Korting op het huren van de andere boten van Costa Brava Rent a Boat: 50 % in april, mei, september en oktober, en 30 % in juni, juli en augustus",
       "Tot 7 personen aan boord, jijzelf inbegrepen",
     ],
     plansTitle: "Boat Club: plannen en prijzen",
@@ -5451,16 +5451,16 @@ export const nl: Translations = {
       },
     ],
     plansFootnote:
-      "Prijzen gepland voor de lancering, inclusief btw, plus een eenmalig inschrijfgeld van 250 € waarop de korting niet geldt. Het contract geldt voor één seizoen, van april tot oktober (7 maandbijdragen). We bevestigen alles schriftelijk voordat je iets betaalt.",
+      "Prijzen gepland voor de lancering, inclusief btw, plus een eenmalig inschrijfgeld van 500 € waarop de korting niet geldt. Het contract geldt voor één seizoen, van april tot oktober (7 maandbijdragen). We bevestigen alles schriftelijk voordat je iets betaalt.",
     offSeason: {
       name: "Lente en Herfst",
-      price: "230 €",
+      price: "190 €",
       per: "per maand",
       summary: "Om te varen als het rustiger is, zonder zomer.",
       totalLine: "4 maandbijdragen: april, mei, september en oktober. {total} per seizoen",
       features: [
         "Reserveringen doordeweeks",
-        "Tot 2 tochten per maand in het weekend",
+        "Weekenden alleen als er plek is",
       ],
       note: "Tot 4 plekken, naast de 12 zomerleden. Juni, juli en augustus zijn niet inbegrepen.",
     },
@@ -5473,16 +5473,17 @@ export const nl: Translations = {
         { label: "Als het vrij is", text: "Het andere tijdslot van die dag is ook voor jou" },
         { label: "Reserveren", text: "Minstens 24 uur van tevoren. Daarna wordt een nog vrij tijdslot opengesteld voor verhuur" },
       ],
-      note: "Behalve bij slecht weer of pech.",
+      note: "Behalve bij slecht weer of pech. Gaat de clubboot stuk, dan vaar je met een andere van onze boten met vaarbewijs als er een vrij is; zo niet, dan haal je de tocht in.",
     },
     signup: {
-      title: "Wanneer je het inschrijfgeld van 250 € niet betaalt",
+      title: "Inschrijfgeld van 500 €: wanneer je minder betaalt",
       rows: [
-        { label: "Je hebt al bij ons gehuurd", text: "Geen inschrijfgeld" },
-        { label: "Je huurde in 2025 of 2026", text: "Geen inschrijfgeld en de eerste bijdrage voor de helft" },
-        { label: "Je bent oprichtend lid: je legt je plek vast vóór 1 april 2027", text: "Geen inschrijfgeld en dezelfde bijdrage in je tweede seizoen" },
+        { label: "Je hebt al bij ons gehuurd", text: "Half inschrijfgeld: 250 €" },
+        { label: "Je huurde in 2025 of 2026", text: "Half inschrijfgeld (250 €) en de eerste bijdrage voor de helft" },
+        { label: "Je bent oprichtend lid: je legt je plek vast vóór 1 april 2027", text: "Half inschrijfgeld (250 €) en dezelfde bijdrage in je tweede seizoen" },
+        { label: "Je probeert de clubboot eerst met een huur van 2 uur", text: "Word je binnen 30 dagen lid, dan trekken we wat je betaalde af van het inschrijfgeld" },
       ],
-      note: "De halve eerste bijdrage combineert niet met de korting bij eenmalig betalen. De vrijstellingen van het inschrijfgeld zijn niet te combineren.",
+      note: "De halve eerste bijdrage combineert niet met de korting bij eenmalig betalen. De voordelen op het inschrijfgeld zijn niet te combineren: het gunstigste voor jou geldt, en de proeftocht telt niet als eerdere huur.",
     },
     outing: {
       title: "Wat kost elke tocht?",
@@ -5509,7 +5510,7 @@ export const nl: Translations = {
       monthlyLine: "{months} maandbijdragen van april tot oktober: {total} per seizoen",
       upfrontLine: "Per seizoen, in één betaling. Maand voor maand zou het {total} zijn",
       perPartner: "{amount} per lid per maand",
-      signupLine: "+ {amount} inschrijfgeld, eenmalig",
+      signupLine: "+ {amount} inschrijfgeld, eenmalig, met 2 uur training",
       allPlans: "Bij elk plan: na een tocht kun je meteen de volgende reserveren, tot 30 dagen vooruit.",
       planCta: "Ik heb interesse",
     },
@@ -5562,7 +5563,7 @@ export const nl: Translations = {
       },
       {
         q: "Wat kost de Boat Club in Blanes?",
-        a: "De geplande plannen lopen van 220 tot 490 euro per maand over het seizoen van april tot oktober (7 maandbijdragen), inclusief btw, plus een eenmalig inschrijfgeld van 250 euro. Je kunt maand voor maand betalen of eenmalig met 10 % korting op de bijdragen. Voor lente en herfst is er een apart plan van 230 euro per maand (4 maandbijdragen). Alles wordt schriftelijk bevestigd voordat je betaalt.",
+        a: "De geplande plannen lopen van 220 tot 490 euro per maand over het seizoen van april tot oktober (7 maandbijdragen), inclusief btw, plus een eenmalig inschrijfgeld van 500 euro. Je kunt maand voor maand betalen of eenmalig met 10 % korting op de bijdragen. Voor lente en herfst is er een apart plan van 190 euro per maand (4 maandbijdragen). Alles wordt schriftelijk bevestigd voordat je betaalt.",
       },
       {
         q: "Wat moet ik zelf doen?",
@@ -5581,8 +5582,8 @@ export const nl: Translations = {
         a: "Slechts 4 plekken hebben een weekendplan (Volledige week en Duo), van maximaal 12 leden in de zomer. Elk van hen heeft elk weekend 1 gegarandeerd tijdslot, ook in juni, juli en augustus. Je reserveert minstens 24 uur van tevoren: daarna wordt het tijdslot dat nog vrij is opengesteld voor verhuur. Behalve bij slecht weer of pech.",
       },
       {
-        q: "Wat is de eerste begeleide tocht en de Last Call?",
-        a: "Voordat je zelf uitvaart, maak je een eerste tocht van 1 uur met ons team om de boot te leren kennen. Met Last Call kun je de tijdsloten reserveren die in de laatste 48 uur ervoor nog vrij zijn, zonder een van je reserveringen te gebruiken.",
+        q: "Welke training zit bij het inschrijfgeld en wat is de Last Call?",
+        a: "Voordat je zelf uitvaart, krijg je 2 uur praktijktraining op de boot met ons team, ook als je het halve inschrijfgeld betaalt. Het is niet de cursus voor het vaarbewijs: dat moet je al hebben. Met Last Call kun je de tijdsloten reserveren die in de laatste 48 uur ervoor nog vrij zijn, zonder een van je reserveringen te gebruiken.",
       },
       {
         q: "En als mijn vaarbewijs niet Spaans is?",
@@ -5590,7 +5591,7 @@ export const nl: Translations = {
       },
       {
         q: "Is er een plan alleen voor lente en herfst?",
-        a: "Ja: Lente en Herfst, 230 euro per maand in 4 maandbijdragen (april, mei, september en oktober), met reserveringen doordeweeks en tot 2 tochten per maand in het weekend. Er zijn tot 4 plekken, naast de 12 zomerleden, en juni, juli en augustus zijn niet inbegrepen.",
+        a: "Ja: Lente en Herfst, 190 euro per maand in 4 maandbijdragen (april, mei, september en oktober), met reserveringen doordeweeks en weekenden alleen als er plek is. Er zijn tot 4 plekken, naast de 12 zomerleden, en juni, juli en augustus zijn niet inbegrepen.",
       },
     ],
     waitlist: {

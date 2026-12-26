@@ -1,7 +1,7 @@
 /**
  * Boat Club: precios previstos de la temporada. Fuente unica de las cifras que calcula la landing
- * (totales de temporada y pago unico). Decision del dueno 2026-12-03: 220/350/490 al mes, alta de 250
- * solo la primera vez. Modelo en `~/cbrbboatclub/docs/modelo-temporada-cbrbc.md`. Si cambian, cambia
+ * (totales de temporada y pago unico). Decision del dueno 2026-12-03: 220/350/490 al mes, y alta
+ * solo la primera vez (500 desde el 2026-12-26, con 2 horas de formacion practica, que no es el curso de la licencia). Modelo en `~/cbrbboatclub/docs/modelo-temporada-cbrbc.md`. Si cambian, cambia
  * aqui y en `plans[].price` de los 8 locales (`shared/boatClubCopy.test.ts` vigila que coincidan).
  *
  * Modelo (decision del dueno, 2026-12-03): temporada de abril a octubre = 7 cuotas, pago mensual o
@@ -9,12 +9,12 @@
  */
 export const BOAT_CLUB_SEASON_MONTHS = 7;
 export const BOAT_CLUB_UPFRONT_DISCOUNT_PCT = 10;
-export const BOAT_CLUB_SIGNUP_EUR = 250;
+export const BOAT_CLUB_SIGNUP_EUR = 500;
 /** Cuota mensual por plan, en el orden de `boatClubPage.plans` (Entre Semana, Semana Completa, Duo). */
 export const BOAT_CLUB_MONTHLY_EUR = [220, 350, 490] as const;
 
 /** Plan Primavera y Otoño (decision del dueno 2026-12-07): abril, mayo, septiembre y octubre, sin verano. */
-export const BOAT_CLUB_OFFSEASON_MONTHLY_EUR = 230;
+export const BOAT_CLUB_OFFSEASON_MONTHLY_EUR = 190;
 export const BOAT_CLUB_OFFSEASON_MONTHS = 4;
 
 /**

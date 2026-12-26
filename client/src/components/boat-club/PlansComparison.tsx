@@ -60,11 +60,18 @@ type Mode = "monthly" | "upfront";
 interface Tab extends Plan {
   /** One kind per `features` line; picks its icon (see BOAT_CLUB_FEATURE_KINDS). */
   kinds: ReadonlyArray<BoatClubFeatureKind>;
-  monthlyLine: string;
+  /** Season total first: monthly fees of rivals that charge 12 months look cheaper than they are. */
+  season: { total: string; detail: string };
   /** Duo only: what each member pays per month. */
   perPartner?: string;
   /** null = the plan has no one-off payment (Primavera y Otoño). */
   upfront: { price: string; line: string; saving: string } | null;
+}
+
+/** "7 cuotas de abril a octubre: {total} la temporada" -> the total and the payments, on two lines. */
+function splitSeason(line: string, amount: string) {
+  const [detail, rest] = line.split("{total}");
+  return { total: amount + rest, detail: detail.replace(/[\s:.]+$/, "") };
 }
 
 export function eur(lang: string, amount: number) {
@@ -209,9 +216,10 @@ export function PlansComparison({
       return {
         ...plan,
         kinds: BOAT_CLUB_FEATURE_KINDS[i],
-        monthlyLine: copy.monthlyLine
-          .replace("{months}", String(BOAT_CLUB_SEASON_MONTHS))
-          .replace("{total}", eur(lang, monthlyTotal)),
+        season: splitSeason(
+          copy.monthlyLine.replace("{months}", String(BOAT_CLUB_SEASON_MONTHS)),
+          eur(lang, monthlyTotal)
+        ),
         perPartner:
           i === BOAT_CLUB_DUO_INDEX
             ? copy.perPartner.replace("{amount}", eur(lang, BOAT_CLUB_MONTHLY_EUR[i] / 2))
@@ -226,8 +234,8 @@ export function PlansComparison({
     {
       ...offSeason,
       kinds: BOAT_CLUB_FEATURE_KINDS[plans.length],
-      monthlyLine: offSeason.totalLine.replace(
-        "{total}",
+      season: splitSeason(
+        offSeason.totalLine,
         eur(lang, BOAT_CLUB_OFFSEASON_MONTHLY_EUR * BOAT_CLUB_OFFSEASON_MONTHS)
       ),
       upfront: null,
@@ -444,7 +452,8 @@ export function PlansComparison({
                 </div>
                 <div className="mt-3 text-sm leading-snug text-pretty">
                   {!up && t.perPartner && <p className="font-medium">{t.perPartner}</p>}
-                  <p className={MUTED}>{up && t.upfront ? t.upfront.line : t.monthlyLine}</p>
+                  {!up && <p className="text-lg font-semibold tabular-nums">{t.season.total}</p>}
+                  <p className={MUTED}>{up && t.upfront ? t.upfront.line : t.season.detail}</p>
                   <p className={MUTED}>{signupLine}</p>
                 </div>
                 <PillButton
@@ -507,7 +516,12 @@ export function PlansComparison({
                     {!up && t.perPartner && (
                       <p className="font-medium text-foreground">{t.perPartner}</p>
                     )}
-                    <p>{up && t.upfront ? t.upfront.line : t.monthlyLine}</p>
+                    {!up && (
+                      <p className="text-lg font-semibold tabular-nums text-foreground">
+                        {t.season.total}
+                      </p>
+                    )}
+                    <p>{up && t.upfront ? t.upfront.line : t.season.detail}</p>
                     <p>{signupLine}</p>
                   </div>
                   <div className="mt-auto pt-4">

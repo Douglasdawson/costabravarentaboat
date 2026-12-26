@@ -5404,7 +5404,7 @@ export const de: Translations = {
       },
       {
         title: "Sie buchen Ihr Zeitfenster",
-        text: "Sie wählen im Kalender Tag und Zeitfenster: vormittags oder nachmittags (je 4 Stunden) oder den ganzen Tag. Dort sehen Sie, was frei ist.",
+        text: "Sie wählen Tag und Zeitfenster im Kalender: 3 pro Tag von Mai bis August und 2 in der übrigen Saison, je 4 Stunden. Sie können zwei am selben Tag nehmen und verbrauchen dafür zwei Buchungen. Die Rückkehr erfolgt immer vor Einbruch der Dunkelheit.",
       },
       {
         title: "Sie kommen, und ab aufs Wasser!",
@@ -5416,8 +5416,8 @@ export const de: Translations = {
       "Liegeplatz im Hafen von Blanes, Wartung und Inspektionen des Boots",
       "Reservierungskalender des Clubs, mit denselben Regeln für alle Mitglieder",
       "Last Call: freie Zeitfenster in den letzten 48 Stunden vorher, ohne eine Ihrer Buchungen zu verbrauchen",
-      "Erste begleitete Ausfahrt von 1 Stunde mit unserem Team, damit Sie das Boot kennenlernen, bevor Sie allein ablegen",
-      "20 % Rabatt auf die Miete der übrigen Boote von Costa Brava Rent a Boat",
+      "2 Stunden praktische Einweisung auf dem Boot mit unserem Team beim Eintritt, bevor Sie allein ablegen",
+      "Rabatt auf die Miete der übrigen Boote von Costa Brava Rent a Boat: 50 % im April, Mai, September und Oktober, 30 % im Juni, Juli und August",
       "Bis zu 7 Personen an Bord, Sie eingeschlossen",
     ],
     plansTitle: "Tarife und Preise des Boat Club",
@@ -5456,16 +5456,16 @@ export const de: Translations = {
       },
     ],
     plansFootnote:
-      "Für den Start geplante Preise, inklusive MwSt., zuzüglich einer einmaligen Aufnahmegebühr von 250 €, auf die der Rabatt nicht gilt. Der Vertrag gilt für eine Saison von April bis Oktober (7 Monatsbeiträge). Wir bestätigen Ihnen alles schriftlich, bevor Sie etwas zahlen.",
+      "Für den Start geplante Preise, inklusive MwSt., zuzüglich einer einmaligen Aufnahmegebühr von 500 €, auf die der Rabatt nicht gilt. Der Vertrag gilt für eine Saison von April bis Oktober (7 Monatsbeiträge). Wir bestätigen Ihnen alles schriftlich, bevor Sie etwas zahlen.",
     offSeason: {
       name: "Frühling und Herbst",
-      price: "230 €",
+      price: "190 €",
       per: "pro Monat",
       summary: "Zum Fahren, wenn weniger los ist, ohne Sommer.",
       totalLine: "4 Monatsbeiträge: April, Mai, September und Oktober. {total} pro Saison",
       features: [
         "Buchungen unter der Woche",
-        "Bis zu 2 Ausfahrten pro Monat am Wochenende",
+        "Wochenenden nur, wenn Plätze frei sind",
       ],
       note: "Bis zu 4 Plätze, zusätzlich zu den 12 Sommermitgliedern. Juni, Juli und August sind nicht enthalten.",
     },
@@ -5478,16 +5478,17 @@ export const de: Translations = {
         { label: "Falls frei", text: "Das andere Zeitfenster des Tages gehört auch Ihnen" },
         { label: "Zum Buchen", text: "Mindestens 24 Stunden vorher. Danach wird ein noch freies Zeitfenster für die Vermietung geöffnet" },
       ],
-      note: "Außer bei schlechtem Wetter oder Panne.",
+      note: "Außer bei schlechtem Wetter oder Panne. Fällt das Clubboot aus, fahren Sie mit einem anderen unserer führerscheinpflichtigen Boote, falls eines frei ist; andernfalls holen Sie die Ausfahrt nach.",
     },
     signup: {
-      title: "Wann Sie die Aufnahmegebühr von 250 € nicht zahlen",
+      title: "Aufnahmegebühr von 500 €: wann Sie weniger zahlen",
       rows: [
-        { label: "Sie haben schon bei uns gemietet", text: "Keine Aufnahmegebühr" },
-        { label: "Sie haben 2025 oder 2026 gemietet", text: "Keine Aufnahmegebühr und der erste Beitrag zum halben Preis" },
-        { label: "Sie sind Gründungsmitglied: Sie sichern Ihren Platz verbindlich vor dem 1. April 2027", text: "Keine Aufnahmegebühr und derselbe Beitrag in der zweiten Saison" },
+        { label: "Sie haben schon bei uns gemietet", text: "Halbe Aufnahmegebühr: 250 €" },
+        { label: "Sie haben 2025 oder 2026 gemietet", text: "Halbe Aufnahmegebühr (250 €) und der erste Beitrag zum halben Preis" },
+        { label: "Sie sind Gründungsmitglied: Sie sichern Ihren Platz verbindlich vor dem 1. April 2027", text: "Halbe Aufnahmegebühr (250 €) und derselbe Beitrag in der zweiten Saison" },
+        { label: "Sie testen das Clubboot vorher mit einer Miete von 2 Stunden", text: "Wenn Sie innerhalb von 30 Tagen Mitglied werden, ziehen wir den gezahlten Betrag von der Aufnahmegebühr ab" },
       ],
-      note: "Der halbe erste Beitrag ist nicht mit dem Rabatt bei Einmalzahlung kombinierbar. Die Befreiungen von der Aufnahmegebühr lassen sich nicht kombinieren.",
+      note: "Der halbe erste Beitrag ist nicht mit dem Rabatt bei Einmalzahlung kombinierbar. Die Vorteile bei der Aufnahmegebühr lassen sich nicht kombinieren: Es gilt der für Sie günstigste, und die Testfahrt zählt nicht als frühere Miete.",
     },
     outing: {
       title: "Was kostet jede Ausfahrt?",
@@ -5514,7 +5515,7 @@ export const de: Translations = {
       monthlyLine: "{months} Monatsbeiträge von April bis Oktober: {total} pro Saison",
       upfrontLine: "Pro Saison, in einer Zahlung. Monat für Monat wären es {total}",
       perPartner: "{amount} pro Mitglied und Monat",
-      signupLine: "+ {amount} Aufnahmegebühr, einmalig",
+      signupLine: "+ {amount} Aufnahmegebühr, einmalig, mit 2 Stunden Einweisung",
       allPlans: "In allen Tarifen: Nach einer Ausfahrt können Sie die nächste buchen, bis zu 30 Tage im Voraus.",
       planCta: "Interessiert mich",
     },
@@ -5567,7 +5568,7 @@ export const de: Translations = {
       },
       {
         q: "Was kostet der Boat Club in Blanes?",
-        a: "Die geplanten Tarife reichen von 220 bis 490 Euro pro Monat über die Saison von April bis Oktober (7 Monatsbeiträge), inklusive MwSt., zuzüglich einer einmaligen Aufnahmegebühr von 250 Euro. Sie können Monat für Monat zahlen oder einmalig mit 10 % Rabatt auf die Beiträge. Für Frühling und Herbst gibt es einen eigenen Tarif für 230 Euro pro Monat (4 Monatsbeiträge). Alles wird schriftlich bestätigt, bevor Sie zahlen.",
+        a: "Die geplanten Tarife reichen von 220 bis 490 Euro pro Monat über die Saison von April bis Oktober (7 Monatsbeiträge), inklusive MwSt., zuzüglich einer einmaligen Aufnahmegebühr von 500 Euro. Sie können Monat für Monat zahlen oder einmalig mit 10 % Rabatt auf die Beiträge. Für Frühling und Herbst gibt es einen eigenen Tarif für 190 Euro pro Monat (4 Monatsbeiträge). Alles wird schriftlich bestätigt, bevor Sie zahlen.",
       },
       {
         q: "Was muss ich selbst beisteuern?",
@@ -5586,8 +5587,8 @@ export const de: Translations = {
         a: "Nur 4 Plätze haben einen Wochenendtarif (Ganze Woche und Duo), bei höchstens 12 Mitgliedern im Sommer. Jeder hat jedes Wochenende 1 garantiertes Zeitfenster, auch im Juni, Juli und August. Gebucht wird mit mindestens 24 Stunden Vorlauf: Danach wird das Zeitfenster, das noch frei ist, für die Vermietung geöffnet. Außer bei schlechtem Wetter oder Panne.",
       },
       {
-        q: "Was sind die begleitete erste Ausfahrt und Last Call?",
-        a: "Bevor Sie allein ablegen, machen Sie eine erste Ausfahrt von 1 Stunde mit unserem Team, um das Boot kennenzulernen. Mit Last Call können Sie die Zeitfenster buchen, die in den letzten 48 Stunden vorher noch frei sind, ohne eine Ihrer Buchungen zu verbrauchen.",
+        q: "Welche Einweisung ist in der Aufnahmegebühr enthalten und was ist Last Call?",
+        a: "Bevor Sie allein ablegen, erhalten Sie 2 Stunden praktische Einweisung auf dem Boot mit unserem Team, auch wenn Sie die halbe Aufnahmegebühr zahlen. Es ist nicht der Kurs für die Lizenz: Diese müssen Sie bereits haben. Mit Last Call können Sie die Zeitfenster buchen, die in den letzten 48 Stunden vorher noch frei sind, ohne eine Ihrer Buchungen zu verbrauchen.",
       },
       {
         q: "Und wenn mein Bootsführerschein nicht spanisch ist?",
@@ -5595,7 +5596,7 @@ export const de: Translations = {
       },
       {
         q: "Gibt es einen Tarif nur für Frühling und Herbst?",
-        a: "Ja: Frühling und Herbst, 230 Euro pro Monat in 4 Monatsbeiträgen (April, Mai, September und Oktober), mit Buchungen unter der Woche und bis zu 2 Ausfahrten pro Monat am Wochenende. Es gibt bis zu 4 Plätze, zusätzlich zu den 12 Sommermitgliedern, und Juni, Juli und August sind nicht enthalten.",
+        a: "Ja: Frühling und Herbst, 190 Euro pro Monat in 4 Monatsbeiträgen (April, Mai, September und Oktober), mit Buchungen unter der Woche und an Wochenenden nur, wenn Plätze frei sind. Es gibt bis zu 4 Plätze, zusätzlich zu den 12 Sommermitgliedern, und Juni, Juli und August sind nicht enthalten.",
       },
     ],
     waitlist: {

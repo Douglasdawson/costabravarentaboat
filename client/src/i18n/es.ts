@@ -6641,7 +6641,7 @@ export const es: Translations = {
       },
       {
         title: "Reservas tu franja",
-        text: "Eliges día y franja en el calendario: mañana o tarde (4 horas cada una) o el día entero. Ahí ves qué hay libre.",
+        text: "Eliges día y franja en el calendario: 3 al día de mayo a agosto y 2 el resto de la temporada, de 4 horas cada una. Puedes juntar dos el mismo día gastando dos reservas. Siempre se vuelve antes de que anochezca.",
       },
       {
         title: "¡Vienes, y a navegar!",
@@ -6653,8 +6653,8 @@ export const es: Translations = {
       "Amarre en el Puerto de Blanes, mantenimiento y revisiones del barco",
       "Calendario de reservas del club, con las mismas normas para todos los socios",
       "Last Call: franjas libres en las 48 horas previas, sin gastar ninguna de tus reservas",
-      "Primera salida acompañada de 1 hora con el equipo, para conocer el barco antes de salir por tu cuenta",
-      "20 % de descuento en el alquiler de los demás barcos de Costa Brava Rent a Boat",
+      "2 horas de formación práctica en el barco con nuestro equipo al darte de alta, antes de salir por tu cuenta",
+      "Descuento al alquilar los demás barcos de Costa Brava Rent a Boat: 50 % en abril, mayo, septiembre y octubre, y 30 % en junio, julio y agosto",
       "Hasta 7 personas a bordo, tú incluido",
     ],
     plansTitle: "Planes y precios del Boat Club",
@@ -6693,16 +6693,16 @@ export const es: Translations = {
       },
     ],
     plansFootnote:
-      "Precios previstos para el lanzamiento, IVA incluido, más un alta única de 250 € que no entra en el descuento. El contrato es por temporada, de abril a octubre (7 cuotas). Te lo confirmamos todo por escrito antes de que pagues nada.",
+      "Precios previstos para el lanzamiento, IVA incluido, más un alta única de 500 € que no entra en el descuento. El contrato es por temporada, de abril a octubre (7 cuotas). Te lo confirmamos todo por escrito antes de que pagues nada.",
     offSeason: {
       name: "Primavera y Otoño",
-      price: "230 €",
+      price: "190 €",
       per: "al mes",
       summary: "Para navegar cuando hay menos gente, sin verano.",
       totalLine: "4 cuotas: abril, mayo, septiembre y octubre. {total} la temporada",
       features: [
         "Reservas entre semana",
-        "Hasta 2 salidas al mes en fin de semana",
+        "Fines de semana, solo si queda sitio",
       ],
       note: "Hasta 4 plazas, aparte de los 12 socios de verano. No incluye junio, julio ni agosto.",
     },
@@ -6715,16 +6715,17 @@ export const es: Translations = {
         { label: "Si está libre", text: "La otra franja del día también es para ti" },
         { label: "Para reservar", text: "Al menos 24 horas antes. Después, la franja que siga libre se abre al alquiler" },
       ],
-      note: "Salvo mal tiempo o avería.",
+      note: "Salvo mal tiempo o avería. Si el barco del club se avería, sales con otro de nuestros barcos con licencia si hay alguno libre; si no, recuperas la salida.",
     },
     signup: {
-      title: "Cuándo no pagas el alta de 250 €",
+      title: "Alta de 500 €: cuándo pagas menos",
       rows: [
-        { label: "Ya has alquilado con nosotros", text: "Alta gratis" },
-        { label: "Alquilaste en 2025 o 2026", text: "Alta gratis y primera cuota a mitad de precio" },
-        { label: "Eres socio fundador: formalizas tu plaza antes del 1 de abril de 2027", text: "Alta gratis y la misma cuota en tu segunda temporada" },
+        { label: "Ya has alquilado con nosotros", text: "Media alta: 250 €" },
+        { label: "Alquilaste en 2025 o 2026", text: "Media alta (250 €) y primera cuota a mitad de precio" },
+        { label: "Eres socio fundador: formalizas tu plaza antes del 1 de abril de 2027", text: "Media alta (250 €) y la misma cuota en tu segunda temporada" },
+        { label: "Pruebas antes el barco del club con un alquiler de 2 horas", text: "Si te haces socio en 30 días, te descontamos del alta lo que pagaste" },
       ],
-      note: "La primera cuota a mitad de precio no se suma al descuento del pago único. Las exenciones del alta no se suman entre sí.",
+      note: "La primera cuota a mitad de precio no se suma al descuento del pago único. Las ventajas del alta no se suman entre sí: se aplica la que más te convenga, y la salida de prueba no cuenta como haber alquilado antes.",
     },
     outing: {
       title: "¿Cuánto cuesta cada salida?",
@@ -6751,7 +6752,7 @@ export const es: Translations = {
       monthlyLine: "{months} cuotas de abril a octubre: {total} la temporada",
       upfrontLine: "Por temporada, en un solo pago. Mes a mes serían {total}",
       perPartner: "{amount} por socio al mes",
-      signupLine: "+ {amount} de alta, solo la primera vez",
+      signupLine: "+ {amount} de alta, una sola vez, con 2 horas de formación",
       allPlans: "En todos los planes: cuando haces una salida ya puedes reservar otra, con hasta 30 días de antelación.",
       planCta: "Me interesa",
     },
@@ -6804,7 +6805,7 @@ export const es: Translations = {
       },
       {
         q: "¿Cuánto cuesta el Boat Club en Blanes?",
-        a: "Los planes previstos van de 220 a 490 euros al mes durante la temporada de abril a octubre (7 cuotas), IVA incluido, más un alta única de 250 euros. Puedes pagar mes a mes o en un solo pago con un 10 % de descuento sobre las cuotas. Para primavera y otoño hay un plan aparte de 230 euros al mes (4 cuotas). Todo se confirma por escrito antes de pagar.",
+        a: "Los planes previstos van de 220 a 490 euros al mes durante la temporada de abril a octubre (7 cuotas), IVA incluido, más un alta única de 500 euros. Puedes pagar mes a mes o en un solo pago con un 10 % de descuento sobre las cuotas. Para primavera y otoño hay un plan aparte de 190 euros al mes (4 cuotas). Todo se confirma por escrito antes de pagar.",
       },
       {
         q: "¿Qué tengo que poner yo?",
@@ -6823,8 +6824,8 @@ export const es: Translations = {
         a: "Solo 4 plazas tienen plan de fin de semana (Semana Completa y Dúo), de un máximo de 12 socios en verano. Cada una tiene 1 franja garantizada cada fin de semana, también en junio, julio y agosto. Se reserva con al menos 24 horas de antelación: pasado ese plazo, la franja que siga libre se abre al alquiler. Salvo mal tiempo o avería.",
       },
       {
-        q: "¿Qué es la primera salida acompañada y el Last Call?",
-        a: "Antes de salir por tu cuenta haces una primera salida de 1 hora con nuestro equipo para conocer el barco. El Last Call te deja reservar las franjas que siguen libres en las 48 horas previas sin gastar ninguna de tus reservas.",
+        q: "¿Qué formación incluye el alta y qué es el Last Call?",
+        a: "Antes de salir por tu cuenta haces 2 horas de formación práctica en el barco con nuestro equipo, también si pagas media alta. No es el curso de la licencia: esa ya tienes que tenerla. El Last Call te deja reservar las franjas que siguen libres en las 48 horas previas sin gastar ninguna de tus reservas.",
       },
       {
         q: "¿Y si mi título náutico no es español?",
@@ -6832,7 +6833,7 @@ export const es: Translations = {
       },
       {
         q: "¿Hay un plan solo para primavera y otoño?",
-        a: "Sí: Primavera y Otoño, 230 euros al mes en 4 cuotas (abril, mayo, septiembre y octubre), con reservas entre semana y hasta 2 salidas al mes en fin de semana. Hay hasta 4 plazas, aparte de los 12 socios de verano, y no incluye junio, julio ni agosto.",
+        a: "Sí: Primavera y Otoño, 190 euros al mes en 4 cuotas (abril, mayo, septiembre y octubre), con reservas entre semana y fines de semana solo si queda sitio. Hay hasta 4 plazas, aparte de los 12 socios de verano, y no incluye junio, julio ni agosto.",
       },
     ],
     waitlist: {
