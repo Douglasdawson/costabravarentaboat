@@ -168,7 +168,7 @@ export default function ActivitySnorkelPage() {
           </Rise>
           <Rise delay={0.1} className="hidden lg:block">
             <img
-              src="/images/boats/pacific-craft/alquiler-barco-pacific-craft-625-rent-a-boat-costa-brava-blanes-cala-agua-cristalina.webp"
+              src="/images/boats/pacific-craft/alquiler-barco-pacific-craft-625-rent-a-boat-costa-brava-blanes-cala-costa-brava.webp"
               alt="Rental boat anchored in a clear-water cove on the Costa Brava"
               className="aspect-[4/5] w-full rounded-2xl object-cover"
               loading="lazy"
