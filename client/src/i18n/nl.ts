@@ -5376,6 +5376,9 @@ export const nl: Translations = {
         title: "Boat Club in Blanes. Varen zonder een boot te kopen!",
         subtitle:
           "Een vaarclub met maandabonnement in Blanes. Betaal een vaste bijdrage, reserveer je tochten en vergeet ligplaats en onderhoud.",
+      subtitleShort: "Eén vaste maandbijdrage, en geen zorgen over ligplaats en onderhoud.",
+      feeBadge: ["per maand", "laagste prijs"],
+      askShort: "Vraag het ons",
     },
     cta: "Zet me op de wachtlijst",
     ctaWhatsapp: "Vraag het via WhatsApp",

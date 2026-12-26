@@ -2,11 +2,15 @@ import {
   CtaSheet,
   Fold,
   NavyButton,
+  HERO_PILL,
+  HERO_PILL_DISC,
+  HeroBadge,
   PageHero,
   PILL_ON_NAVY,
-  PILL_SECONDARY,
 } from "@/components/page";
 import { useState, type ImgHTMLAttributes } from "react";
+import { ArrowRight } from "lucide-react";
+import { PILL_ARROW, PILL_CTA } from "@/components/page/cta";
 import { SiWhatsapp } from "@/components/icons/BrandIcons";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
@@ -14,7 +18,8 @@ import { SEO } from "@/components/SEO";
 import RelatedContent from "@/components/RelatedContent";
 import { PlansComparison } from "@/components/boat-club/PlansComparison";
 import { CostPerOuting } from "@/components/boat-club/CostPerOuting";
-import { boatClubOffersJsonLd } from "@shared/boatClubPricing";
+import { BOAT_CLUB_MONTHLY_EUR, boatClubOffersJsonLd } from "@shared/boatClubPricing";
+import { keepBoatClub } from "@shared/framedHero";
 import {
   BUSINESS_RATING_STR,
   BUSINESS_REVIEW_COUNT_STR,
@@ -22,7 +27,6 @@ import {
 } from "@shared/businessProfile";
 import BoatClubWaitlistModal from "@/components/BoatClubWaitlistModal";
 import TitulinFacts from "@/components/TitulinFacts";
-import { PillButton } from "@/components/ui/pill-button";
 import { useLanguage } from "@/hooks/use-language";
 import { useTranslations } from "@/lib/translations";
 import { openWhatsApp } from "@/utils/whatsapp";
@@ -44,6 +48,7 @@ const WA_MESSAGE = {
 } as const;
 
 const FONDO = "/images/boat-club/boat-club-blanes-fondo-desktop.webp";
+const FONDO_MOBILE = "/images/boat-club/boat-club-blanes-fondo-mobile.webp";
 // Landscape photo for og:image and the Service schema (mirrored in server/seoInjector.ts).
 const OG_IMAGE = "/images/boat-club/boat-club-blanes-hero.webp";
 
@@ -143,41 +148,74 @@ export default function BoatClubPage() {
       <Navigation />
       <main id="main-content">
         <PageHero
-          variant="photo"
-          mediaClassName="[&_img]:object-[72%_70%]"
+          variant="framed"
+          mediaClassName="partido:left-[28%]"
+          scrimClassName="partido:w-[42%] partido:via-cielo/80 partido:via-35%"
           media={
-            <img
-              src={FONDO}
-              alt=""
-              width={2400}
-              height={1340}
-              decoding="async"
-              draggable={false}
-              {...HIGH_PRIORITY}
-            />
+            <picture>
+              <source media="(orientation: portrait)" srcSet={FONDO_MOBILE} />
+              <img
+                src={FONDO}
+                alt=""
+                className="!object-[50%_100%] md:portrait:!object-[50%_75%] dark:brightness-[0.55] partido:!object-[72%_100%]"
+                width={2400}
+                height={1340}
+                decoding="async"
+                draggable={false}
+                {...HIGH_PRIORITY}
+              />
+            </picture>
           }
+          titleClassName="text-[length:clamp(27px,8.2vw,40px)] sm:text-[48px] partido:!max-w-[13.5em] partido:!text-[length:clamp(34px,3.7vw,56px)] bajo:!text-[length:3.3vw] leading-[1.05]"
           title={
-            /* Two lines at every width: the place, then the promise. */
+            /* The place, then the promise. */
             heroTitle ? (
               <>
-                <span className="block">{heroTitle[1]}</span>
+                <span className="block">{keepBoatClub(heroTitle[1])}</span>
                 <span className="block">{heroTitle[2]}</span>
               </>
             ) : (
               s.hero.title
             )
           }
-          subtitle={s.hero.subtitle}
+          subtitle={
+            <>
+              <span className="partido:hidden bajo:!inline">{s.hero.subtitleShort}</span>
+              <span className="hidden partido:inline bajo:!hidden">{s.hero.subtitle}</span>
+            </>
+          }
           actions={
             <>
-              <PillButton onClick={openWaitlist}>{s.cta}</PillButton>
-              <button
-                type="button"
-                onClick={() => askWhatsApp("boat_club_hero")}
-                className={PILL_SECONDARY}
-              >
-                <SiWhatsapp className="h-5 w-5" aria-hidden="true" />
-                {s.ctaWhatsapp}
+              <ul className="mb-[10px] flex list-none gap-[8px] [&>li:first-child]:flex-none [&>li:first-child]:pr-[16px] max-[374px]:[&>li:first-child]:pr-[12px]">
+                <HeroBadge
+                  figure={
+                    <>
+                      {Math.min(...BOAT_CLUB_MONTHLY_EUR)}
+                      <span className="ml-px text-[12px]">€</span>
+                    </>
+                  }
+                  lines={s.hero.feeBadge}
+                />
+                <li className="flex min-w-0 flex-1">
+                  <button
+                    type="button"
+                    onClick={() => askWhatsApp("boat_club_hero")}
+                    aria-label={s.ctaWhatsapp}
+                    className={HERO_PILL}
+                  >
+                    {s.hero.askShort}
+                    <span className={HERO_PILL_DISC}>
+                      <SiWhatsapp className="h-[18px] w-[18px]" aria-hidden="true" />
+                    </span>
+                  </button>
+                </li>
+              </ul>
+              <button type="button" onClick={openWaitlist} className={`${PILL_CTA} bajo:!h-[48px]`}>
+                {s.cta}
+                <ArrowRight
+                  className={`h-[20px] w-[20px] shrink-0 ${PILL_ARROW}`}
+                  aria-hidden="true"
+                />
               </button>
             </>
           }

@@ -5378,6 +5378,9 @@ export const fr: Translations = {
         title: "Boat Club à Blanes. Naviguez sans acheter de bateau !",
         subtitle:
           "Club nautique par abonnement mensuel à Blanes. Payez une cotisation fixe, réservez vos sorties et oubliez l'amarrage et l'entretien.",
+      subtitleShort: "Une cotisation fixe par mois, sans vous soucier du port ni de l'entretien.",
+      feeBadge: ["par mois", "prix minimum"],
+      askShort: "Une question ?",
     },
     cta: "Rejoindre la liste d'attente",
     ctaWhatsapp: "Poser une question sur WhatsApp",

@@ -5411,6 +5411,9 @@ export const en: Translations = {
         title: "Boat Club in Blanes. Sail without buying a boat!",
         subtitle:
           "A boat club on a monthly subscription in Blanes. Pay one fixed fee, book your outings and forget about mooring and maintenance.",
+      subtitleShort: "One fixed monthly fee, and no mooring or maintenance to worry about.",
+      feeBadge: ["per month", "lowest fee"],
+      askShort: "Ask us",
     },
     cta: "Join the waitlist",
     ctaWhatsapp: "Ask on WhatsApp",

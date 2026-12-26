@@ -195,6 +195,12 @@ function FramedView({
   );
 }
 
+/** A second, quieter action in the same row as the badges: label left, icon in the navy disc. */
+export const HERO_PILL =
+  "group flex h-[48px] w-full items-center justify-between gap-[6px] rounded-full bg-background p-[4px] pl-[16px] text-left text-[12.5px] font-semibold leading-[15px] text-foreground shadow-hundida max-[374px]:pl-[12px] max-[374px]:text-[11px] bajo:pl-[12px] max-[374px]:leading-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cta";
+export const HERO_PILL_DISC =
+  "flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full bg-cta text-cta-foreground dark:text-background max-[359px]:hidden";
+
 /** Two of these over the framed hero's button: a figure in a navy disc and two short lines. */
 export function HeroBadge({ figure, lines }: { figure: ReactNode; lines: readonly string[] }) {
   return (

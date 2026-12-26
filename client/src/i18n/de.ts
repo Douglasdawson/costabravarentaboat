@@ -5383,6 +5383,9 @@ export const de: Translations = {
         title: "Boat Club in Blanes. Boot fahren ohne Bootskauf!",
         subtitle:
           "Bootsclub mit Monatsabo in Blanes. Zahlen Sie einen festen Beitrag, buchen Sie Ihre Ausfahrten und vergessen Sie Liegeplatz und Wartung.",
+      subtitleShort: "Ein fester Monatsbeitrag, und Liegeplatz und Wartung sind kein Thema mehr.",
+      feeBadge: ["pro Monat", "Mindestbeitrag"],
+      askShort: "Fragen Sie uns",
     },
     cta: "Auf die Warteliste",
     ctaWhatsapp: "Per WhatsApp nachfragen",

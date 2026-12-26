@@ -10,6 +10,7 @@ import {
 } from "react";
 import { CalendarClock, CalendarDays, Sun, Users, type LucideIcon } from "lucide-react";
 import { PillButton } from "@/components/ui/pill-button";
+import { Pastilla } from "@/components/titulin/Pastilla";
 import { MiniCalendar, MiniClipboard } from "@/components/TitulinIllustrations";
 import {
   BOAT_CLUB_FEATURE_KINDS,
@@ -153,6 +154,9 @@ const FEATURE_GROUP: Record<BoatClubFeatureKind, "groupOutings" | "groupPerks"> 
   partner: "groupPerks",
 };
 
+/** Same timing as titulin/Pastilla. */
+const PILL_LEAD = "240ms cubic-bezier(0.3, 0.7, 0.2, 1)";
+const PILL_TRAIL = "480ms cubic-bezier(0.5, 0, 0.1, 1)";
 const MUTED = "text-primary-foreground/75 dark:text-foreground/75";
 
 /**
@@ -210,7 +214,15 @@ export function PlansComparison({
   const [active, setActive] = useState(0);
   const [mode, setMode] = useState<Mode>("monthly");
   const cut = footnote.indexOf(". ") + 1; // 0 when there is no second sentence
-  const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
+  const [pill, setPill] = useState<{ left: number; right: number } | null>(null);
+  // Which way the pill travels: its leading edge runs and the other one follows (as in titulin/Pastilla, whose
+  // columns are equal; these tabs have the width of their name, so they are measured).
+  const cameFrom = useRef(0);
+  const toRight = useRef(true);
+  if (cameFrom.current !== active) {
+    toRight.current = active > cameFrom.current;
+    cameFrom.current = active;
+  }
   const baseId = useId();
   const listRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLUListElement>(null);
@@ -273,7 +285,12 @@ export function PlansComparison({
 
   const measure = useCallback(() => {
     const el = tabRefs.current[active];
-    if (el) setPill({ x: el.offsetLeft, w: el.offsetWidth });
+    const list = listRef.current;
+    if (el && list)
+      setPill({
+        left: el.offsetLeft,
+        right: list.clientWidth - el.offsetLeft - el.offsetWidth,
+      });
   }, [active]);
 
   useLayoutEffect(() => {
@@ -387,18 +404,23 @@ export function PlansComparison({
         <div
           role="group"
           aria-label={copy.payLabel}
-          className="hidden w-fit gap-1 justify-self-end rounded-full bg-foreground/5 p-1 lg:col-start-3 lg:row-start-1 lg:flex"
+          className="relative hidden w-fit grid-cols-2 gap-[2px] justify-self-end rounded-full bg-foreground/5 p-[4px] lg:col-start-3 lg:row-start-1 lg:grid"
         >
+          <Pastilla
+            indice={mode === "monthly" ? 0 : 1}
+            total={2}
+            margen={4}
+            hueco={2}
+            className="rounded-full"
+          />
           {(["monthly", "upfront"] as const).map(m => (
             <button
               key={m}
               type="button"
               aria-pressed={mode === m}
               onClick={() => setMode(m)}
-              className={`min-h-9 whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-colors pointer-coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta ${
-                mode === m
-                  ? "bg-background text-foreground shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
-                  : "text-muted-foreground hover:text-foreground"
+              className={`relative min-h-9 whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-colors duration-300 pointer-coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta ${
+                mode === m ? "text-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {m === "monthly" ? copy.payMonthly : copy.payUpfront}
@@ -407,18 +429,27 @@ export function PlansComparison({
         </div>
       </div>
       <div className="mx-auto mt-8 max-w-4xl [--pr:calc(22px*var(--rs,1))] rounded-[var(--pr)] bg-primary p-3 text-primary-foreground shadow-[0_2px_6px_rgba(0,0,0,0.12)] dark:bg-[hsl(215_45%_16%)] dark:text-foreground sm:p-4 lg:hidden">
-        <div className="rounded-[calc(var(--pr)_-_12px)] bg-white/10 p-1 sm:rounded-[calc(var(--pr)_-_16px)]">
+        <div className="overflow-hidden rounded-full bg-white/10 p-[4px]">
           <div
             ref={listRef}
             role="tablist"
             aria-label={label}
             onKeyDown={onKeyDown}
-            className="relative flex overflow-x-auto overflow-y-hidden scrollbar-hide"
+            className="relative flex overflow-x-auto overflow-y-hidden rounded-full scrollbar-hide"
           >
             <span
               aria-hidden="true"
-              className="absolute inset-y-0 left-0 rounded-[calc(var(--pr)_-_16px)] sm:rounded-[calc(var(--pr)_-_20px)] bg-background shadow-[0_2px_6px_rgba(0,0,0,0.16)] transition-[transform,width] duration-300 ease-out motion-reduce:transition-none dark:bg-white/20 dark:shadow-none"
-              style={pill ? { width: pill.w, transform: `translateX(${pill.x}px)` } : { width: 0 }}
+              className="pointer-events-none absolute inset-y-0 rounded-full bg-background shadow-hundida motion-reduce:!transition-none dark:bg-white/20"
+              style={
+                pill
+                  ? {
+                      ...pill,
+                      transition: toRight.current
+                        ? `right ${PILL_LEAD}, left ${PILL_TRAIL}`
+                        : `left ${PILL_LEAD}, right ${PILL_TRAIL}`,
+                    }
+                  : { display: "none" }
+              }
             />
             {tabs.map((t, i) => {
               const on = i === active;
@@ -435,9 +466,9 @@ export function PlansComparison({
                   aria-controls={`${baseId}-panel-${i}`}
                   tabIndex={on ? 0 : -1}
                   onClick={() => select(i)}
-                  className={`relative z-10 min-h-11 shrink-0 whitespace-nowrap rounded-[calc(var(--pr)_-_16px)] px-4 sm:rounded-[calc(var(--pr)_-_20px)] text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground max-sm:flex-none sm:flex-1 ${
+                  className={`relative z-10 min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current max-sm:flex-none sm:flex-1 ${
                     on
-                      ? `text-foreground dark:text-foreground ${pill ? "" : "bg-background dark:bg-white/20"}`
+                      ? `text-foreground dark:text-foreground ${pill ? "" : "bg-background shadow-hundida dark:bg-white/20"}`
                       : `${MUTED} hover:text-primary-foreground dark:hover:text-foreground`
                   }`}
                 >

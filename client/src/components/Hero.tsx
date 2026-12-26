@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "wouter";
-import { HeroBadge, PageHero } from "@/components/page";
+import { HERO_PILL, HERO_PILL_DISC, HeroBadge, PageHero } from "@/components/page";
 import { PILL_ARROW, PILL_CTA } from "@/components/page/cta";
 import { useTranslations } from "@/lib/translations";
 import { useLanguage } from "@/hooks/use-language";
@@ -111,11 +111,11 @@ export default function Hero() {
               <li className="flex min-w-0 flex-1">
                 <Link
                   href={localizedPath("navigationLicense")}
-                  className="group flex h-[48px] w-full items-center justify-between gap-[6px] rounded-full bg-background p-[4px] pl-[16px] text-left text-[12.5px] font-semibold leading-[15px] text-foreground shadow-hundida max-[374px]:pl-[12px] max-[374px]:text-[11px] bajo:pl-[12px] max-[374px]:leading-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cta"
+                  className={HERO_PILL}
                   data-testid="button-hero-titulin"
                 >
                   {h.ctaTitulinShort ?? h.ctaTitulin}
-                  <span className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full bg-cta text-cta-foreground dark:text-background max-[359px]:hidden">
+                  <span className={HERO_PILL_DISC}>
                     <ArrowRight className={`h-[16px] w-[16px] ${PILL_ARROW}`} aria-hidden="true" />
                   </span>
                 </Link>

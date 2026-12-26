@@ -5363,6 +5363,9 @@ export const ca: Translations = {
         title: "Boat Club a Blanes. Navega sense comprar vaixell!",
         subtitle:
           "Club de navegació per subscripció mensual a Blanes. Paga una quota fixa, reserva les teves sortides i oblida't de l'amarratge i el manteniment.",
+      subtitleShort: "Una quota fixa al mes, i t'oblides de l'amarratge i del manteniment.",
+      feeBadge: ["al mes", "quota mínima"],
+      askShort: "Pregunta'ns",
     },
     cta: "Apunta'm a la llista d'espera",
     ctaWhatsapp: "Pregunta per WhatsApp",

@@ -3438,7 +3438,17 @@ export interface Translations {
     seoTitle: string;
     seoDescription: string;
     navLabel: string;
-    hero: { eyebrow: string; title: string; subtitle: string };
+    hero: {
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+      /** Phone: the subtitle in one breath. */
+      subtitleShort: string;
+      /** Two short lines next to the lowest monthly fee. */
+      feeBadge: string[];
+      /** WhatsApp pill. */
+      askShort: string;
+    };
     cta: string;
     ctaWhatsapp: string;
     ctaNote: string;

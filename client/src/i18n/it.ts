@@ -5371,6 +5371,9 @@ export const it: Translations = {
         title: "Boat Club a Blanes. Naviga senza comprare una barca!",
         subtitle:
           "Club nautico in abbonamento mensile a Blanes. Paghi una quota fissa, prenoti le tue uscite e ti dimentichi di ormeggio e manutenzione.",
+      subtitleShort: "Una quota fissa al mese, senza pensare a ormeggio e manutenzione.",
+      feeBadge: ["al mese", "quota minima"],
+      askShort: "Chiedici",
     },
     cta: "Iscrivimi alla lista d'attesa",
     ctaWhatsapp: "Chiedi su WhatsApp",

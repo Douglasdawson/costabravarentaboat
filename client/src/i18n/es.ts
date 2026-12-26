@@ -6620,6 +6620,9 @@ export const es: Translations = {
         title: "Boat Club en Blanes. ¡Navega sin comprar barco!",
         subtitle:
           "Club de navegación por suscripción mensual en Blanes. Paga una cuota fija, reserva tus salidas y olvídate del amarre y el mantenimiento.",
+      subtitleShort: "Una cuota fija al mes, y te olvidas del amarre y del mantenimiento.",
+      feeBadge: ["al mes", "cuota mínima"],
+      askShort: "Pregúntanos",
     },
     cta: "Apuntarme a la lista de espera",
     ctaWhatsapp: "Preguntar por WhatsApp",
