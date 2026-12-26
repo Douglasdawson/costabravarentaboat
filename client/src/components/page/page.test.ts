@@ -45,7 +45,6 @@ const EXPECTED = [
   "PILL_LINK",
   "PILL_SECONDARY",
   "PILL_ON_NAVY",
-  "HERO_SECONDARY",
   "NavyButton",
 ];
 

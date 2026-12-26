@@ -270,6 +270,8 @@ The floating pill navigation is the most distinctive structural element.
 
 ### Hero (Signature Component)
 
+> Obsoleto: manda la sección 7 (`PageHero`). Se conserva como historia.
+
 Full-viewport immersive entry. The hero is where The Salt Memory begins.
 
 - **Height:** 100dvh, min 600px. Full bleed, no container.
@@ -306,13 +308,14 @@ Full-viewport immersive entry. The hero is where The Salt Memory begins.
 
 ## 7. Estructura de página (rutas públicas de contenido)
 
-Fuente única en código: `client/src/components/page/` (`import { ... } from "@/components/page"`). Está prohibido redefinir `Rise`, `Sheet`, `H2`, `FaqSheet` o un hero dentro de una página: se extiende el kit. La home usa `PageHero` `framed` desde `components/Hero.tsx`; sus clases viven en `shared/framedHero.ts` porque el servidor pinta el mismo marco antes que React (`buildHomeHeroShell`): si cambias uno, cambia el otro. Fuera de alcance, con diseño propio: el resto de la home, ficha de barco, tienda, booking, cuenta, `boat-club` y la campaña `adios-pedro`.
+Fuente única en código: `client/src/components/page/` (`import { ... } from "@/components/page"`). Está prohibido redefinir `Rise`, `Sheet`, `H2`, `FaqSheet` o un hero dentro de una página: se extiende el kit. La home usa `PageHero` `framed` desde `components/Hero.tsx`; sus clases viven en `shared/framedHero.ts` porque el servidor pinta el mismo marco antes que React (`buildHomeHeroShell`): si cambias uno, cambia el otro. Con diseño propio: el resto de la home, el cuerpo de la ficha de barco, la tienda (su amarillo es claro también en oscuro: `BUTTER_BAND`), booking, cuenta y la campaña `adios-pedro`.
 
 - **Marco:** `PageShell` (SEO, `Navigation`, barra de progreso, cuerpo, barra sticky opcional, `Footer`). El `<SEO>` y el JSON-LD los pone la página.
 - **Hojas apiladas:** cada sección es un `Sheet` con esquinas inferiores redondeadas, envuelto en el color de la banda siguiente (`next`). Tonos: `background`, `muted`, `navy`, `footer`. Ritmo vertical único `py-16 sm:py-24` (`pad="lg"`); `pad="md"` solo en la ficha de barco; `pad="none"` si el bloque fija su propio padding.
 - **Contenedor:** `container mx-auto max-w-6xl px-4` (`contained`); lectura larga `max-w-3xl`/`max-w-4xl`.
-- **Hero:** un único `PageHero` con cuatro variantes. `photo` (foto a sangre, h1 `text-display`, `min-h-[100svh]` en móvil y `sm:min-h-[80svh]` en escritorio; layout `bottom` para categorías), `navy` (solo texto, h1 `text-display`) y `plain`/`navy size="h1"` (cabecera editorial, h1 `text-h1`). `framed` (la home y `/licencia-navegacion-titulin`) es el héroe de la portada de la escuela: foto dentro de un marco `bg-cielo`, dos pastillas con dato real (`HeroBadge`) y un solo `PILL_CTA`; descuenta el aviso de cookies con `--cookie-h` y en móvil el WhatsApp flotante espera a que se pase el héroe. Nada de chips, píldoras ni kickers sobre el h1.
+- **Hero:** un único `PageHero` con tres variantes. `photo` (tarjeta `bg-cielo` de 24 px: texto, botón y datos sobre el tinte y la foto en su mitad; el texto nunca va encima de la foto; `compact` en la ficha de barco, para que el calendario quede cerca), `panel` (tinte sin foto, para páginas de lectura) y `framed` (la home y `/licencia-navegacion-titulin`: foto dentro del marco, dos pastillas con dato real, `HeroBadge`, y un solo `PILL_CTA`; descuenta el aviso de cookies con `--cookie-h`). Toda página comercial lleva un `PillButton` en la primera pantalla. Nada de chips, píldoras ni kickers sobre el h1.
+- **Paneles:** `rounded-[20px] bg-panel`, sin borde. `--panel` lo fija el tono del `Sheet` (blanco sobre banda clara, `muted` sobre fondo blanco): no pongas el color a mano.
 - **Titulares:** `h2` siempre con la constante `H2` (`font-semibold`, nunca `font-bold`); `h3` con `H3`.
-- **Esqueleto:** hero, lead y datos, cuerpo en hojas, relacionados, FAQ plegada (`FaqSheet`, respuestas en el DOM para SEO), cierre con `CtaSheet` navy. Una página puede omitir bloques, no reordenarlos sin motivo.
-- **Botones sobre foto, navy y página clara:** `HERO_SECONDARY`, `PILL_ON_NAVY`, `PILL_SECONDARY`, `NavyButton` (de `blocks`), no clases a mano.
+- **Esqueleto:** hero, lead y datos, cuerpo en hojas, relacionados, FAQ plegada (`FaqSheet`, respuestas en el DOM para SEO), cierre con `CtaSheet` (tarjeta azul marino de 24 px, no una banda). Una página puede omitir bloques, no reordenarlos sin motivo.
+- **Botones:** el principal es `PillButton` (`ui/pill-button`, 52 px, flecha a la derecha, ancho completo en móvil); el segundo, `PILL_SECONDARY`; dentro del cierre, `NavyButton` y `PILL_ON_NAVY`. `InteractiveHoverButton` queda solo en la barra.
 - Esta sección manda sobre `design_guidelines.md` (abril 2026, obsoleto).

@@ -35,13 +35,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { generateHreflangLinks, generateCanonicalUrl, BASE_DOMAIN } from "@/utils/seo-config";
 import { generateBreadcrumbSchema, generateFAQSchema } from "@/utils/seo-schemas";
 import { MobileStickyBar } from "@/components/MobileStickyBar";
-import {
-  CtaSheet,
-  Fold,
-  MUTED_BG,
-  NavyButton,
-  SHEET,
-} from "@/components/page";
+import { CtaSheet, Fold, MUTED_BG, NavyButton, SHEET } from "@/components/page";
 
 /**
  * The capsule's own palette, scoped to this page. These are the two inks the
@@ -57,9 +51,13 @@ const SHOP_SURFACE = {
 const NAVY_CTA =
   "inline-flex items-center justify-center gap-2 rounded-full bg-cta text-cta-foreground hover:bg-cta/90 font-semibold btn-elevated transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50";
 
+/** The butter band is light in both themes, so its ink stays the light theme's navy. */
+const BUTTER_BAND =
+  "bg-[var(--shop-butter)] dark:[--cta-foreground:200_20%_98%] dark:[--cta:240_53%_11%] dark:[--foreground:215_45%_20%]";
+
 /** CTA for the two drenched bands, where navy-on-dark would disappear. */
 const BUTTER_CTA =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-[var(--shop-butter)] px-7 text-base font-semibold text-cta transition-transform duration-200 ease-out hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--shop-butter)] focus-visible:ring-offset-2 motion-reduce:hover:scale-100";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-[var(--shop-butter)] px-7 text-base font-semibold text-[hsl(240_53%_11%)] transition-transform duration-200 ease-out hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--shop-butter)] focus-visible:ring-offset-2 motion-reduce:hover:scale-100";
 
 const LAURA_CABANAS_URL = "https://www.lauracabanas.com/";
 
@@ -459,7 +457,7 @@ export default function TiendaPage() {
           the selling. No crop: the source frames are square and stay square. */}
         <div className="bg-background">
           <section
-            className={`${SHEET} min-h-[100svh] bg-[var(--shop-butter)] lg:min-h-0 ${banner ? "pt-8" : "pt-24 lg:pt-28"}`}
+            className={`${SHEET} min-h-[100svh] ${BUTTER_BAND} lg:min-h-0 ${banner ? "pt-8" : "pt-24 lg:pt-28"}`}
           >
             {/* One fold, one idea: on lg the hero owns the whole viewport. min-height
             is border-box, so it already contains this element's own pb-8 and the
@@ -570,7 +568,7 @@ export default function TiendaPage() {
         {/* DESIGNER: the collaboration is the reason this exists, so it gets a
           band of its own instead of a footnote card. */}
         <div className={MUTED_BG}>
-          <section className={`${SHEET} bg-[var(--shop-butter)] px-5 py-16 sm:px-8 lg:py-20`}>
+          <section className={`${SHEET} ${BUTTER_BAND} px-5 py-16 sm:px-8 lg:py-20`}>
             <div className="mx-auto max-w-3xl">
               <h2 className="font-heading text-[length:calc(clamp(1.75rem,4vw,2.5rem)_-_var(--fs-cut))] font-semibold leading-tight tracking-[-0.02em] text-foreground">
                 {s.designer.title}
@@ -613,14 +611,15 @@ export default function TiendaPage() {
                     price: offers.shippingFlatCents,
                   },
                 ].map(option => (
-                  <div key={option.title} className="border-b border-border py-5">
-                    <div className="flex items-baseline justify-between gap-4">
-                      <dt className="font-heading font-semibold text-foreground">{option.title}</dt>
-                      <dd className="flex-shrink-0 text-sm font-semibold tabular-nums text-foreground">
-                        {option.price === 0 ? formatPrice(0) : formatPrice(option.price)}
-                      </dd>
-                    </div>
-                    <dd className="mt-1.5 max-w-[68ch] text-sm leading-relaxed text-muted-foreground">
+                  <div
+                    key={option.title}
+                    className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 border-b border-border py-5"
+                  >
+                    <dt className="font-heading font-semibold text-foreground">{option.title}</dt>
+                    <dd className="flex-shrink-0 text-sm font-semibold tabular-nums text-foreground">
+                      {option.price === 0 ? formatPrice(0) : formatPrice(option.price)}
+                    </dd>
+                    <dd className="col-span-2 mt-1.5 max-w-[68ch] text-sm leading-relaxed text-muted-foreground">
                       {option.text}
                     </dd>
                   </div>

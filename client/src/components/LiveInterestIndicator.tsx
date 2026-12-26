@@ -97,10 +97,9 @@ export function LiveInterestIndicator({ boatId }: LiveInterestIndicatorProps) {
 
   if (count < 2) return null;
 
-  const text = (t.liveInterest?.viewing ?? "{count} personas mirando este barco ahora mismo").replace(
-    "{count}",
-    String(count)
-  );
+  const text = (
+    t.liveInterest?.viewing ?? "{count} personas mirando este barco ahora mismo"
+  ).replace("{count}", String(count));
 
   return (
     <div
@@ -108,7 +107,7 @@ export function LiveInterestIndicator({ boatId }: LiveInterestIndicatorProps) {
       aria-live="polite"
       className="animate-in fade-in duration-300 bg-popular/10 border border-popular/30 rounded-lg px-3 py-2"
     >
-      <div className="flex items-center gap-1.5 text-xs font-medium text-popular">
+      <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
         <span className="w-1.5 h-1.5 rounded-full bg-popular animate-pulse" aria-hidden="true" />
         {text}
       </div>

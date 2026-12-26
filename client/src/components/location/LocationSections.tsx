@@ -147,7 +147,7 @@ export function FoldPanel({
             open={open === i}
             onToggle={() => setOpen(open === i ? null : i)}
             title={
-              <span className="flex items-baseline justify-between gap-3">
+              <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                 <span className="flex items-center gap-3">
                   {Icon && (
                     <Icon
@@ -164,7 +164,7 @@ export function FoldPanel({
                 )}
                 {item.metaHtml && (
                   <span
-                    className="shrink-0 text-sm font-normal text-muted-foreground"
+                    className="text-sm font-normal text-muted-foreground"
                     dangerouslySetInnerHTML={{ __html: item.metaHtml }}
                   />
                 )}

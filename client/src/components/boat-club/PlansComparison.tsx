@@ -134,7 +134,7 @@ interface PlansComparisonProps {
 }
 
 const CARD =
-  "flex min-h-[4.25rem] flex-1 flex-col justify-center rounded-[calc(14.67px*var(--rs,1))] px-3.5 py-2.5 text-start transition-colors";
+  "flex min-h-[4.25rem] min-w-0 flex-1 flex-col justify-center rounded-[calc(14.67px*var(--rs,1))] px-3.5 py-2.5 text-start transition-colors";
 const CARD_ON =
   "bg-gradient-to-b from-white/[0.04] to-white/[0.12] ring-2 ring-inset ring-primary-foreground dark:ring-foreground";
 const CARD_OFF = "ring-1 ring-inset ring-white/25 hover:ring-white/50";
@@ -156,8 +156,8 @@ const FEATURE_GROUP: Record<BoatClubFeatureKind, "groupOutings" | "groupPerks"> 
 const MUTED = "text-primary-foreground/75 dark:text-foreground/75";
 
 /**
- * A one-line caption that always stays on one line: when the translation is wider than its box the
- * font shrinks to fit (never below 10px; past that it ends in an ellipsis rather than wrapping).
+ * A caption that stays on one line: when the translation is wider than its box the
+ * font shrinks to fit (never below 10px; past that it wraps, so no price is ever cut).
  */
 function FitLine({ text, className }: { text: string; className?: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
@@ -168,8 +168,10 @@ function FitLine({ text, className }: { text: string; className?: string }) {
     const fit = () => {
       lastWidth = el.clientWidth;
       el.style.fontSize = "";
+      el.style.whiteSpace = "";
       const base = parseFloat(getComputedStyle(el).fontSize);
       const over = el.scrollWidth / el.clientWidth;
+      el.style.whiteSpace = base / over < 10 ? "normal" : "";
       if (over > 1) el.style.fontSize = `${Math.max(base / over, 10)}px`;
     };
     fit();
@@ -498,7 +500,7 @@ export function PlansComparison({
             ))}
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className="flex min-w-0 flex-col gap-3">
             <div role="group" aria-label={copy.payLabel} className="flex gap-2">
               <button
                 type="button"
@@ -525,7 +527,7 @@ export function PlansComparison({
                   <span className="font-heading text-xl font-semibold tabular-nums">
                     {tab.upfront.price}
                   </span>
-                  <span className={`flex gap-x-1.5 whitespace-nowrap text-xs ${MUTED}`}>
+                  <span className={`flex flex-wrap gap-x-1.5 text-xs ${MUTED}`}>
                     {copy.payUpfront}
                     <span className="font-medium text-emerald-300">{tab.upfront.saving}</span>
                   </span>
@@ -558,7 +560,7 @@ export function PlansComparison({
             return (
               <li
                 key={t.name}
-                className="grid snap-start row-span-5 grid-rows-subgrid rounded-[calc(13.33px*var(--rs,1))] bg-background p-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)] dark:bg-card"
+                className="relative grid snap-start row-span-5 grid-rows-subgrid rounded-[calc(13.33px*var(--rs,1))] bg-background p-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)] dark:bg-card"
               >
                 <div className="flex flex-col gap-0.5 px-2 pt-2">
                   <h3 className="text-base font-medium text-foreground">{t.name}</h3>

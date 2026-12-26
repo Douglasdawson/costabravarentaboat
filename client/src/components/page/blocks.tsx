@@ -348,7 +348,7 @@ function FactRow({ item }: { item: FactItem }) {
       <div className="flex items-start gap-3">
         {Icon && <Icon className="mt-0.5 h-4 w-4 shrink-0 text-foreground/70" aria-hidden="true" />}
         <div className="min-w-0">
-          <h3 className="font-heading text-base font-semibold leading-snug tracking-tight text-foreground">
+          <h3 className="hyphens-auto break-words font-heading text-base font-semibold leading-snug tracking-tight text-foreground">
             {item.title}
           </h3>
           {item.meta && <p className="mt-0.5 text-sm text-muted-foreground">{item.meta}</p>}

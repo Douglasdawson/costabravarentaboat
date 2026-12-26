@@ -729,66 +729,75 @@ export default function AvailabilityCalendar({
                   className="min-h-[3rem] sm:min-h-[3.5rem] rounded-lg bg-muted/40 animate-pulse"
                 />
               ))
-            : gridCells.map((day, i) => {
-                if (day === null) {
-                  return <div key={`empty-${i}`} className="min-h-[3rem] sm:min-h-[3.5rem]" />;
-                }
+            : Array.from({ length: Math.ceil(gridCells.length / 7) }, (_, week) => (
+                <div
+                  key={`week-${week}`}
+                  role={gridCells.slice(week * 7, week * 7 + 7).some(Boolean) ? "row" : undefined}
+                  className="contents"
+                >
+                  {gridCells.slice(week * 7, week * 7 + 7).map((day, d) => {
+                    const i = week * 7 + d;
+                    if (day === null) {
+                      return <div key={`empty-${i}`} className="min-h-[3rem] sm:min-h-[3.5rem]" />;
+                    }
 
-                const info = dayInfoMap.get(day);
-                if (!info)
-                  return <div key={`none-${i}`} className="min-h-[3rem] sm:min-h-[3.5rem]" />;
+                    const info = dayInfoMap.get(day);
+                    if (!info)
+                      return <div key={`none-${i}`} className="min-h-[3rem] sm:min-h-[3.5rem]" />;
 
-                const clickable = !info.isPast && !info.isOffSeason && info.status !== "booked";
-                const isRoved = day === roveDay;
-                const ariaLabel = `${day} ${monthNames[month - 1]}${info.price ? `, ${fromLabel} ${info.price}€` : ""}${info.status === "booked" ? `, ${legend.booked}` : ""}`;
+                    const clickable = !info.isPast && !info.isOffSeason && info.status !== "booked";
+                    const isRoved = day === roveDay;
+                    const ariaLabel = `${day} ${monthNames[month - 1]}${info.price ? `, ${fromLabel} ${info.price}€` : ""}${info.status === "booked" ? `, ${legend.booked}` : ""}`;
 
-                return (
-                  <button
-                    key={`day-${day}`}
-                    ref={el => {
-                      if (el) dayRefs.current.set(day, el);
-                      else dayRefs.current.delete(day);
-                    }}
-                    type="button"
-                    role="gridcell"
-                    aria-label={ariaLabel}
-                    aria-selected={info.isSelected}
-                    aria-disabled={!clickable}
-                    disabled={!clickable}
-                    tabIndex={isRoved ? 0 : -1}
-                    className={getDayCellClasses(info)}
-                    onClick={() => handleDayClick(info)}
-                  >
-                    {/* Day number — when today coincides with the selected day, drop the
+                    return (
+                      <button
+                        key={`day-${day}`}
+                        ref={el => {
+                          if (el) dayRefs.current.set(day, el);
+                          else dayRefs.current.delete(day);
+                        }}
+                        type="button"
+                        role="gridcell"
+                        aria-label={ariaLabel}
+                        aria-selected={info.isSelected}
+                        aria-disabled={!clickable}
+                        disabled={!clickable}
+                        tabIndex={isRoved ? 0 : -1}
+                        className={getDayCellClasses(info)}
+                        onClick={() => handleDayClick(info)}
+                      >
+                        {/* Day number — when today coincides with the selected day, drop the
                     underline so the selection ring carries the signal alone. A
                     strike-through on "full" days is the colour-blind-safe cue that
                     the day is taken, replacing an ambiguous "--". */}
-                    <span
-                      className={cn(
-                        "leading-none",
-                        info.isToday &&
-                          !info.isSelected &&
-                          "font-bold underline underline-offset-2",
-                        info.status === "booked" &&
-                          "line-through decoration-2 decoration-[hsl(8_55%_45%)]/70 dark:decoration-[hsl(12_58%_74%)]/70"
-                      )}
-                    >
-                      {day}
-                    </span>
+                        <span
+                          className={cn(
+                            "leading-none",
+                            info.isToday &&
+                              !info.isSelected &&
+                              "font-bold underline underline-offset-2",
+                            info.status === "booked" &&
+                              "line-through decoration-2 decoration-[hsl(8_55%_45%)]/70 dark:decoration-[hsl(12_58%_74%)]/70"
+                          )}
+                        >
+                          {day}
+                        </span>
 
-                    {/* Price badge removed — prices shown in pricing section instead */}
+                        {/* Price badge removed — prices shown in pricing section instead */}
 
-                    {/* "Few slots" gets a dot — the second, colour-independent signal
+                        {/* "Few slots" gets a dot — the second, colour-independent signal
                     that this day sits between free and full. */}
-                    {info.status === "partial" && (
-                      <span
-                        aria-hidden="true"
-                        className="mt-0.5 inline-block w-1 h-1 rounded-full bg-[hsl(28_60%_40%)] dark:bg-[hsl(38_72%_70%)]"
-                      />
-                    )}
-                  </button>
-                );
-              })}
+                        {info.status === "partial" && (
+                          <span
+                            aria-hidden="true"
+                            className="mt-0.5 inline-block w-1 h-1 rounded-full bg-[hsl(28_60%_40%)] dark:bg-[hsl(38_72%_70%)]"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
         </div>
 
         {/* Loading indicator overlay */}

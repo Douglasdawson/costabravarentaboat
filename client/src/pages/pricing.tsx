@@ -403,7 +403,7 @@ export default function PricingPage() {
                             <div className="flex items-center gap-3 mt-1 text-sm text-muted-foreground">
                               <span className="flex items-center gap-1">
                                 <Users className="w-4 h-4" />
-                                {boat.capacity} personas
+                                {boat.capacity} {t.booking.people}
                               </span>
                             </div>
                           </div>
@@ -446,21 +446,16 @@ export default function PricingPage() {
                           );
                         })}
                       </div>
-                      <Button
-                        variant="outline"
-                        className="w-full"
+                      <PillButton
+                        className="sm:w-full"
                         onClick={() => openBookingModal(boat.id)}
                         aria-label={pp.reserveSpecificButton.replace(
                           "{name}",
                           translateBoatText(boat.name, language)
                         )}
                       >
-                        {pp.reserveSpecificButton.replace(
-                          "{name}",
-                          translateBoatText(boat.name, language)
-                        )}
-                        <ArrowRight className="w-4 h-4 ml-2" />
-                      </Button>
+                        {pp.reserveButton}
+                      </PillButton>
                     </div>
                   );
                 })}

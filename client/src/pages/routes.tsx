@@ -232,7 +232,7 @@ function RoutesPage() {
                   {introRest.join(" ")}{" "}
                   <a
                     href={localizedPath("home") + "#fleet"}
-                    className="text-primary dark:text-chart-1 underline-offset-2 hover:underline"
+                    className="font-medium text-foreground underline underline-offset-4"
                   >
                     {t.routes?.introFleetLink}
                   </a>{" "}
