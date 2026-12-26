@@ -129,7 +129,7 @@
       *,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:hsl(var(--border));}
       html{-webkit-text-size-adjust:100%;tab-size:4;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent;}
       body{margin:0;line-height:1.5;font-family:var(--font-sans);background:hsl(var(--background));color:hsl(var(--foreground));overflow-x:hidden;}
-      #root{min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;}
+      #root{min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;overflow-x:clip;}
       /* Server-side text for crawlers without JS: stays in the DOM, never painted (main.tsx removes it on mount) */
       #seo-fallback{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;}
       img,video{display:block;max-width:100%;height:auto;}

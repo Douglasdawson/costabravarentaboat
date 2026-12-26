@@ -2927,26 +2927,20 @@ export const de: Translations = {
     faqTitle: "Häufig gestellte Fragen zum Angeln vom Boot",
   },
   faqPage: {
-    heroTitle: "Häufig gestellte Fragen",
-    heroDescription:
-      "Hier finden Sie Antworten auf all Ihre Fragen zur Bootsvermietung in Blanes, Costa Brava. Falls Sie nicht finden, was Sie suchen, kontaktieren Sie uns einfach direkt!",
     schemaName: "Häufig gestellte Fragen - Bootsvermietung in Blanes",
     schemaDescription: "Antworten auf alle Fragen zur Bootsvermietung in Blanes, Costa Brava",
     whatsappGenericMessage:
       "Hallo, ich habe eine Frage zur Bootsvermietung. Können Sie mir helfen?",
-    filterLabel: "Nach Kategorie filtern",
     contactTitle: "Weitere Fragen?",
     contactDesc:
       "Falls Sie die gesuchte Antwort nicht gefunden haben, sind wir für Sie da. Unser Team antwortet schnell und hilft Ihnen gerne bei allen Fragen weiter.",
     contactWhatsApp: "Per WhatsApp anfragen",
     contactBooking: "Direkt buchen",
-    infoPortTitle: "Hafen von Blanes",
-    infoPortDesc:
-      "Abfahrt vom Hafen von Blanes, Costa Brava. Gute Anbindung und Parkplätze vorhanden.",
-    infoSeasonTitle: "Saison",
-    infoSeasonDesc: "April - Oktober. Flexible Buchungen mit einer Dauer von 1-8 Stunden.",
-    infoFleetTitle: "8 Boote",
-    infoFleetDesc: "Flotte für 6-7 Personen: Motorboote mit Führerschein und private Tour mit Skipper.",
+    searchPlaceholder: "Suche: Kaution, Haustiere…",
+    searchCount: "{n} Antworten",
+    searchCountOne: "1 Antwort",
+    searchEmpty: "Zu „{q}“ haben wir nichts gefunden. Frag uns, wir antworten per WhatsApp.",
+    searchClear: "Suche löschen",
     categories: {
       all: "Alle",
       reservas: "Buchungen und Preise",

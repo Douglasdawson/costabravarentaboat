@@ -2959,25 +2959,20 @@ export const en: Translations = {
     faqTitle: "Frequently asked questions about boat fishing",
   },
   faqPage: {
-    heroTitle: "Frequently Asked Questions",
-    heroDescription:
-      "Find answers to all your questions about boat rentals in Blanes, Costa Brava. If you can't find what you're looking for, contact us directly!",
     schemaName: "FAQ - Boat Rentals in Blanes",
     schemaDescription:
       "Get answers to all your questions about boat rentals in Blanes, Costa Brava",
     whatsappGenericMessage: "Hello, I have a question about boat rentals. Could you help me?",
-    filterLabel: "Filter by category",
     contactTitle: "More Questions?",
     contactDesc:
       "If you haven't found the answer you were looking for, we're here to help. Our team responds quickly and will be happy to answer any questions.",
     contactWhatsApp: "Ask via WhatsApp",
     contactBooking: "Book Directly",
-    infoPortTitle: "Port of Blanes",
-    infoPortDesc: "Departure from Port of Blanes, Costa Brava. Easy access and parking available.",
-    infoSeasonTitle: "Season",
-    infoSeasonDesc: "April - October. Flexible bookings from 1-8 hours.",
-    infoFleetTitle: "9 Boats",
-    infoFleetDesc: "Fleet for 6-7 people: licensed motorboats and a private excursion with a skipper.",
+    searchPlaceholder: "Search: deposit, pets…",
+    searchCount: "{n} answers",
+    searchCountOne: "1 answer",
+    searchEmpty: "We couldn't find “{q}”. Ask us and we'll reply on WhatsApp.",
+    searchClear: "Clear search",
     categories: {
       all: "All",
       reservas: "Bookings & Pricing",

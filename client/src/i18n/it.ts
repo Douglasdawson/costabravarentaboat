@@ -2920,25 +2920,19 @@ export const it: Translations = {
     faqTitle: "Domande frequenti sulla pesca dalla barca",
   },
   faqPage: {
-    heroTitle: "Domande Frequenti",
-    heroDescription:
-      "Trova le risposte a tutti i tuoi dubbi sul noleggio barche a Blanes, Costa Brava. Se non trovi quello che cerchi, contattaci direttamente!",
     schemaName: "Domande Frequenti - Noleggio Barche a Blanes",
     schemaDescription: "Risolvi tutti i tuoi dubbi sul noleggio barche a Blanes, Costa Brava",
     whatsappGenericMessage: "Ciao, ho una domanda sul noleggio barche. Potreste aiutarmi?",
-    filterLabel: "Filtra per categoria",
     contactTitle: "Altre Domande?",
     contactDesc:
       "Se non hai trovato la risposta che cercavi, siamo qui per aiutarti. Il nostro team risponde rapidamente e sarà lieto di risolvere qualsiasi dubbio.",
     contactWhatsApp: "Chiedi su WhatsApp",
     contactBooking: "Prenota Direttamente",
-    infoPortTitle: "Porto di Blanes",
-    infoPortDesc:
-      "Partenza dal Porto di Blanes, Costa Brava. Facile accesso e parcheggio disponibile.",
-    infoSeasonTitle: "Stagione",
-    infoSeasonDesc: "Aprile - Ottobre. Prenotazioni flessibili da 1 a 8 ore.",
-    infoFleetTitle: "9 Imbarcazioni",
-    infoFleetDesc: "Flotta per 6-7 persone: motoscafi con patente ed escursione privata con skipper.",
+    searchPlaceholder: "Cerca: cauzione, animali…",
+    searchCount: "{n} risposte",
+    searchCountOne: "1 risposta",
+    searchEmpty: "Non abbiamo trovato «{q}». Chiedicelo e ti rispondiamo su WhatsApp.",
+    searchClear: "Cancella la ricerca",
     categories: {
       all: "Tutte",
       reservas: "Prenotazioni e Prezzi",

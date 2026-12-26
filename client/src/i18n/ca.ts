@@ -2910,26 +2910,21 @@ export const ca: Translations = {
     faqTitle: "Preguntes freqüents sobre pesca des de vaixell",
   },
   faqPage: {
-    heroTitle: "Preguntes Freqüents",
-    heroDescription:
-      "Troba respostes a tots els teus dubtes sobre el lloguer de barques a Blanes, Costa Brava. Si no trobes el que busques, contacta'ns directament!",
     schemaName: "Preguntes Freqüents - Lloguer de Barques a Blanes",
     schemaDescription:
       "Resol tots els teus dubtes sobre el lloguer de barques a Blanes, Costa Brava",
     whatsappGenericMessage:
       "Hola, tinc una pregunta sobre el lloguer de barques. Podríeu ajudar-me?",
-    filterLabel: "Filtrar per categoria",
     contactTitle: "Més Preguntes?",
     contactDesc:
       "Si no has trobat la resposta que buscaves, som aquí per ajudar-te. El nostre equip respon ràpidament i estarà encantat de resoldre qualsevol dubte.",
     contactWhatsApp: "Preguntar per WhatsApp",
     contactBooking: "Reservar Directament",
-    infoPortTitle: "Port de Blanes",
-    infoPortDesc: "Sortida des del Port de Blanes, Costa Brava. Fàcil accés i pàrquing disponible.",
-    infoSeasonTitle: "Temporada",
-    infoSeasonDesc: "Abril - Octubre. Reserves flexibles amb durada d'1-8 hores.",
-    infoFleetTitle: "9 Embarcacions",
-    infoFleetDesc: "Flota per a 6-7 persones: llanxes amb llicència i excursió privada amb patró.",
+    searchPlaceholder: "Cerca: fiança, mascotes…",
+    searchCount: "{n} respostes",
+    searchCountOne: "1 resposta",
+    searchEmpty: "No hem trobat «{q}». Pregunta'ns-ho i et contestem per WhatsApp.",
+    searchClear: "Esborrar la cerca",
     categories: {
       all: "Totes",
       reservas: "Reserves i Preus",

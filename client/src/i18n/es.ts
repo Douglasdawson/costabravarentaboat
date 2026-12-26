@@ -4683,26 +4683,21 @@ export const es: Translations = {
   },
 
   faqPage: {
-    heroTitle: "Preguntas Frecuentes",
-    heroDescription:
-      "Encuentra respuestas a todas tus dudas sobre el alquiler de barcos en Blanes, Costa Brava. Si no encuentras lo que buscas, ¡contáctanos directamente!",
     schemaName: "Preguntas Frecuentes - Alquiler de Barcos en Blanes",
     schemaDescription:
       "Resuelve todas tus dudas sobre el alquiler de barcos en Blanes, Costa Brava",
     whatsappGenericMessage:
       "Hola, tengo una pregunta sobre el alquiler de barcos. ¿Podrían ayudarme?",
-    filterLabel: "Filtrar por categoría",
-    contactTitle: "¿Más Preguntas?",
+    contactTitle: "¿Más preguntas?",
     contactDesc:
       "Si no has encontrado la respuesta que buscabas, estamos aquí para ayudarte. Nuestro equipo responde rápidamente y estará encantado de resolver cualquier duda.",
     contactWhatsApp: "Preguntar por WhatsApp",
-    contactBooking: "Reservar Directamente",
-    infoPortTitle: "Puerto de Blanes",
-    infoPortDesc: "Salida desde Puerto de Blanes, Costa Brava. Fácil acceso y parking disponible.",
-    infoSeasonTitle: "Temporada",
-    infoSeasonDesc: "Abril - Octubre. Reservas flexibles con duración de 1-8 horas.",
-    infoFleetTitle: "8 Embarcaciones",
-    infoFleetDesc: "Flota para 6-7 personas: lanchas con licencia y excursión privada con patrón.",
+    contactBooking: "Reservar directamente",
+    searchPlaceholder: "Busca: fianza, mascotas…",
+    searchCount: "{n} respuestas",
+    searchCountOne: "1 respuesta",
+    searchEmpty: "No hemos encontrado «{q}». Pregúntanoslo y te contestamos por WhatsApp.",
+    searchClear: "Borrar la búsqueda",
     categories: {
       all: "Todas",
       reservas: "Reservas y Precios",

@@ -2922,25 +2922,19 @@ export const nl: Translations = {
     faqTitle: "Veelgestelde vragen over vissen vanuit een boot",
   },
   faqPage: {
-    heroTitle: "Veelgestelde Vragen",
-    heroDescription:
-      "Vind antwoorden op al je vragen over bootverhuur in Blanes, Costa Brava. Vind je niet wat je zoekt? Neem dan direct contact met ons op!",
     schemaName: "Veelgestelde Vragen - Bootverhuur in Blanes",
     schemaDescription: "Krijg antwoord op al je vragen over bootverhuur in Blanes, Costa Brava",
     whatsappGenericMessage: "Hallo, ik heb een vraag over bootverhuur. Kunnen jullie me helpen?",
-    filterLabel: "Filter op categorie",
     contactTitle: "Meer Vragen?",
     contactDesc:
       "Als je het antwoord dat je zocht niet hebt gevonden, staan we voor je klaar. Ons team reageert snel en helpt je graag met al je vragen.",
     contactWhatsApp: "Vraag via WhatsApp",
     contactBooking: "Direct Reserveren",
-    infoPortTitle: "Haven van Blanes",
-    infoPortDesc:
-      "Vertrek vanuit de haven van Blanes, Costa Brava. Gemakkelijk bereikbaar en parkeren beschikbaar.",
-    infoSeasonTitle: "Seizoen",
-    infoSeasonDesc: "April - Oktober. Flexibele reserveringen met een duur van 1-8 uur.",
-    infoFleetTitle: "9 Boten",
-    infoFleetDesc: "Vloot voor 6-7 personen: motorboten met vaarbewijs en privé-excursie met schipper.",
+    searchPlaceholder: "Zoek: borg, huisdieren…",
+    searchCount: "{n} antwoorden",
+    searchCountOne: "1 antwoord",
+    searchEmpty: "We hebben “{q}” niet gevonden. Vraag het ons, we antwoorden via WhatsApp.",
+    searchClear: "Zoekopdracht wissen",
     categories: {
       all: "Alle",
       reservas: "Reserveringen en Prijzen",

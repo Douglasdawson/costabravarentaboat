@@ -5,12 +5,13 @@ import { FactStrip } from "./blocks";
 import { NAVY, ON_NAVY_SOFT, SHEET, Sheet, TONE_BG, type Tone } from "./primitives";
 
 /**
- * One hero for every page. Four variants:
+ * One hero for every page. Five variants:
  * - photo: full-bleed image sheet with white text (activity pages, town landings, category pages)
  * - navy: text-only hero on a navy sheet (pricing, content pages, legal pages)
  * - plain: same as navy but on the light page background
  * - framed: tinted card under the navbar, copy and actions on the tint and the photo inside the card (the hero of the
  *   school's web). Portrait: copy on top, actions at the foot. Landscape desktop: copy left, photo right.
+ * - panel: the tinted card of `framed` without photo and only as tall as its text; `children` (a search box) under it
  *
  * Divergences kept as explicit props so no page changes when it moves here:
  * - photo `layout`: "center" (h1 centred, 100svh on mobile), "bottom" (h1 anchored bottom-left) or "top" (the home hero:
@@ -41,7 +42,7 @@ const HERO_H1_TOP =
   "mb-5 font-heading font-semibold leading-[1.05] tracking-[-0.025em] text-balance break-words text-[length:calc(clamp(2.25rem,5.2vw_+_0.5rem,4.25rem)_-_var(--fs-cut))] md:text-[length:calc(clamp(1.75rem,3.9vw,3rem)_-_var(--fs-cut))] [text-shadow:0_2px_28px_rgba(0,0,0,0.38)]";
 
 export type PageHeroProps = {
-  variant?: "photo" | "navy" | "plain" | "framed";
+  variant?: "photo" | "navy" | "plain" | "framed" | "panel";
   title: ReactNode;
   titleId?: string;
   /** Extra classes for the photo-hero h1 (e.g. a phone font size so a nowrap phrase fits). */
@@ -280,6 +281,23 @@ function TextView({
   );
 }
 
+function PanelView({ title, titleId, subtitle, children }: PageHeroProps) {
+  return (
+    <header className={FRAMED.section}>
+      <div className="mx-auto max-w-[1392px] rounded-[24px] bg-cielo px-[16px] py-9 text-center text-primary dark:text-foreground sm:px-8 sm:py-14 lg:py-16 bajo:!py-6">
+        <h1
+          id={titleId}
+          className="text-balance font-heading text-[34px] font-semibold leading-[1.05] tracking-[-0.025em] sm:text-[48px] lg:text-[56px] bajo:!text-[30px]"
+        >
+          {title}
+        </h1>
+        {subtitle && <p className="mt-3 text-pretty leading-snug sm:text-lg">{subtitle}</p>}
+        {children}
+      </div>
+    </header>
+  );
+}
+
 function FramedView({
   title,
   titleId,
@@ -344,6 +362,7 @@ export function HeroBadge({ figure, lines }: { figure: ReactNode; lines: readonl
 }
 
 export function PageHero(props: PageHeroProps) {
+  if (props.variant === "panel") return <PanelView {...props} />;
   if (props.variant === "framed") return <FramedView {...props} />;
   return props.variant === "navy" || props.variant === "plain" ? (
     <TextView {...props} />

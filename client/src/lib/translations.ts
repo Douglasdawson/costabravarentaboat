@@ -2855,22 +2855,18 @@ export interface Translations {
   };
 
   faqPage?: {
-    heroTitle: string;
-    heroDescription: string;
     schemaName: string;
     schemaDescription: string;
     whatsappGenericMessage: string;
-    filterLabel: string;
     contactTitle?: string;
     contactDesc?: string;
     contactWhatsApp?: string;
     contactBooking?: string;
-    infoPortTitle?: string;
-    infoPortDesc?: string;
-    infoSeasonTitle?: string;
-    infoSeasonDesc?: string;
-    infoFleetTitle?: string;
-    infoFleetDesc?: string;
+    searchPlaceholder: string;
+    searchCount: string;
+    searchCountOne: string;
+    searchEmpty: string;
+    searchClear: string;
     categories: Record<string, string>;
     items: Record<string, { question: string; answer: string }>;
   };
