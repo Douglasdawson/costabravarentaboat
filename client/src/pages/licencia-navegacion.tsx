@@ -343,7 +343,6 @@ export default function NavigationLicensePage() {
       <FaqSheet
         items={faq.map(f => ({ question: f.q, answer: f.a }))}
         idPrefix="titulin"
-        ctaClassName="max-sm:min-h-11 max-sm:gap-1 max-sm:rounded-[calc(14.67px*var(--rs,1))] max-sm:px-4 max-sm:py-2"
         subtitleClassName="max-sm:max-w-none max-sm:[text-wrap:wrap]"
         questionClassName="max-sm:[text-wrap:wrap]"
         sheetClassName="max-sm:relative max-sm:z-10 max-sm:rounded-b-[calc(26.67px*var(--rs,1))] max-sm:[--sq:2.5rem] max-sm:shadow-[0_18px_24px_-18px_rgb(15_23_42/0.28)]"

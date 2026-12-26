@@ -5,6 +5,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { useTranslations } from "@/lib/translations";
 import { cn } from "@/lib/utils";
 import { trackFaqExpanded } from "@/utils/analytics";
+import { PILL_ARROW, PILL_CTA } from "./cta";
 import { H2, Sheet, itemVariants, listVariants, type SheetPad, type Tone } from "./primitives";
 
 /**
@@ -42,10 +43,8 @@ export function Fold({
         flat
           ? "border-b border-border last:border-b-0"
           : cn(
-              "rounded-2xl border",
-              open
-                ? "border-primary/40 bg-primary/5"
-                : "border-border bg-card [@media(hover:hover)]:hover:border-foreground/25"
+              // FaqSheet sets both variables so its cards stand out from the sheet by colour, with no hairline.
+              "rounded-[20px] border border-[color:var(--fold-line,hsl(var(--border)))] bg-[var(--fold,hsl(var(--card)))]"
             )
       )}
     >
@@ -57,25 +56,35 @@ export function Fold({
           aria-controls={`${id}-a`}
           onClick={onToggle}
           className={cn(
-            "group flex w-full cursor-pointer items-start justify-between gap-4 p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta",
-            flat ? "rounded-2xl sm:px-6" : "rounded-2xl"
+            "group flex w-full cursor-pointer items-center justify-between gap-4 py-[14px] pl-5 pr-[14px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta",
+            "min-h-[64px] rounded-[20px]",
+            flat && "sm:pl-6"
           )}
         >
           <span
             className={cn(
-              "flex-1 text-base font-semibold leading-snug text-foreground",
+              "flex-1 text-pretty text-base font-semibold leading-snug text-foreground sm:text-[17px]",
               titleClassName
             )}
           >
             {title}
           </span>
-          <Plus
-            className={cn(
-              "mt-0.5 h-4 w-4 shrink-0 text-muted-foreground transition-[transform,color] duration-300 ease-out motion-reduce:transition-none [@media(hover:hover)]:group-hover:text-foreground",
-              open && "rotate-45"
-            )}
+          <span
             aria-hidden="true"
-          />
+            className={cn(
+              "grid h-[36px] w-[36px] shrink-0 place-items-center rounded-full transition-colors duration-300 motion-reduce:transition-none",
+              open
+                ? "bg-cta text-cta-foreground dark:text-background"
+                : "bg-foreground/[0.07] text-foreground [@media(hover:hover)]:group-hover:bg-foreground/[0.13]"
+            )}
+          >
+            <Plus
+              className={cn(
+                "h-[18px] w-[18px] transition-transform duration-300 ease-out-quint motion-reduce:transition-none",
+                open && "rotate-[135deg]"
+              )}
+            />
+          </span>
         </button>
       </Heading>
       <div
@@ -90,7 +99,7 @@ export function Fold({
         <div className="overflow-hidden">
           <div
             className={cn(
-              "px-5 pb-5 text-base leading-relaxed text-muted-foreground text-pretty",
+              "max-w-[70ch] px-5 pb-6 pt-1 text-base leading-relaxed text-muted-foreground text-pretty",
               flat && "sm:px-6",
               !open && "invisible"
             )}
@@ -171,7 +180,7 @@ export function FaqList({
       card
     );
   });
-  const cls = cn("flex flex-col gap-3 sm:gap-4", className);
+  const cls = cn("flex flex-col gap-[8px] sm:gap-[10px]", className);
   return stagger ? (
     <motion.div
       variants={listVariants}
@@ -187,7 +196,10 @@ export function FaqList({
   );
 }
 
-/** FAQ sheet: cta-coloured aside with the title and the link to the full FAQ, folded cards beside it. */
+/**
+ * FAQ sheet, folded cards. From `lg`, a navy panel with the title and the link to the full FAQ. Below that the title is
+ * plain text and the link goes after the last question, so the first questions are on the first screen.
+ */
 export function FaqSheet({
   items,
   idPrefix,
@@ -197,7 +209,6 @@ export function FaqSheet({
   pad = "lg",
   stagger = true,
   track = true,
-  ctaClassName,
   subtitleClassName,
   questionClassName,
   sheetClassName,
@@ -211,8 +222,6 @@ export function FaqSheet({
   pad?: SheetPad;
   stagger?: boolean;
   track?: boolean;
-  /** Extra classes for the "all questions" link (a page can tighten it on phones). */
-  ctaClassName?: string;
   /** Extra classes for the line under the title and for each question. */
   subtitleClassName?: string;
   questionClassName?: string;
@@ -222,6 +231,12 @@ export function FaqSheet({
   const t = useTranslations();
   const { localizedPath } = useLanguage();
   if (!items.length) return null;
+  const allQuestions = (className: string) => (
+    <a href={localizedPath("faq")} className={cn(PILL_CTA, className)}>
+      {t.faqPreview?.viewAll}
+      <ArrowRight className={cn("h-[20px] w-[20px] shrink-0", PILL_ARROW)} aria-hidden="true" />
+    </a>
+  );
   return (
     <Sheet
       tone={tone}
@@ -231,8 +246,13 @@ export function FaqSheet({
       className={sheetClassName}
       aria-labelledby={`${idPrefix}-title`}
     >
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-10">
-        <aside className="flex flex-col justify-between gap-10 rounded-2xl bg-cta p-7 text-primary-foreground dark:text-background sm:p-9 lg:sticky lg:top-[calc(var(--nav-height,5rem)+1rem)] lg:self-start">
+      <div
+        className={cn(
+          "grid grid-cols-1 gap-7 [--fold-line:transparent] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-4",
+          tone === "muted" ? "[--fold:hsl(var(--background))]" : "[--fold:hsl(var(--muted))]"
+        )}
+      >
+        <div className="flex flex-col justify-between gap-10 lg:sticky lg:top-[calc(var(--nav-height,5rem)+1rem)] lg:min-h-[min(27rem,calc(100svh-7rem))] lg:self-start lg:rounded-[24px] lg:bg-cta lg:p-8 lg:text-primary-foreground lg:dark:text-background">
           <div>
             <h2 id={`${idPrefix}-title`} className={H2}>
               {title ?? t.faqPreview?.title}
@@ -240,7 +260,7 @@ export function FaqSheet({
             {t.faqPreview?.subtitle && (
               <p
                 className={cn(
-                  "mt-4 max-w-md text-base leading-relaxed text-primary-foreground/85 text-pretty dark:text-background",
+                  "mt-3 max-w-md text-base leading-relaxed text-pretty text-muted-foreground lg:mt-4 lg:text-lg lg:leading-snug lg:text-primary-foreground/85 lg:dark:text-background",
                   subtitleClassName
                 )}
               >
@@ -248,20 +268,10 @@ export function FaqSheet({
               </p>
             )}
           </div>
-          <a
-            href={localizedPath("faq")}
-            className={cn(
-              "group inline-flex min-h-11 w-full items-center justify-between gap-4 rounded-full bg-background px-6 py-3.5 text-sm font-medium text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background focus-visible:ring-offset-2 focus-visible:ring-offset-cta motion-reduce:transition-none sm:w-auto sm:self-start [@media(hover:hover)]:hover:bg-background/90",
-              ctaClassName
-            )}
-          >
-            {t.faqPreview?.viewAll}
-            <ArrowRight
-              className="h-4 w-4 transition-transform duration-200 motion-reduce:transition-none [@media(hover:hover)]:group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </a>
-        </aside>
+          {allQuestions(
+            "bg-white text-[hsl(215_45%_20%)] shadow-hundida focus-visible:outline-white dark:text-[hsl(215_45%_20%)] max-lg:hidden"
+          )}
+        </div>
         <FaqList
           idPrefix={idPrefix}
           items={items}
@@ -269,6 +279,7 @@ export function FaqSheet({
           track={track}
           titleClassName={questionClassName}
         />
+        {allQuestions("sm:max-w-[420px] lg:hidden")}
       </div>
     </Sheet>
   );
