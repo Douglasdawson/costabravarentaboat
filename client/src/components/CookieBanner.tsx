@@ -1,7 +1,5 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
-import { Cookie, Waves } from "lucide-react";
 import { trackCookieConsent } from "@/utils/analytics";
 import { useLanguage } from "@/hooks/use-language";
 import { useTranslations } from "@/lib/translations";
@@ -12,6 +10,9 @@ import { ROUTE_SLUGS } from "@shared/i18n-routes";
 // notice. There the banner docks to the TOP edge (over the progress bar,
 // which is informational) so the flow is never blocked.
 const BOOKING_SLUGS = new Set<string>(Object.values(ROUTE_SLUGS.booking));
+
+const CHOICE =
+  "min-h-[44px] cursor-pointer rounded-full bg-white px-3 py-2 text-[14px] font-medium leading-tight text-[#1a1a3e] shadow-hundida transition-transform duration-200 active:scale-[0.98] motion-reduce:transition-none sm:px-5 lg:whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 function updateGTMConsent(granted: boolean) {
   if (typeof window !== "undefined" && typeof window.gtag === "function") {
@@ -145,44 +146,38 @@ export default function CookieBanner() {
       ref={box}
       role="region"
       aria-label={cb?.ariaLabel ?? "Aviso de cookies"}
-      className={`fixed left-3 right-3 z-[300] rounded-2xl border border-border bg-background shadow-xl transition-[transform,opacity] duration-200 ease-out md:left-4 md:right-4 md:mx-auto md:max-w-5xl ${
-        dockTop ? "top-3 md:top-4" : "bottom-3 md:bottom-4"
+      // Same card as the school's web: navy, stacked and centred up to lg, one row from lg up and on a phone held sideways.
+      className={`fixed inset-x-3 z-[300] mx-auto max-w-[30rem] rounded-[calc(13.33px*var(--rs,1))] bg-cta p-4 text-center text-white shadow-[0_18px_44px_-14px_rgb(0_0_0/0.5)] ring-1 ring-white/15 transition-[transform,opacity] duration-500 ease-out-expo motion-reduce:transition-none dark:bg-card sm:p-5 bajo:flex bajo:max-w-[46rem] bajo:items-center bajo:gap-4 bajo:p-3 bajo:pl-5 bajo:text-left lg:flex lg:w-fit lg:max-w-[min(66rem,calc(100vw_-_2rem))] lg:items-center lg:gap-8 lg:py-4 lg:pl-7 lg:pr-4 lg:text-left ${
+        dockTop
+          ? "top-[max(0.75rem,env(safe-area-inset-top))]"
+          : "bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] bajo:!bottom-2"
       } ${animateIn ? "translate-y-0 opacity-100" : dockTop ? "-translate-y-4 opacity-0" : "translate-y-4 opacity-0"}`}
     >
-      <div className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:gap-5 md:px-5 md:py-3">
-        <div className="flex flex-1 flex-col items-center gap-2 text-center md:flex-row md:gap-3 md:text-left">
-          <span className="flex flex-shrink-0 items-center gap-1" aria-hidden="true">
-            <Cookie className="h-5 w-5 text-primary dark:text-chart-1" />
-            <Waves className="h-4 w-4 text-primary/70 dark:text-chart-1/70" />
-          </span>
-          <p className="text-sm text-foreground">
-            {cb?.wink && <span className="font-medium">{cb.wink} </span>}
-            {cb?.message ??
-              "Las propias van de serie. Las de terceros, para analítica y publicidad, solo suben a bordo si tú las aceptas."}{" "}
-            <a
-              href={localizedPath("cookiesPolicy")}
-              className="whitespace-nowrap text-primary dark:text-chart-1 underline hover:text-primary dark:hover:text-chart-1/80 transition-colors"
-            >
-              {cb?.cookiesPolicy ?? "Política de Cookies"}
-            </a>
+      <div className="min-w-0">
+        {cb?.wink && (
+          <p className="font-heading text-[17px] font-semibold leading-tight tracking-[-0.01em] bajo:hidden [@media(max-height:620px)]:hidden">
+            {cb.wink}
           </p>
-        </div>
-        <div className="flex flex-row items-center gap-2">
-          {/* Accept is the main action (wider, 25% taller). Reject stays a full button on the same row and layer, at the 44px touch-target minimum: the label does not fit in half the width. */}
-          <InteractiveHoverButton
-            tone="light"
-            onClick={handleEssentialOnly}
-            className="h-11 flex-[2] border-cta/40 px-[18px] text-xs leading-none md:flex-none md:px-5"
+        )}
+        <p className="mt-1.5 text-sm leading-snug text-white/85 text-pretty bajo:mt-0 bajo:text-[13px]">
+          {cb?.message ??
+            "Las propias van de serie. Las de terceros, para analítica y publicidad, solo suben a bordo si tú las aceptas."}{" "}
+          <a
+            href={localizedPath("cookiesPolicy")}
+            className="inline-block rounded-sm text-white underline underline-offset-4 hover:decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            {cb?.essentialOnly ?? "Solo esenciales"}
-          </InteractiveHoverButton>
-          <InteractiveHoverButton
-            onClick={handleAcceptAll}
-            className="h-[55px] flex-[3] px-[18px] text-xs leading-none md:flex-none md:px-5"
-          >
-            {cb?.acceptAll ?? "Aceptar todas"}
-          </InteractiveHoverButton>
-        </div>
+            {cb?.cookiesPolicy ?? "Política de Cookies"}
+          </a>
+        </p>
+      </div>
+      {/* Two identical buttons on purpose: rejecting must weigh and cost the same as accepting (AEPD cookie guide). */}
+      <div className="mt-4 grid grid-cols-2 gap-2 bajo:mt-0 bajo:shrink-0 lg:mt-0 lg:shrink-0">
+        <button type="button" onClick={handleEssentialOnly} className={CHOICE}>
+          {cb?.essentialOnly ?? "Solo esenciales"}
+        </button>
+        <button type="button" onClick={handleAcceptAll} className={CHOICE}>
+          {cb?.acceptAll ?? "Aceptar todas"}
+        </button>
       </div>
     </div>
   );

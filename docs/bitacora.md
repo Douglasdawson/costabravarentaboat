@@ -131,3 +131,7 @@ Ivan pidio que `/licencia-navegacion-titulin` y la portada de la escuela fueran 
 - Los planes viven en `shared/escolaNauticaPlans.ts` (es/ca/en; el resto de idiomas no los pinta) y las cifras en `SCHOOL_PRICES`. `shared/gemela.test.ts` los compara palabra por palabra con la escuela: se cambian ALLI primero.
 - Siempre junto a la frase de que la escuela no esta autorizada y no se puede reservar, y sin nodo `Offer`. Los botones van a la lista de espera del hub, no al dominio de la escuela.
 - La guarda llevaba cuatro fallos porque la escuela habia partido dos frases (15 % y 10 %); se ajusto el cruce a como estan escritas hoy, sin cambiar lo publicado en el hub.
+
+## Barra de la escuela y aviso de cookies nuevos en toda la web (26-dic-2026)
+
+Ivan pidio traer la barra de `escolanauticablanes`. Se importo el diseno y el comportamiento; logo, enlaces, «Reservar», carrito, sesion, modo oscuro y ocho idiomas son los de aqui. «Reservar» no se esconde en el heroe (alli «Avisame» si): es la accion principal del negocio. Se borro el plegado a logo + boton, que llevaba tiempo apagado. En el aviso de cookies «Aceptar» era mas ancho y mas alto que «Solo esenciales»; ahora son iguales, lo que puede bajar el porcentaje de aceptacion y, con el, los datos de GA4.

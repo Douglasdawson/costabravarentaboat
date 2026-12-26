@@ -7,7 +7,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
-import { Globe, Check } from "lucide-react";
+import { ChevronDown, Globe, Check } from "lucide-react";
 import { useLanguage, Language } from "@/hooks/use-language";
 import { useTranslations } from "@/lib/translations";
 import CountryFlag from "@/components/booking/CountryFlag";
@@ -75,14 +75,15 @@ export default function LanguageSelector({
           <Button
             variant="ghost"
             size="sm"
-            className={`w-11 h-11 p-0 hover-elevate ${className}`}
+            className={`h-11 gap-1 rounded-full px-3 text-[13px] font-medium uppercase ${className}`}
             data-testid="button-language-selector"
           >
-            <Globe className="w-4 h-4" />
+            {language}
+            <ChevronDown className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
             <span className="sr-only">{t.nav.changeLanguage}</span>
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuContent align="end" className="z-[70] w-48">
           {languages.map(lang => (
             <DropdownMenuItem
               key={lang.code}

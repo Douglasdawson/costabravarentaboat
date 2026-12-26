@@ -59,7 +59,7 @@ export default function WhatsAppFloatingButton() {
       title="WhatsApp"
       aria-label="Contactar por WhatsApp"
       onClick={() => trackWhatsAppClick("floating_button")}
-      className={`fixed bottom-24 sm:bottom-6 max-lg:[body:has([data-sticky-cta])_&]:bottom-24 sm:max-md:[body:has([data-return-banner])_&]:bottom-24 right-4 z-50 mb-safe items-center justify-center w-14 h-14 md:w-16 md:h-16 rounded-full shadow-lg transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:outline-none bg-whatsapp ${
+      className={`fixed bottom-24 sm:bottom-6 bajo:!bottom-[calc(1.5rem+var(--cookie-h,0px))] max-lg:[body:has([data-sticky-cta])_&]:bottom-24 sm:max-md:[body:has([data-return-banner])_&]:bottom-24 right-4 z-50 mb-safe items-center justify-center w-14 h-14 md:w-16 md:h-16 rounded-full shadow-lg transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:outline-none bg-whatsapp ${
         hiddenOnMobile ? "hidden md:flex" : "flex"
       } ${pastStickyCta ? "" : "max-sm:[body:has([data-framed-hero])_&]:hidden"}`}
     >

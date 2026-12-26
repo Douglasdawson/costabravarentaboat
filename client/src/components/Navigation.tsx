@@ -1,5 +1,14 @@
-import { lazy, Suspense, useState, useEffect, useId, useRef, useSyncExternalStore, type CSSProperties } from "react";
-import { UserCircle, Sun, Moon, ShoppingBag, ChevronDown } from "lucide-react";
+import {
+  lazy,
+  Suspense,
+  useState,
+  useEffect,
+  useId,
+  useRef,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react";
+import { ArrowRight, UserCircle, Sun, Moon, ShoppingBag, ChevronDown } from "lucide-react";
 import LogoCostaBravaSVG from "@/components/icons/LogoCostavaBravaSVG";
 import { useLocation, Link } from "wouter";
 import LanguageSelector from "./LanguageSelector";
@@ -17,16 +26,21 @@ import { useTheme } from "@/hooks/use-theme";
 import { lockScroll, unlockScroll } from "@/utils/scroll-lock";
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
 
-// Pill nav ported from talleres.red (components/nav.tsx). Tokens --nav-* live in index.css.
-// Hysteresis: "scrolled" turns on past ON and off below OFF so the pill never flickers at the threshold.
+// The same bar as the school's web (its `NavBlanca.tsx`): a translucent pill up to 1392px wide (the framed hero's
+// width) and, below lg, a full-screen navy menu. Links, logo, booking CTA, cart, session and theme are this site's own.
+// Hysteresis: "scrolled" turns on past ON and off below OFF so the shadow never flickers at the threshold.
 const SCROLL_ON = 32;
 const SCROLL_OFF = 12;
-// After the pointer leaves, the pill waits before collapsing (450 ms x --nav-k 0.75, see index.css).
-const COLLAPSE_GRACE_MS = 350;
 const FOCUS_RING =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cta";
-// Same easing/stagger as the talleres panel, expressed once.
-const SOFT_EASE = "ease-[cubic-bezier(0.22,1,0.36,1)]";
+const FOCUS_ON_NAVY =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+const SOFT_EASE = "ease-out-quint";
+const ICON_BUTTON =
+  "flex size-[44px] cursor-pointer items-center justify-center rounded-full transition-colors duration-200 active:scale-[0.97] motion-reduce:transition-none";
+// Same margins on the bar and on the menu's own header, which lands exactly on top of it.
+const MARGINS =
+  "pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))] pt-[max(1rem,env(safe-area-inset-top))] sm:pt-5 lg:pt-6";
 
 function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
@@ -71,7 +85,9 @@ interface NavigationProps {
 
 export default function Navigation({ cartCount = 0, onCartClick }: NavigationProps = {}) {
   const [isOpen, setIsOpen] = useState(false);
-  const navRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const [scrolled, setScrolled] = useState(false);
   const [, setLocation] = useLocation();
@@ -82,11 +98,9 @@ export default function Navigation({ cartCount = 0, onCartClick }: NavigationPro
   const { openBookingModal } = useBookingModal();
   const { theme, toggleTheme } = useTheme();
 
-  const toggleMenu = () => {
-    const next = !isOpen;
-    setIsOpen(next);
-    if (next) lockScroll("mobile-nav");
-    else unlockScroll("mobile-nav");
+  const openMenu = () => {
+    setIsOpen(true);
+    lockScroll("mobile-nav");
   };
 
   const closeMenu = () => {
@@ -99,27 +113,24 @@ export default function Navigation({ cartCount = 0, onCartClick }: NavigationPro
     return () => unlockScroll("mobile-nav");
   }, []);
 
-  // Close the mobile menu with Escape (keyboard parity with dialogs)
+  // Full-screen menu: the page behind is out of reach, focus starts on the close button and closing gives it back.
   useEffect(() => {
     if (!isOpen) return;
+    const behind = [...(headerRef.current?.parentElement?.children ?? [])].filter(
+      el => el !== headerRef.current
+    );
+    behind.forEach(el => el.setAttribute("inert", ""));
+    closeButtonRef.current?.focus({ preventScroll: true });
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setIsOpen(false);
-        unlockScroll("mobile-nav");
-      }
-    };
-    // Click/tap outside the navbar closes the menu
-    const onPointerDown = (e: PointerEvent) => {
-      if (navRef.current && !navRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-        unlockScroll("mobile-nav");
-      }
+      // The language dropdown handles its own Escape first (Radix prevents the default).
+      if (e.key === "Escape" && !e.defaultPrevented) closeMenu();
     };
     window.addEventListener("keydown", onKeyDown);
-    document.addEventListener("pointerdown", onPointerDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("pointerdown", onPointerDown);
+      behind.forEach(el => el.removeAttribute("inert"));
+      // After the commit: the bar is no longer inert. A dialog opened from the menu takes the focus right after.
+      menuButtonRef.current?.focus({ preventScroll: true });
     };
   }, [isOpen]);
 
@@ -127,17 +138,6 @@ export default function Navigation({ cartCount = 0, onCartClick }: NavigationPro
     closeMenu();
     if (account) setLocation(localizedPath("myAccount"));
     else setAuthOpen(true);
-  };
-
-  const handleLoginClick = () => {
-    closeMenu();
-    setLocation(localizedPath("login"));
-  };
-
-  const handleMobileBooking = () => {
-    closeMenu();
-    trackBookingFormOpen();
-    openBookingModal();
   };
 
   const scrollToSection = (sectionId: string, maxAttempts = 10) => {
@@ -165,7 +165,7 @@ export default function Navigation({ cartCount = 0, onCartClick }: NavigationPro
     setLocation(localizedPath("home"));
     window.scrollTo({
       top: 0,
-      behavior: "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
   };
 
@@ -374,20 +374,8 @@ export default function Navigation({ cartCount = 0, onCartClick }: NavigationPro
     return path === href || path.startsWith(`${href}/`);
   };
 
-  // --- Pill behaviour (desktop collapse, sliding highlight) ---
   const isDesktop = useMediaQuery("(min-width: 1024px)");
-  // Fine pointer + desktop: the pill folds to logo + CTA after scrolling and reopens on hover / keyboard focus.
-  // ponytail: the pill now spans the same width as the content container (1120px), so the fold to logo + CTA is off.
-  // Restore it with the media query "(min-width: 1024px) and (hover: hover)" if the narrow pill comes back.
-  const canCollapse = false;
-  const [hovered, setHovered] = useState(false);
-  const [keyboardIn, setKeyboardIn] = useState(false);
-  const leaveTimer = useRef<number | undefined>(undefined);
-  const collapsed = canCollapse && scrolled && !hovered && !keyboardIn && !openGroup;
-  // Natural width of the links block: the wrapper animates between it and 0 (a grid 0fr track does not
-  // collapse an auto-width container, so the width is measured instead).
-  const extrasRef = useRef<HTMLDivElement>(null);
-  const [extrasWidth, setExtrasWidth] = useState<number | null>(null);
+  const isPhone = useMediaQuery("(max-width: 639px)");
   const [highlight, setHighlight] = useState<Highlight>({
     x: 0,
     width: 0,
@@ -403,54 +391,65 @@ export default function Navigation({ cartCount = 0, onCartClick }: NavigationPro
     return () => window.removeEventListener("scroll", update);
   }, []);
 
-  useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
-
-  useEffect(() => {
-    const el = extrasRef.current;
-    if (!el) return;
-    const measure = () => setExtrasWidth(el.offsetWidth);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
   // Resizing past lg with the mobile panel open would leave the body scroll-locked.
   useEffect(() => {
     if (isDesktop && isOpen) closeMenu();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDesktop]);
 
-  const enter = () => {
-    window.clearTimeout(leaveTimer.current);
-    setHovered(true);
-  };
-  const leave = () => {
-    window.clearTimeout(leaveTimer.current);
-    leaveTimer.current = window.setTimeout(() => setHovered(false), COLLAPSE_GRACE_MS);
-  };
-  // Only keyboard focus counts: after a mouse click the focus stays on the link and must not pin the pill open.
-  const focusIn = (e: React.FocusEvent<HTMLElement>) => {
-    if (e.target.matches(":focus-visible")) setKeyboardIn(true);
-  };
-  const focusOut = (e: React.FocusEvent<HTMLElement>) => {
-    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setKeyboardIn(false);
-  };
-
   const showHighlight = (e: React.PointerEvent<HTMLElement> | React.FocusEvent<HTMLElement>) => {
     const { offsetLeft, offsetWidth } = e.currentTarget;
-    setHighlight(prev => ({ x: offsetLeft, width: offsetWidth, visible: true, slide: prev.visible }));
+    setHighlight(prev => ({
+      x: offsetLeft,
+      width: offsetWidth,
+      visible: true,
+      slide: prev.visible,
+    }));
   };
   const hideHighlight = () => setHighlight(prev => ({ ...prev, visible: false }));
 
   const topLinkClass = (active: boolean) =>
-    `relative flex h-9 items-center gap-1 rounded-[calc(17px*var(--rs,1)_-_4px)] px-3.5 text-sm leading-none whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none hover:text-foreground ${FOCUS_RING} ${active ? "text-foreground" : "text-foreground/70"}`;
+    `relative flex h-9 items-center gap-1 rounded-full px-3.5 text-sm leading-none whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none hover:text-foreground ${FOCUS_RING} ${active ? "text-foreground" : "text-foreground/70"}`;
   const panelLinkClass = (active: boolean) =>
     `flex w-full items-center rounded-xl px-3 py-2.5 text-left text-sm whitespace-nowrap transition-colors hover:bg-foreground/[0.07] hover:text-foreground focus-visible:bg-foreground/[0.07] ${FOCUS_RING} ${active ? "text-foreground" : "text-foreground/75"}`;
-  const mobileRowClass =
-    `flex h-[52px] w-full items-center justify-between rounded-2xl px-3 text-left text-xl leading-none font-medium tracking-[-0.02em] text-foreground transition-colors duration-200 hover:bg-foreground/[0.06] ${FOCUS_RING}`;
-  const mobileSubClass =
-    `flex h-12 w-full items-center rounded-2xl pl-6 pr-3 text-left text-lg leading-none text-foreground/80 transition-colors duration-200 hover:bg-foreground/[0.06] hover:text-foreground ${FOCUS_RING}`;
+  const mobileRowClass = `flex min-h-[56px] w-full items-center rounded-xl text-left font-heading text-[length:clamp(28px,9.4vw,40px)] font-medium leading-none tracking-[-0.025em] text-white ${FOCUS_ON_NAVY}`;
+  const mobileSubClass = `flex min-h-[44px] items-center rounded-xl text-left text-[length:clamp(15px,4.4vw,18px)] leading-tight text-white/85 transition-colors hover:text-white ${FOCUS_ON_NAVY}`;
+  // Phones: the four things we sell go big (boats, with its two categories under it) and "More" stays small at the foot.
+  const [boatsGroup, moreGroup] = desktopItems.filter((i): i is NavGroup => "items" in i);
+  const directItems = desktopItems.filter((i): i is NavItem => !("items" in i));
+  const step = (i: number) => ({
+    style: { transitionDelay: isOpen ? `${120 + i * 50}ms` : "0ms" } as CSSProperties,
+    className: `transition-[opacity,transform] duration-500 ${SOFT_EASE} motion-reduce:transition-none ${isOpen ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`,
+  });
+
+  // Rendered twice: on the bar and on the menu, which covers it.
+  const brand = (className: string, testId: string) => (
+    <a
+      href={localizedPath("home")}
+      onClick={e => {
+        e.preventDefault();
+        handleLogoClick();
+      }}
+      className={`inline-flex min-h-11 shrink-0 items-center rounded-full motion-reduce:transition-none ${className}`}
+      data-testid={testId}
+      aria-label={t.a11y.goToHomePage}
+    >
+      <LogoCostaBravaSVG className="h-9 w-auto lg:h-10" />
+    </a>
+  );
+  const icon = (d: string) => (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      aria-hidden="true"
+      className="size-5"
+    >
+      <path d={d} />
+    </svg>
+  );
 
   const cartButton = onCartClick && (
     <button
@@ -470,12 +469,12 @@ export default function Navigation({ cartCount = 0, onCartClick }: NavigationPro
   );
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 lg:px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:pt-5 lg:pt-6">
-      {/* Scrim behind the open mobile panel; pointerdown outside the pill closes it (effect above). */}
-      <div
-        aria-hidden="true"
-        className={`fixed inset-0 -z-10 bg-black/45 backdrop-blur-sm transition-opacity duration-300 motion-reduce:transition-none lg:hidden ${isOpen ? "pointer-events-auto opacity-100" : "opacity-0"}`}
-      />
+    <header
+      ref={headerRef}
+      // Open, it goes above the floating buttons; on close it waits for the navy circle to finish.
+      style={{ transition: `z-index 0s linear ${isOpen ? 0 : 500}ms` }}
+      className={`pointer-events-none fixed inset-x-0 top-0 flex justify-center ${isOpen ? "z-[60]" : "z-50"} ${MARGINS}`}
+    >
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:pointer-events-auto focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-lg focus:outline-none"
@@ -483,47 +482,26 @@ export default function Navigation({ cartCount = 0, onCartClick }: NavigationPro
         {t.nav.skipToContent}
       </a>
       <div
-        ref={navRef}
-        data-scrolled={scrolled || isOpen}
-        data-collapsed={collapsed}
-        onPointerEnter={enter}
-        onPointerLeave={leave}
-        onFocus={focusIn}
-        onBlur={focusOut}
-        className="group/pill pointer-events-auto w-full max-w-[420px] animate-appear rounded-[calc(17px*var(--rs,1))] bg-background text-foreground shadow-[0_10px_30px_-12px_rgb(0_0_0/0.28)] ring-1 ring-border transition-shadow duration-300 [--appear-y:-14px] motion-reduce:animate-none motion-reduce:transition-none data-[scrolled=true]:shadow-[0_18px_44px_-14px_rgb(0_0_0/0.4)] sm:max-w-[520px] lg:w-full lg:max-w-[1120px]"
+        data-scrolled={scrolled}
+        {...inertAttr(isOpen)}
+        className="pointer-events-auto w-full max-w-[1392px] animate-appear rounded-full bg-background/80 text-foreground shadow-[0_10px_30px_-12px_rgb(0_0_0/0.28)] ring-1 ring-border backdrop-blur-xl transition-shadow duration-300 [--appear-y:-14px] motion-reduce:animate-none motion-reduce:transition-none data-[scrolled=true]:shadow-[0_18px_44px_-14px_rgb(0_0_0/0.4)]"
       >
         <nav aria-label="Primary" className="flex h-[52px] items-center pl-4 pr-1 lg:pl-5">
-          <a
-            href={localizedPath("home")}
-            onClick={e => {
-              e.preventDefault();
-              handleLogoClick();
-            }}
-            className={`inline-flex min-h-11 shrink-0 items-center rounded-full ${FOCUS_RING} motion-reduce:transition-none`}
-            data-testid="brand-logo"
-            aria-label={t.a11y.goToHomePage}
-          >
-            <LogoCostaBravaSVG className="h-9 w-auto text-foreground lg:h-10" />
-          </a>
+          {brand(`text-foreground ${FOCUS_RING}`, "brand-logo")}
 
-          {/* Desktop links + extras. Collapses by animating width to 0; overflow is clipped on X only so
-              the dropdown panels can still hang below the pill. */}
-          <div
-            {...inertAttr(collapsed)}
-            style={extrasWidth === null ? undefined : { width: collapsed ? 0 : extrasWidth }}
-            className="hidden overflow-x-clip transition-[width] duration-[var(--nav-dur)] ease-[var(--nav-ease)] motion-reduce:transition-none group-data-[collapsed=true]/pill:delay-[var(--nav-close-delay)] lg:mx-auto lg:block"
-          >
-            <div ref={extrasRef} className="flex w-max items-center px-1 transition-opacity duration-[var(--nav-fade-in)] delay-[var(--nav-fade-in-delay)] ease-[var(--nav-ease)] motion-reduce:transition-none group-data-[collapsed=true]/pill:opacity-0 group-data-[collapsed=true]/pill:delay-0 group-data-[collapsed=true]/pill:duration-[var(--nav-fade-out)]">
+          {/* Desktop links. Closed groups stay in the DOM (hidden via CSS) so crawlers see them. */}
+          <div className="hidden lg:mx-auto lg:block">
+            <div className="flex w-max items-center px-1">
               <ul
                 onPointerLeave={hideHighlight}
                 onBlur={e => {
                   if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hideHighlight();
                 }}
-                className="relative ml-5 flex h-9 items-center lg:ml-6"
+                className="relative flex h-9 items-center"
               >
                 <li
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-y-0 left-0 rounded-[calc(17px*var(--rs,1)_-_4px)] bg-foreground/[0.07] transition-[transform,width,opacity] duration-200 ease-out motion-reduce:transition-none ${highlight.visible ? "opacity-100" : "opacity-0"}`}
+                  className={`pointer-events-none absolute inset-y-0 left-0 rounded-full bg-foreground/[0.07] transition-[transform,width,opacity] duration-200 ease-out motion-reduce:transition-none ${highlight.visible ? "opacity-100" : "opacity-0"}`}
                   style={
                     {
                       width: highlight.width,
@@ -581,7 +559,7 @@ export default function Navigation({ cartCount = 0, onCartClick }: NavigationPro
                         id={`nav-group-${entry.id}`}
                         className={`absolute top-full pt-3 transition-[opacity,visibility] duration-150 motion-reduce:transition-none ${entry.id === "more" ? "right-0" : "left-0"} ${open ? "visible opacity-100" : "invisible opacity-0 [@media(hover:hover)]:group-hover:visible [@media(hover:hover)]:group-hover:opacity-100"}`}
                       >
-                        <div className="min-w-52 rounded-2xl bg-background p-1.5 shadow-[0_18px_44px_-14px_rgb(0_0_0/0.4)] ring-1 ring-border">
+                        <div className="min-w-52 rounded-[calc(13.33px*var(--rs,1))] bg-background p-1.5 shadow-[0_18px_44px_-14px_rgb(0_0_0/0.4)] ring-1 ring-border">
                           {entry.items.map(item =>
                             renderNavLink(
                               item,
@@ -596,150 +574,159 @@ export default function Navigation({ cartCount = 0, onCartClick }: NavigationPro
                   );
                 })}
               </ul>
-
-              <div className="ml-4 flex items-center gap-1 lg:ml-5">
-                <LanguageSelector
-                  variant="minimal"
-                  className="text-foreground/70 hover:bg-foreground/[0.07] hover:text-foreground"
-                />
-                {(
-                  <button
-                    type="button"
-                    onClick={handleMyAccountClick}
-                    data-testid="button-my-account"
-                    aria-label={account ? t.a11y.accessMyAccount : t.account.signIn}
-                    className={`flex h-9 cursor-pointer items-center gap-2 rounded-[calc(17px*var(--rs,1)_-_4px)] px-3.5 text-sm leading-none whitespace-nowrap text-foreground/70 transition-colors duration-200 hover:text-foreground ${FOCUS_RING}`}
-                  >
-                    <UserCircle className="h-4 w-4" aria-hidden="true" />
-                    {account ? t.nav.myAccount : t.account.signIn}
-                  </button>
-                )}
-              </div>
             </div>
           </div>
 
           {/* Always visible: cart (shop only), booking CTA, mobile menu button */}
-          <div className="ml-auto flex items-center gap-1 lg:ml-3">
+          <div className="ml-auto flex items-center gap-1 lg:ml-0">
+            <div className="hidden items-center gap-1 lg:flex">
+              <LanguageSelector
+                variant="minimal"
+                className="text-foreground/70 hover:bg-foreground/[0.07] hover:text-foreground"
+              />
+              <button
+                type="button"
+                onClick={handleMyAccountClick}
+                data-testid="button-my-account"
+                aria-label={account ? t.a11y.accessMyAccount : t.account.signIn}
+                title={account ? t.nav.myAccount : t.account.signIn}
+                className={`${ICON_BUTTON} text-foreground/70 hover:bg-foreground/[0.07] hover:text-foreground ${FOCUS_RING}`}
+              >
+                <UserCircle className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
             {cartButton}
             <InteractiveHoverButton
               tone="dark"
               onClick={() => handleNavigation("#booking", t.nav.bookNow)}
               data-testid={isDesktop ? "desktop-button-book" : "mobile-button-book"}
               aria-label={t.a11y.bookBoatNow}
-              // Same squircle as the pill (see index.css corner-shape), concentric. Radii are base*--rs minus the 4px gap: Chrome 25.5/21.5px (squircle), Safari 17/13px (circular arc; a literal 22px there makes a 44px button a full pill).
-              className="h-11 rounded-[calc(17px*var(--rs,1)_-_4px)] px-[18px] leading-none active:scale-[0.97]"
+              className="h-[44px] rounded-full px-[14px] text-[14px] leading-none active:scale-[0.97] max-[359px]:px-[9px] max-[359px]:text-[12.5px] sm:px-[20px]"
             >
-              {t.nav.bookNow}
+              {/* The short label the hero uses on phones: the long one touched the logo in six languages. */}
+              {isPhone ? (t.hero.findYourBoatShort ?? t.nav.bookNow) : t.nav.bookNow}
             </InteractiveHoverButton>
             <button
+              ref={menuButtonRef}
               type="button"
-              onClick={toggleMenu}
+              onClick={openMenu}
               data-testid="button-mobile-menu"
-              aria-label={isOpen ? t.a11y.closeNavMenu : t.a11y.openNavMenu}
+              aria-label={t.a11y.openNavMenu}
               aria-expanded={isOpen}
               aria-controls={panelId}
-              className={`flex size-11 cursor-pointer items-center justify-center rounded-[calc(17px*var(--rs,1)_-_4px)] bg-foreground/[0.07] transition-colors duration-200 hover:bg-foreground/[0.12] active:scale-[0.97] motion-reduce:transition-none lg:hidden ${FOCUS_RING}`}
+              className={`${ICON_BUTTON} bg-foreground/[0.07] hover:bg-foreground/[0.12] lg:hidden ${FOCUS_RING}`}
             >
-              <svg
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                aria-hidden="true"
-                className="size-5"
-              >
-                <path
-                  d="M4 7.5h12"
-                  className={`origin-center transition-transform duration-300 [transform-box:fill-box] motion-reduce:transition-none ${isOpen ? "translate-y-[2.5px] rotate-45" : ""}`}
-                />
-                <path
-                  d="M4 12.5h12"
-                  className={`origin-center transition-transform duration-300 [transform-box:fill-box] motion-reduce:transition-none ${isOpen ? "-translate-y-[2.5px] -rotate-45" : ""}`}
-                />
-              </svg>
+              {icon("M4 7.5h12M4 12.5h12")}
             </button>
           </div>
         </nav>
+      </div>
 
-        {/* Mobile/tablet panel: grows inside the pill (grid rows 0fr -> 1fr, no JS height measuring). */}
-        <nav
-          id={panelId}
-          aria-label={t.a11y.mobileNavMenu}
-          aria-hidden={!isOpen}
-          {...inertAttr(!isOpen)}
-          className={`grid transition-[grid-template-rows] duration-[450ms] ${SOFT_EASE} motion-reduce:transition-none lg:hidden ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
-        >
-          <div className="min-h-0 overflow-hidden">
-            <div className="max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain px-2 pb-2 pt-1">
-              {desktopItems.map((entry, index) => {
-                const stagger: CSSProperties = { transitionDelay: isOpen ? `${60 + index * 45}ms` : "0ms" };
-                const rowMotion = `transition-[opacity,transform] duration-500 ${SOFT_EASE} motion-reduce:transition-none ${isOpen ? "translate-y-0 opacity-100" : "translate-y-2.5 opacity-0"}`;
-                if (!("items" in entry)) {
-                  return (
-                    <div key={entry.href} style={stagger} className={rowMotion}>
-                      {renderNavLink(
-                        entry,
-                        `${mobileRowClass} !cursor-pointer`,
-                        `mobile-nav-${entry.label.toLowerCase()}`
-                      )}
-                    </div>
-                  );
-                }
-                // Native <details>: no JS state, and closed links stay in the DOM for crawlers.
-                return (
-                  <div key={entry.id} style={stagger} className={rowMotion}>
-                    <details className="group" data-testid={`mobile-nav-group-${entry.id}`}>
-                      <summary
-                        className={`${mobileRowClass} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}
-                      >
-                        {entry.label}
-                        <ChevronDown
-                          className="h-4 w-4 text-foreground/45 transition-transform duration-200 motion-reduce:transition-none group-open:rotate-180"
-                          aria-hidden="true"
-                        />
-                      </summary>
-                      <div className="pb-1">
-                        {entry.items.map(item =>
-                          renderNavLink(item, mobileSubClass, `mobile-nav-${item.label.toLowerCase()}`)
-                        )}
-                      </div>
-                    </details>
-                  </div>
-                );
-              })}
-              <div className="mt-2 flex items-center gap-1 border-t border-border pt-2">
-                {(
+      {/* Phone/tablet menu. Outside the pill (its backdrop-filter would trap a fixed child) and above it, with its own
+          logo and close button: the circle covers the bar on opening and folds back into the button on closing. */}
+      <nav
+        id={panelId}
+        aria-label={t.a11y.mobileNavMenu}
+        aria-hidden={!isOpen}
+        {...inertAttr(!isOpen)}
+        className={`fixed inset-0 z-10 flex flex-col bg-cta text-white transition-[clip-path] duration-500 dark:bg-background ${SOFT_EASE} motion-reduce:transition-none lg:hidden ${
+          isOpen
+            ? "pointer-events-auto [clip-path:circle(150%_at_calc(100%_-_42px)_42px)]"
+            : "[clip-path:circle(0px_at_calc(100%_-_42px)_42px)]"
+        }`}
+      >
+        <div className={`shrink-0 ${MARGINS}`}>
+          <div className="flex h-[52px] items-center justify-between pl-4 pr-1">
+            {brand(`text-white ${FOCUS_ON_NAVY}`, "mobile-brand-logo")}
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={closeMenu}
+              data-testid="button-mobile-menu-close"
+              aria-label={t.a11y.closeNavMenu}
+              className={`${ICON_BUTTON} bg-white text-[#1a1a3e] ${FOCUS_ON_NAVY}`}
+            >
+              {icon("M5.75 5.75l8.5 8.5M14.25 5.75l-8.5 8.5")}
+            </button>
+          </div>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div className="flex min-h-full flex-col pb-[calc(max(20px,env(safe-area-inset-bottom))+var(--cookie-h,0px))] pl-[max(32px,env(safe-area-inset-left))] pr-[max(32px,env(safe-area-inset-right))] pt-5">
+            <div {...step(0)}>
+              {renderNavLink(
+                { ...boatsGroup.items[0], label: boatsGroup.label },
+                mobileRowClass,
+                "mobile-nav-fleet"
+              )}
+              <div className="flex flex-wrap gap-x-6 pb-1">
+                {boatsGroup.items
+                  .slice(1)
+                  .map(item =>
+                    renderNavLink(item, mobileSubClass, `mobile-nav-${item.label.toLowerCase()}`)
+                  )}
+              </div>
+            </div>
+            {directItems.map((item, i) => (
+              <div key={item.href} {...step(i + 1)}>
+                {renderNavLink(item, mobileRowClass, `mobile-nav-${item.label.toLowerCase()}`)}
+              </div>
+            ))}
+            <div className="mt-auto pt-6">
+              <div {...step(directItems.length + 1)}>
+                <p className="text-[15px] text-white/65">{moreGroup.label}</p>
+                <div className="grid grid-cols-2 gap-x-6 sm:max-w-[420px]">
+                  {moreGroup.items.map(item =>
+                    renderNavLink(item, mobileSubClass, `mobile-nav-${item.label.toLowerCase()}`)
+                  )}
+                </div>
+              </div>
+              <div {...step(directItems.length + 2)}>
+                <button
+                  type="button"
+                  onClick={() => handleNavigation("#booking", t.nav.bookNow)}
+                  data-testid="mobile-menu-button-book"
+                  className={`mt-4 flex h-[56px] w-full cursor-pointer items-center justify-between rounded-full bg-white pl-6 pr-5 text-[17px] font-medium text-[#1a1a3e] shadow-hundida transition-transform active:scale-[0.98] motion-reduce:transition-none sm:max-w-[420px] ${FOCUS_ON_NAVY}`}
+                >
+                  {t.nav.bookNow}
+                  <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
+                </button>
+                <div className="mt-2 flex items-center justify-between">
                   <button
                     type="button"
                     onClick={handleMyAccountClick}
                     data-testid="mobile-button-my-account"
                     aria-label={account ? t.a11y.accessMyAccount : t.account.signIn}
-                    className={`flex h-11 cursor-pointer items-center gap-2 rounded-full px-3 text-[length:calc(15px_-_var(--fs-cut))] font-medium text-foreground/80 transition-colors hover:bg-foreground/[0.06] hover:text-foreground ${FOCUS_RING}`}
+                    className={`inline-flex h-[44px] cursor-pointer items-center gap-2 rounded-full text-[16px] font-medium ${FOCUS_ON_NAVY}`}
                   >
                     <UserCircle className="h-4 w-4" aria-hidden="true" />
                     {account ? t.nav.myAccount : t.account.signIn}
                   </button>
-                )}
-                <div className="ml-auto flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={toggleTheme}
-                    aria-label={theme === "dark" ? t.a11y.switchToLightMode : t.a11y.switchToDarkMode}
-                    className={`flex size-11 cursor-pointer items-center justify-center rounded-full text-foreground/80 transition-colors hover:bg-foreground/[0.06] hover:text-foreground ${FOCUS_RING}`}
-                  >
-                    {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-                  </button>
-                  <LanguageSelector
-                    variant="minimal"
-                    className="min-h-11 text-foreground/80 hover:bg-foreground/[0.06] hover:text-foreground"
-                  />
+                  <div className="-mr-3 flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={toggleTheme}
+                      aria-label={
+                        theme === "dark" ? t.a11y.switchToLightMode : t.a11y.switchToDarkMode
+                      }
+                      className={`${ICON_BUTTON} text-white/85 hover:text-white ${FOCUS_ON_NAVY}`}
+                    >
+                      {theme === "dark" ? (
+                        <Sun className="h-5 w-5" />
+                      ) : (
+                        <Moon className="h-5 w-5" />
+                      )}
+                    </button>
+                    <LanguageSelector
+                      variant="minimal"
+                      className="text-white/85 hover:bg-white/10 hover:text-white"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </nav>
-      </div>
+        </div>
+      </nav>
       {authOpen && (
         <Suspense fallback={null}>
           <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />

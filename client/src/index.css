@@ -36,19 +36,6 @@ html.crm { --fs-cut: 0px; }
 @media (min-width: 640px) { :root { --nav-height: 72px; } }
 @media (min-width: 1024px) { :root { --nav-height: 76px; } }
 
-/* Pace of the pill that folds on scroll (Navigation.tsx, desktop only; ported from talleres.red).
-   Expand: the pill grows, then the links fade in. Collapse: the links fade out, then the width closes.
-   One multiplier (--nav-k) drives every duration and delay; COLLAPSE_GRACE_MS in Navigation.tsx is 450ms x --nav-k. */
-:root {
-  --nav-k: 0.75;
-  --nav-ease: cubic-bezier(0.65, 0, 0.35, 1);
-  --nav-dur: calc(850ms * var(--nav-k));
-  --nav-fade-in: calc(450ms * var(--nav-k));
-  --nav-fade-in-delay: calc(200ms * var(--nav-k));
-  --nav-fade-out: calc(250ms * var(--nav-k));
-  --nav-close-delay: calc(150ms * var(--nav-k));
-}
-
 /* LIGHT MODE */
 :root {
   --button-outline: rgba(0,0,0, .10);

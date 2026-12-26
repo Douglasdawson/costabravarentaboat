@@ -185,7 +185,8 @@ All shadow values use the foreground hue (navy-tinted), never pure black. In dar
 
 **Structural exceptions** (decisión 2026-05-04). Tres elementos están exentos porque el shadow cumple una función estructural — separar contenido superpuesto del flujo scrollable que pasa por debajo —, no decorativa:
 
-- **Floating Navigation pill** (`Navigation.tsx`): backdrop-blur + shadow-md sobre contenido scrollable.
+- **Floating Navigation pill** (`Navigation.tsx`): la misma barra que la web de la escuela. Pildora translucida (`bg-background/80` + desenfoque) de 52 px y hasta 1392 px en toda la web; en movil usa la etiqueta corta de reservar (`hero.findYourBoatShort`), porque la larga tocaba el logo. Bajo `lg`, menu navy a pantalla completa, FUERA de la pildora (su `backdrop-filter` encerraria a un hijo `fixed`) y por encima de ella, con su logo y su aspa; la pagina de detras va `inert`.
+- **Aviso de cookies** (`CookieBanner.tsx`): tarjeta navy con los DOS botones iguales (rechazar pesa y cuesta lo mismo que aceptar, guia de la AEPD). En columna hasta `lg`; en fila desde `lg` y con el movil tumbado. Publica su alto en `--cookie-h`.
 - **Sticky mobile bottom CTA** (`BoatDetailPage.tsx` — sticky inferior móvil con CTA Reservar + WhatsApp): shadow-lg porque flota sobre la página y el contenido pasa por debajo.
 - **Sticky desktop pricing sidebar** (`BoatDetailPage.tsx` — sidebar derecho fijo con precio y CTA): shadow-xl porque flota sobre la columna de contenido principal.
 
