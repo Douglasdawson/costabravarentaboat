@@ -21,9 +21,12 @@ const WAITLIST_SECTION = 8; // indice del apartado "9."
 
 describe("politica de privacidad: lista de espera de la escuela", () => {
   for (const [lang, t] of Object.entries(LOCALES)) {
-    it(`${lang}: 11 apartados numerados, el 9 es la lista de espera con sus 7 puntos y el 10 la del Boat Club`, () => {
+    it(`${lang}: 12 apartados numerados, el 9 es la lista de espera con sus 7 puntos, el 10 la del Boat Club y el 11 los asistentes de IA`, () => {
       const sections = t.legalPages?.privacy?.sections ?? [];
-      expect(sections, lang).toHaveLength(11);
+      expect(sections, lang).toHaveLength(12);
+      // Apartado 11: conector MCP (que llega, finalidad, conservacion, destinatarios, reservas, asistente).
+      expect(sections[10].body.match(/^- /gm), `${lang}: asistentes de IA`).toHaveLength(6);
+      expect(sections[10].body, lang).toMatch(/6\.1\.f|Abs\. 1 lit\. f/);
       // Apartado 10: lista de espera del Boat Club (datos, responsable, finalidad, base, conservacion,
       // destinatarios, medicion, derechos), con el buzon escrito, no el de la escuela.
       const club = sections[9].body;

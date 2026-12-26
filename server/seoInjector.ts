@@ -1,3 +1,4 @@
+import { AI_CONNECTOR_INTRO, AI_CONNECTOR_PATH, AI_CONNECTOR_SECTIONS, AI_CONNECTOR_TITLE } from "../shared/aiConnectorDocs";
 import fs from "fs";
 import path from "path";
 import type { Request, Response } from "express";
@@ -656,6 +657,17 @@ const STATIC_META: Record<string, Partial<Record<LangCode, SEOMeta>>> = {
       description: `Аренда катера на Коста-Браве из Бланеса: до 115 л.с., 7 мест и свободный курс до Тосса-де-Мар. Достаточно Licencia de Navegación, иностранные удостоверения проверяем онлайн. Нет прав? Выходите с капитаном; с titulín управляете сами. ★${BUSINESS_RATING_STR} Google (${BUSINESS_REVIEW_COUNT_STR} отзывов).`,
       ogTitle: `Аренда Лодок Коста-Брава ${SEASON_YEAR} · ${BUSINESS_RATING_STR}★ Google · Бланес с правами`,
       ogDescription: `★${BUSINESS_RATING_STR} Google (${BUSINESS_REVIEW_COUNT_STR} отзывов). Аренда судов с правами из порта Бланес, Коста-Брава. До 115 л.с. С titulín или капитан на борту.`,
+    },
+  },
+  // Public documentation of the MCP connector: English only, served at the root.
+  "/ai-connector": {
+    es: {
+      title: "AI Connector | Costa Brava Rent a Boat",
+      description: "Connect Claude or another AI assistant to our boats, prices and live availability in Blanes, Costa Brava. Read-only, free, no account needed.",
+    },
+    en: {
+      title: "AI Connector | Costa Brava Rent a Boat",
+      description: "Connect Claude or another AI assistant to our boats, prices and live availability in Blanes, Costa Brava. Read-only, free, no account needed.",
     },
   },
   "/ai-citations": {
@@ -5875,6 +5887,20 @@ ${ss.faq.map((f: { q: string; a: string }) => `<h3>${esc(f.q)}</h3>\n<p>${esc(f.
       return { meta, jsonLd: { "@context": "https://schema.org", "@graph": [breadcrumb, faqSchema] }, availableLanguages, bodyFallback };
     }
 
+    // /ai-connector: documentation of the MCP connector, same source as the React page.
+    else if (metaKey === AI_CONNECTOR_PATH) {
+      const bodyFallback = `
+<h1>${esc(AI_CONNECTOR_TITLE)}</h1>
+<p>${esc(AI_CONNECTOR_INTRO)}</p>
+${AI_CONNECTOR_SECTIONS.map((s) => `<h2>${esc(s.title)}</h2>
+${(s.paragraphs ?? []).map((p) => `<p>${esc(p)}</p>`).join("\n")}
+${s.items ? `<ul>${s.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}
+${s.code ? `<p><code>${esc(s.code)}</code></p>` : ""}`).join("\n")}
+<p><a href="${getLocalizedPath("privacyPolicy", "en")}">Privacy policy</a></p>
+      `.trim();
+      return { meta, availableLanguages, bodyFallback, suppressHreflang: true };
+    }
+
     // /ai-citations — the AI citation hub is 100% client-rendered React, yet its
     // only audience is non-JS AI crawlers (GPTBot/ClaudeBot/PerplexityBot). SSR
     // the full fact set + fleet + glossary as body fallback, and the Dataset
@@ -6464,6 +6490,7 @@ const LEGACY_SPA_ROUTES = new Set([
   // Lang-agnostic page intentionally served at the root (no /:lang prefix)
   // because its primary audience is AI crawlers, not localized humans.
   "/ai-citations",
+  "/ai-connector",
 ]);
 
 const LEGACY_DYNAMIC_PATTERNS = [

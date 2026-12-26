@@ -28,6 +28,7 @@ import { logger } from "../../lib/logger.js";
 import { freeSlots, getMadridTime } from "../../routes/availability.js";
 import { getFaqItems } from "../../seoInjector.js";
 import { getLocalizedPath } from "../../../shared/i18n-routes.js";
+import type { LangCode } from "../../../shared/seoConstants.js";
 import { SEASON_START_MONTH, SEASON_END_MONTH } from "../../../shared/constants.js";
 
 const BASE_URL = process.env.BASE_URL || "https://www.costabravarentaboat.com";
@@ -122,7 +123,9 @@ function shortestRentalHours(b: BoatData): number {
   return hours.length ? Math.min(...hours) : 1;
 }
 
-function boatSummary(b: BoatData) {
+const boatUrl = (id: string, lang: LangCode) => `${BASE_URL}${getLocalizedPath("boatDetail", lang, { slug: id })}`;
+
+function boatSummary(b: BoatData, lang: LangCode) {
   return {
     id: b.id,
     name: b.name,
@@ -138,8 +141,27 @@ function boatSummary(b: BoatData) {
     fuelIncluded: boatIncludesFuel(b.id, requiresLicense(b)),
     deposit: b.specifications.deposit,
     features: b.features?.slice(0, 6) ?? [],
-    detailUrl: `${BASE_URL}/es/barco/${b.id}`,
+    detailUrl: boatUrl(b.id, lang),
   };
+}
+
+interface SearchRow { type: string; sourceId?: string; title: string; snippet: string; url: string; lang?: string }
+
+/** One search hit without the ranking internals, linking to the customer's language when the page has it. */
+export function searchResult(r: SearchRow, lang: LangCode) {
+  const url =
+    r.type === "boat" && r.sourceId ? boatUrl(r.sourceId, lang)
+    : r.type === "blog" && r.sourceId ? `${BASE_URL}${getLocalizedPath("blogDetail", "es", { slug: r.sourceId })}`
+    : r.url;
+  return { type: r.type, title: r.title, snippet: r.snippet, url, lang: r.lang };
+}
+
+const INFO_FIELDS = ["name", "legalName", "description", "url", "telephone", "email", "address", "geo", "openingHours", "openingSeason", "priceRange", "aggregateRating", "availableLanguage"] as const;
+
+/** The full graph is ~47 KB (reviews, products, policies): the other tools already give that. */
+export function businessInfo(graph: Array<Record<string, unknown>>): Record<string, unknown> | null {
+  const node = graph.find((n) => n["@type"] === "LocalBusiness");
+  return node ? Object.fromEntries(INFO_FIELDS.filter((k) => node[k] != null).map((k) => [k, node[k]])) : null;
 }
 
 // ===========================================================================
@@ -159,6 +181,7 @@ export function registerPublicTools(server: McpServer, ctx: ToolContext): void {
       licenseRequired: z.boolean().optional().describe("true = only boats you drive yourself with the Licencia de Navegacion (LN, enough for all of them), false = no licence needed from the customer (captained excursion), omit = any"),
       maxPricePerHourEur: z.number().int().min(1).max(1000).optional().describe("Maximum low-season price per hour in EUR"),
       limit: z.number().int().min(1).max(20).optional(),
+      lang: LANG.default("en").describe("Language of the customer, for the links"),
     },
       annotations: { title: "Search boats", ...READ_ONLY },
     },
@@ -181,7 +204,7 @@ export function registerPublicTools(server: McpServer, ctx: ToolContext): void {
       return TEXT({
         total: matched.length,
         returned: Math.min(matched.length, limit),
-        results: matched.slice(0, limit).map(boatSummary),
+        results: matched.slice(0, limit).map((b) => boatSummary(b, args.lang)),
       });
     },
   );
@@ -350,16 +373,17 @@ export function registerPublicTools(server: McpServer, ctx: ToolContext): void {
       description: "Free-text search across boats, FAQs, glossary terms and routes. Returns ranked results with snippets and links.",
       inputSchema: {
       query: z.string().min(2).max(200),
-      limit: z.number().int().min(1).max(20).optional(),
+      limit: z.number().int().min(1).max(20).default(5),
+      lang: LANG.default("en").describe("Language of the customer. Articles exist in Spanish; each result says its language"),
     },
       annotations: { title: "Search guides and articles", ...READ_ONLY },
     },
     async (args) => {
       try {
-        const res = await fetch(selfUrl(`/api/ai-search?q=${encodeURIComponent(args.query)}&limit=${args.limit ?? 10}`));
+        const res = await fetch(selfUrl(`/api/ai-search?${new URLSearchParams({ q: args.query, limit: String(args.limit), lang: args.lang, text_only: "1" })}`));
         if (!res.ok) return FAIL("The search failed. Try again in a moment.");
-        const data = await res.json();
-        return TEXT(data);
+        const data = (await res.json()) as { results?: SearchRow[] };
+        return TEXT({ results: (data.results ?? []).map((r) => searchResult(r, args.lang)) });
       } catch (err) {
         logger.warn("[mcp-public] search_knowledge failed", { err: err instanceof Error ? err.message : String(err) });
         return FAIL("The search failed. Try again in a moment.");
@@ -374,7 +398,7 @@ export function registerPublicTools(server: McpServer, ctx: ToolContext): void {
     "get_business_info",
     {
       title: "Get business information",
-      description: "Canonical business context as Schema.org JSON-LD graph: legalName (DAMAR COSTA BRAVA S.L.), VAT, fleet, season Event, live Google rating + reviews, destinations.",
+      description: "Contact details, address, opening hours, season, price range, languages and live Google rating of Costa Brava Rent a Boat.",
       inputSchema: {
       lang: z.enum(["es", "en", "ca", "fr", "de", "nl", "it", "ru"]).optional(),
     },
@@ -385,8 +409,10 @@ export function registerPublicTools(server: McpServer, ctx: ToolContext): void {
         const url = selfUrl(`/api/ai-context${args.lang ? `?lang=${args.lang}` : ""}`);
         const res = await fetch(url);
         if (!res.ok) return FAIL("The business information could not be read right now.");
-        const data = await res.json();
-        return TEXT(data);
+        const data = (await res.json()) as { "@graph"?: Array<Record<string, unknown>> };
+        const info = businessInfo(data["@graph"] ?? []);
+        if (!info) return FAIL("The business information could not be read right now.");
+        return TEXT(info);
       } catch (err) {
         logger.warn("[mcp-public] get_business_info failed", { err: err instanceof Error ? err.message : String(err) });
         return FAIL("The business information could not be read right now.");

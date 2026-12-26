@@ -586,7 +586,7 @@ function rrf(ranks: Array<number | undefined>, k = 60): number {
 
 export async function hybridSearch(
   query: string,
-  opts: { limit?: number; lang?: string } = {},
+  opts: { limit?: number; lang?: string; textOnly?: boolean } = {},
 ): Promise<{
   query: string;
   retrievalMethod: string;
@@ -636,7 +636,8 @@ export async function hybridSearch(
   let denseHits: CandidateRow[] = [];
   let queryEmbedding: number[] = [];
   try {
-    queryEmbedding = await generateEmbedding(query.slice(0, 8000));
+    // textOnly keeps the query in house: the embedding is computed by OpenAI.
+    queryEmbedding = opts.textOnly ? [] : await generateEmbedding(query.slice(0, 8000));
   } catch {
     queryEmbedding = [];
   }

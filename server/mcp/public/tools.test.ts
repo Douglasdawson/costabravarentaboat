@@ -21,7 +21,8 @@ vi.mock("../../seoInjector.js", () => ({
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { registerPublicTools, mcpSource } from "./tools";
+import { registerPublicTools, mcpSource, businessInfo, searchResult } from "./tools";
+import { AI_CONNECTOR_SECTIONS } from "../../../shared/aiConnectorDocs";
 
 async function connect(userAgent: string | null = null) {
   const server = new McpServer({ name: "t", version: "1" });
@@ -85,6 +86,34 @@ describe("public MCP tools", () => {
   it("get_faq finds by words", async () => {
     const r = JSON.parse((await (await connect())("get_faq", { query: "do I need a license or licence" })).text);
     expect(r.results[0].question).toContain("licence");
+  });
+
+  it("documents every tool on the public page", async () => {
+    const { tools } = await (await (await connect())("get_glossary")).list();
+    const documented = AI_CONNECTOR_SECTIONS.find((s) => s.title === "The tools")?.items?.map((i) => i.split(":")[0]);
+    expect(documented?.slice().sort()).toEqual(tools.map((t) => t.name).sort());
+  });
+
+  it("links to the customer's language", async () => {
+    const r = JSON.parse((await (await connect())("search_boats", { lang: "de" })).text);
+    expect(r.results[0].detailUrl).toContain("/de/boot/");
+    const hit = { sourceId: "x", title: "t", snippet: "s", url: "u" };
+    expect(searchResult({ ...hit, type: "boat" }, "fr").url).toContain("/fr/bateau/x");
+    expect(searchResult({ ...hit, type: "blog" }, "fr").url).toContain("/es/blog/x");
+    expect(searchResult({ ...hit, type: "faq" }, "fr").url).toBe("u");
+  });
+
+  it("get_business_info keeps only the essentials", () => {
+    expect(businessInfo([{ "@type": "Event" }, { "@type": "LocalBusiness", name: "n", review: ["long"] }])).toEqual({ name: "n" });
+    expect(businessInfo([])).toBeNull();
+  });
+
+  it("never sends the search text to a third party", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ results: [] })));
+    vi.stubGlobal("fetch", fetchMock);
+    await (await connect())("search_knowledge", { query: "Tossa de Mar" });
+    vi.unstubAllGlobals();
+    expect(String((fetchMock.mock.calls as unknown[][])[0][0])).toContain("text_only=1");
   });
 
   it("names the client", () => {

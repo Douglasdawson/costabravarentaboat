@@ -108,6 +108,7 @@ describe("soft 404: isValidSPARoute", () => {
     "/crm/dashboard",
     "/barco/mingolla-brava-19",
     "/ai-citations",
+    "/ai-connector",
   ])("%s stays valid", (p) => {
     expect(isValidSPARoute(p)).toBe(true);
   });

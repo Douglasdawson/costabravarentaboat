@@ -61,6 +61,7 @@ const LoginPage = lazy(() => import("@/pages/LoginPage"));
 const GalleryPage = lazy(() => import("@/pages/gallery"));
 const RoutesPage = lazy(() => import("@/pages/routes"));
 const AiCitationsPage = lazy(() => import("@/pages/ai-citations"));
+const AiConnectorPage = lazy(() => import("@/pages/ai-connector"));
 const GiftCardsPage = lazy(() => import("@/pages/gift-cards"));
 const CancelBookingPage = lazy(() => import("@/pages/CancelBookingPage"));
 const PricingPage = lazy(() => import("@/pages/pricing"));
@@ -577,6 +578,11 @@ function Router() {
       {/* AI Citation Hub — single anchor-addressable page for assistant citations */}
       <Route path="/ai-citations">
         {() => <Suspense fallback={<MinimalRouteFallback />}><AiCitationsPage /></Suspense>}
+      </Route>
+
+      {/* Public documentation of the MCP connector (Claude directory) */}
+      <Route path="/ai-connector">
+        {() => <Suspense fallback={<MinimalRouteFallback />}><AiConnectorPage /></Suspense>}
       </Route>
 
       {/* /:lang/ home page */}

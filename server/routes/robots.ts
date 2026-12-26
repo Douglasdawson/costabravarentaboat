@@ -1258,6 +1258,7 @@ export function registerRobotsRoutes(app: Express): void {
         llmsTxt: `${BASE_URL}/llms.txt`,
         llmsFullTxt: `${BASE_URL}/llms-full.txt`,
         aiCitations: `${BASE_URL}/ai-citations`,
+        documentation: `${BASE_URL}/ai-connector`,
         aiSearch: `${BASE_URL}/api/ai-search`,
         aiGlossary: `${BASE_URL}/api/ai-glossary`,
         contentFeed: `${BASE_URL}/feed-llms.json`,
@@ -1412,7 +1413,7 @@ export function registerRobotsRoutes(app: Express): void {
       // Try hybrid search first
       try {
         const { hybridSearch } = await import("../services/aiSearchIndex");
-        const result = await hybridSearch(q, { limit, lang });
+        const result = await hybridSearch(q, { limit, lang, textOnly: req.query.text_only === "1" });
         if (result.results.length > 0 || result.totalCandidates > 0) {
           res.setHeader("Content-Type", "application/json; charset=utf-8");
           res.setHeader("Cache-Control", "public, max-age=300");
