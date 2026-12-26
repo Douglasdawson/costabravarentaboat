@@ -5,6 +5,9 @@
 export const OPERATING_START_HOUR = 9;
 export const OPERATING_END_HOUR = 20;
 
+/** Turnaround between two rentals of the same boat: it comes back, gets cleaned and prepared. Set by Ivan, 2026-12-26. */
+export const TURNAROUND_MINUTES = 30;
+
 // Season months (1-indexed)
 export const SEASON_START_MONTH = 4; // April
 export const SEASON_END_MONTH = 10; // October

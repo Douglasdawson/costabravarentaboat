@@ -3,7 +3,7 @@ import crypto from "crypto";
 import { z } from "zod";
 import { storage } from "../storage";
 import { logger } from "../lib/logger";
-import { OPERATING_START_HOUR, OPERATING_END_HOUR, SEASON_START_MONTH, SEASON_END_MONTH } from "@shared/constants";
+import { OPERATING_START_HOUR, OPERATING_END_HOUR, TURNAROUND_MINUTES, SEASON_START_MONTH, SEASON_END_MONTH } from "@shared/constants";
 
 /** Extract hours and minutes in Europe/Madrid timezone */
 function getMadridTime(date: Date): { hours: number; minutes: number } {
@@ -49,6 +49,27 @@ function slotToHours(slot: string): number {
   return h + m / 60;
 }
 
+const TURNAROUND = TURNAROUND_MINUTES / 60;
+
+/**
+ * Departures that can still be sold, given the booked intervals (fractional Madrid hours), with the
+ * longest rental in whole hours: back TURNAROUND before the next one, or by closing.
+ * Same turnaround as the check on save (storage/bookings.ts), so the site never offers a slot it then rejects.
+ */
+export function freeSlots(booked: { start: number; end: number }[]): { time: string; maxDuration: number }[] {
+  return ALL_START_SLOTS.flatMap((time) => {
+    const h = slotToHours(time);
+    if (booked.some((iv) => h > iv.start - TURNAROUND && h < iv.end + TURNAROUND)) return [];
+    const end = Math.min(OPERATING_END_HOUR, ...booked.filter((iv) => iv.start > h).map((iv) => iv.start - TURNAROUND));
+    const maxDuration = Math.floor(end - h);
+    return maxDuration >= 1 ? [{ time, maxDuration }] : [];
+  });
+}
+
+/** Whether the hour starting at `hour` is taken by a rental or its turnaround. */
+const hourTaken = (booked: { start: number; end: number }[], hour: number) =>
+  booked.some((iv) => hour < iv.end + TURNAROUND && hour + 1 > iv.start - TURNAROUND);
+
 /**
  * Hourly-slot day status for one boat+day, given its booked intervals (fractional
  * Madrid hours). Shared by /api/boats/:id/availability (one boat, whole month) and
@@ -63,11 +84,11 @@ function computeDayStatus(bookedIntervals: { start: number; end: number }[]): {
   const totalSlots = OPERATING_END_HOUR - OPERATING_START_HOUR;
   let bookedSlots = 0;
   for (let hour = OPERATING_START_HOUR; hour <= OPERATING_END_HOUR - 1; hour++) {
-    const isBooked = bookedIntervals.some((iv) => hour < iv.end && hour + 1 > iv.start);
-    if (isBooked) bookedSlots++;
+    if (hourTaken(bookedIntervals, hour)) bookedSlots++;
   }
-  const availableSlots = totalSlots - bookedSlots;
-  const status = bookedSlots === 0 ? "available" : bookedSlots >= totalSlots ? "booked" : "partial";
+  // Every full hour can be touched and still leave a half-hour departure (12:30 to 13:30): that day is not booked.
+  const status = bookedSlots === 0 ? "available" : freeSlots(bookedIntervals).length ? "partial" : "booked";
+  const availableSlots = status === "partial" ? Math.max(1, totalSlots - bookedSlots) : totalSlots - bookedSlots;
   return { status, availableSlots, totalSlots };
 }
 
@@ -112,37 +133,9 @@ export function registerAvailabilityRoutes(app: Express) {
         };
       });
 
-      const availableSlots: { time: string; maxDuration: number }[] = [];
-      const unavailableSlots: string[] = [];
-
-      for (const slot of ALL_START_SLOTS) {
-        const slotHour = slotToHours(slot);
-
-        // Check if this slot overlaps with any existing booking
-        const isBooked = bookedIntervals.some(
-          (interval) => slotHour >= interval.start && slotHour < interval.end
-        );
-
-        if (isBooked) {
-          unavailableSlots.push(slot);
-          continue;
-        }
-
-        // Calculate max duration: time until operating end or next booking, whichever is sooner
-        let maxEnd = OPERATING_END_HOUR;
-        for (const interval of bookedIntervals) {
-          if (interval.start > slotHour && interval.start < maxEnd) {
-            maxEnd = interval.start;
-          }
-        }
-
-        const maxDuration = Math.floor(maxEnd - slotHour);
-        if (maxDuration < 1) {
-          unavailableSlots.push(slot);
-        } else {
-          availableSlots.push({ time: slot, maxDuration });
-        }
-      }
+      const availableSlots = freeSlots(bookedIntervals);
+      const free = new Set(availableSlots.map((slot) => slot.time));
+      const unavailableSlots = ALL_START_SLOTS.filter((slot) => !free.has(slot));
 
       // Cache for 60 seconds to reduce DB load
       res.set("Cache-Control", "public, max-age=60");
@@ -225,10 +218,9 @@ export function registerAvailabilityRoutes(app: Express) {
         const dayIntervals = bookedByDate.get(dateStr) ?? [];
         const slots: { time: string; available: boolean }[] = [];
         for (let hour = OPERATING_START_HOUR; hour <= OPERATING_END_HOUR - 1; hour++) {
-          const isBooked = dayIntervals.some((iv) => hour < iv.end && hour + 1 > iv.start);
           slots.push({
             time: `${String(hour).padStart(2, "0")}:00`,
-            available: !isBooked,
+            available: !hourTaken(dayIntervals, hour),
           });
         }
 
@@ -352,15 +344,7 @@ export function registerAvailabilityRoutes(app: Express) {
         };
       });
 
-      let bookedSlotCount = 0;
-      for (let hour = OPERATING_START_HOUR; hour < OPERATING_END_HOUR; hour++) {
-        const isBooked = bookedIntervals.some(
-          (interval) => hour >= interval.start && hour < interval.end
-        );
-        if (isBooked) bookedSlotCount++;
-      }
-
-      const remainingSlots = totalSlots - bookedSlotCount;
+      const remainingSlots = computeDayStatus(bookedIntervals).availableSlots;
 
       // Cache for 2 minutes
       res.set("Cache-Control", "public, max-age=120");

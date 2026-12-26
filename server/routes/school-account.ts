@@ -10,11 +10,11 @@ import { CRM_BOAT_NAMES_BY_PUBLIC_ID } from "../lib/crmDamarAvailability";
 import { getAccountRentals, type AccountRental } from "../lib/siteAccountRentals";
 import { calculateDiscountAmount, validatePromoCode } from "../lib/discountValidation";
 import { sendInquiryAdminNotification } from "../services/emailService";
-import { getMadridDateTime } from "./availability";
+import { freeSlots, getMadridDateTime } from "./availability";
 import { whatsappInquiries } from "@shared/schema";
 import { BOAT_DATA, isCaptainedBoat } from "@shared/boatData";
 import { BOAT_NOT_BOOKABLE_MESSAGE, isBookableOn } from "@shared/publicFleet";
-import { OPERATING_END_HOUR, OPERATING_START_HOUR, formatPersonName } from "@shared/constants";
+import { OPERATING_END_HOUR, formatPersonName } from "@shared/constants";
 import {
   calculatePricingBreakdown,
   getMaximumDuration,
@@ -61,20 +61,9 @@ function requireKey(req: Request, res: Response, next: NextFunction) {
 const isOffered = (b: { id: string; requiresLicense: boolean; isActive: boolean }) =>
   b.isActive && !!BOAT_DATA[b.id] && (b.requiresLicense || isCaptainedBoat(b.id));
 
-/** Turnaround between two rentals of the same boat (hours): clean, refuel, hand over. Set by Ivan, 26-dic-2026. */
-const MARGIN = 0.5;
-
-/** Half-hour departures of one day with the longest rental (whole hours) that is back MARGIN before the next one, or by closing. */
-export function freeDepartures(busy: { start: number; end: number }[], minHours: number): { hora: string; max: number }[] {
-  const out: { hora: string; max: number }[] = [];
-  for (let h = OPERATING_START_HOUR; h < OPERATING_END_HOUR; h += 0.5) {
-    if (busy.some((b) => h > b.start - MARGIN && h < b.end + MARGIN)) continue;
-    const end = Math.min(OPERATING_END_HOUR, ...busy.filter((b) => b.start > h).map((b) => b.start - MARGIN));
-    const max = Math.min(8, Math.floor(end - h));
-    if (max >= minHours) out.push({ hora: `${String(Math.floor(h)).padStart(2, "0")}:${h % 1 ? "30" : "00"}`, max });
-  }
-  return out;
-}
+/** Departures long enough for the shortest rental on sale that day; the turnaround is in `freeSlots`. */
+export const freeDepartures = (busy: { start: number; end: number }[], minHours: number): { hora: string; max: number }[] =>
+  freeSlots(busy).filter((s) => s.maxDuration >= minHours).map((s) => ({ hora: s.time, max: Math.min(8, s.maxDuration) }));
 
 const noon = (date: string) => new Date(`${date}T12:00:00Z`);
 
@@ -93,7 +82,7 @@ export function dayPrices(boatId: string, date: string, overrides: PricingOverri
   return out;
 }
 
-/** `alquileres`: rented stretches in decimal hours, without MARGIN, so the account can draw rental and turnaround apart. Times only, nothing about who. */
+/** `alquileres`: rented stretches in decimal hours, without the turnaround, so the account can draw rental and turnaround apart. Times only, nothing about who. */
 type Day = { alquileres: { de: number; a: number }[]; salidas: { hora: string; max: number }[]; precios: Record<string, number> };
 
 /** Days of the month that can be requested (from tomorrow, Madrid). Full days come with no departures. */

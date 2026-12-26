@@ -103,7 +103,7 @@ Ivan pidio que quien tenga cuenta en escolanauticablanes.com vea los dias libres
 
 - Barcos: los tres con licencia y la excursion privada. Las motos no: su calendario no pasa por el CRM y saldria siempre libre.
 - El titulo se declara, no se comprueba: con licencia espanola entra como valido, «titulo de otro pais» entra como `unknown` y lo mira el equipo.
-- 30 minutos entre alquileres del mismo barco (`MARGIN`), antes y despues. El calendario publico de esta web no lleva ese margen.
+- 30 minutos entre alquileres del mismo barco (`TURNAROUND_MINUTES`, `shared/constants.ts`), antes y despues, en toda la web: calendario publico, reserva y cuenta de la escuela. Antes el calendario no lo llevaba y guardar exigia 20: ofrecia horas que luego rechazaba.
 - Sin Meta ni GA4 para estas peticiones: en la escuela no se pide ese consentimiento.
 - El limite general por IP (100 cada 15 min) no se aplica a llamadas con la clave: toda la escuela sale por una sola IP.
 - Pendiente (fase 2): que `/mi-cuenta` y `/cuenta` sean la misma cuenta por fuera, con salto en los dos sentidos.

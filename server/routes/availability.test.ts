@@ -16,7 +16,7 @@ vi.mock("../lib/logger", () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
 
-import { registerAvailabilityRoutes } from "./availability";
+import { freeSlots, registerAvailabilityRoutes } from "./availability";
 import { storage } from "../storage";
 
 const mockedStorage = vi.mocked(storage);
@@ -119,9 +119,11 @@ describe("GET /api/availability", () => {
     expect(res.body.unavailableSlots).toContain("10:00");
     expect(res.body.unavailableSlots).toContain("11:00");
     expect(res.body.unavailableSlots).toContain("12:00");
-    // 13:00 should be available
+    // 30 min to clean and prepare the boat, before and after: 13:00 is taken, 13:30 is free, and 9:00 has no room.
     const availableTimes = res.body.availableSlots.map((s: { time: string }) => s.time);
-    expect(availableTimes).toContain("13:00");
+    expect(res.body.unavailableSlots).toContain("13:00");
+    expect(res.body.unavailableSlots).toContain("09:00");
+    expect(availableTimes[0]).toBe("13:30");
   });
 });
 
@@ -269,5 +271,23 @@ describe("GET /api/fleet-availability", () => {
 
     const res = await request(app).get("/api/fleet-availability").expect(200);
     expect(res.body.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});
+
+describe("freeSlots", () => {
+  const times = (busy: { start: number; end: number }[]) => freeSlots(busy).map((s) => s.time);
+
+  it("returns 30 min before the next rental and leaves 30 min after the last one", () => {
+    const slots = freeSlots([{ start: 12, end: 16 }]);
+    expect(slots.find((s) => s.time === "09:00")?.maxDuration).toBe(2);
+    expect(slots.find((s) => s.time === "10:30")?.maxDuration).toBe(1);
+    expect(slots.map((s) => s.time)).not.toContain("11:00");
+    expect(slots.map((s) => s.time)).not.toContain("16:00");
+    expect(slots.find((s) => s.time === "16:30")?.maxDuration).toBe(3);
+  });
+
+  it("keeps a one-hour gap that starts at half past, and drops one without room for the turnaround", () => {
+    expect(times([{ start: 9, end: 12 }, { start: 14, end: 20 }])).toEqual(["12:30"]);
+    expect(times([{ start: 9, end: 12 }, { start: 13.5, end: 20 }])).toEqual([]);
   });
 });

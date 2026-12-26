@@ -1,5 +1,5 @@
 import {
-  db, eq, and, or, gte, lte, lt, inArray, sql, isNull, desc,
+  db, eq, and, or, gte, lte, lt, gt, inArray, sql, isNull, desc,
   boats, bookings, bookingExtras, maintenanceLogs,
   type Boat, type Booking, type InsertBooking,
   type BookingExtra, type InsertBookingExtra,
@@ -19,6 +19,7 @@ export interface SocialProofBooking {
 }
 import { randomUUID } from "crypto";
 import { logger } from "../lib/logger";
+import { TURNAROUND_MINUTES } from "@shared/constants";
 import { getCrmDamarBusyIntervals, CRM_BOAT_NAMES_BY_PUBLIC_ID, CRM_FLEET_UNITS } from "../lib/crmDamarAvailability";
 
 // Minimal shape the availability routes actually read off a "booking" — real rows
@@ -84,11 +85,10 @@ export async function getBookingsByBoatAndDateRange(boatId: string, startDate: D
     );
 }
 
+/** Strict bounds in the three checks: leaving exactly TURNAROUND_MINUTES after a return is fine. */
 export async function getOverlappingBookingsWithBuffer(boatId: string, startTime: Date, endTime: Date): Promise<Booking[]> {
-  const isDevelopment = process.env.NODE_ENV === "development";
-  const bufferMinutes = isDevelopment ? 5 : 20;
-  const bufferStart = new Date(startTime.getTime() - bufferMinutes * 60 * 1000);
-  const bufferEnd = new Date(endTime.getTime() + bufferMinutes * 60 * 1000);
+  const bufferStart = new Date(startTime.getTime() - TURNAROUND_MINUTES * 60 * 1000);
+  const bufferEnd = new Date(endTime.getTime() + TURNAROUND_MINUTES * 60 * 1000);
 
   return await db
     .select()
@@ -96,8 +96,8 @@ export async function getOverlappingBookingsWithBuffer(boatId: string, startTime
     .where(
       and(
         eq(bookings.boatId, boatId),
-        lte(bookings.startTime, bufferEnd),
-        gte(bookings.endTime, bufferStart),
+        lt(bookings.startTime, bufferEnd),
+        gt(bookings.endTime, bufferStart),
         inArray(bookings.bookingStatus, ["hold", "pending_payment", "confirmed"])
       )
     );
@@ -441,9 +441,8 @@ export async function checkAvailability(boatId: string, startTime: Date, endTime
     return false;
   }
 
-  const bufferMinutes = isDevelopment ? 5 : 20;
-  const bufferStart = new Date(startTime.getTime() - bufferMinutes * 60 * 1000);
-  const bufferEnd = new Date(endTime.getTime() + bufferMinutes * 60 * 1000);
+  const bufferStart = new Date(startTime.getTime() - TURNAROUND_MINUTES * 60 * 1000);
+  const bufferEnd = new Date(endTime.getTime() + TURNAROUND_MINUTES * 60 * 1000);
   const boatIds = getBoatIdsToCheck(boatId);
 
   const conflictingBookings = await db
@@ -454,8 +453,8 @@ export async function checkAvailability(boatId: string, startTime: Date, endTime
         inArray(bookings.boatId, boatIds),
         inArray(bookings.bookingStatus, ["hold", "pending_payment", "confirmed"]),
         and(
-          lte(bookings.startTime, bufferEnd),
-          gte(bookings.endTime, bufferStart)
+          lt(bookings.startTime, bufferEnd),
+          gt(bookings.endTime, bufferStart)
         )
       )
     );
@@ -464,7 +463,7 @@ export async function checkAvailability(boatId: string, startTime: Date, endTime
     logger.debug("Availability check for boat", {
       boatId,
       requested: `${startTime.toISOString()} to ${endTime.toISOString()}`,
-      buffer: `${bufferMinutes}min: ${bufferStart.toISOString()} to ${bufferEnd.toISOString()}`,
+      buffer: `${TURNAROUND_MINUTES}min: ${bufferStart.toISOString()} to ${bufferEnd.toISOString()}`,
       conflictingBookings: conflictingBookings.length,
       conflicts: conflictingBookings.map((booking, i) => ({
         index: i + 1,
@@ -530,10 +529,8 @@ export async function checkAvailabilityAndCreateBooking(
   endTime: Date,
   bookingData: InsertBooking
 ): Promise<{ available: true; booking: Booking } | { available: false; booking: null }> {
-  const isDevelopment = process.env.NODE_ENV === "development";
-  const bufferMinutes = isDevelopment ? 5 : 20;
-  const bufferStart = new Date(startTime.getTime() - bufferMinutes * 60 * 1000);
-  const bufferEnd = new Date(endTime.getTime() + bufferMinutes * 60 * 1000);
+  const bufferStart = new Date(startTime.getTime() - TURNAROUND_MINUTES * 60 * 1000);
+  const bufferEnd = new Date(endTime.getTime() + TURNAROUND_MINUTES * 60 * 1000);
   const boatIds = getBoatIdsToCheck(boatId);
 
   // Stable key for the physical hull (all boatIds that share it), so two concurrent
@@ -557,8 +554,8 @@ export async function checkAvailabilityAndCreateBooking(
           inArray(bookings.boatId, boatIds),
           inArray(bookings.bookingStatus, ["hold", "pending_payment", "confirmed"]),
           and(
-            lte(bookings.startTime, bufferEnd),
-            gte(bookings.endTime, bufferStart)
+            lt(bookings.startTime, bufferEnd),
+            gt(bookings.endTime, bufferStart)
           )
         )
       )
