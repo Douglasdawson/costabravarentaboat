@@ -8,7 +8,9 @@ import { ROUTE_SLUGS } from "@shared/i18n-routes";
 // On the booking wizard the bottom edge belongs to the "Next" CTA: a bottom
 // banner sits on top of it and swallows the tap of anyone who ignores the
 // notice. There the banner docks to the TOP edge (over the progress bar,
-// which is informational) so the flow is never blocked.
+// which is informational) and pushes the page down by --cookie-top, so neither
+// end is covered. While a dialog is open index.css hides the banner instead:
+// Radix makes everything outside inert, so it would cover "Next" and not be dismissable.
 const BOOKING_SLUGS = new Set<string>(Object.values(ROUTE_SLUGS.booking));
 
 const CHOICE =
@@ -118,24 +120,25 @@ export default function CookieBanner() {
       trackCookieConsent("essential");
     });
 
-  // How far the banner reaches up from the bottom edge, as --cookie-h on <html> while it shows: the framed hero
-  // (PageHero) shrinks by it, so its only button is never born under the notice.
+  // How far the banner reaches from its edge, as a variable on <html> while it shows. --cookie-h (bottom): the framed
+  // hero (PageHero) shrinks by it, so its only button is never born under the notice. --cookie-top: /booking moves down.
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = box.current;
-    if (!visible || dockTop || !el) return;
+    if (!visible || !el) return;
     const root = document.documentElement;
+    const name = dockTop ? "--cookie-top" : "--cookie-h";
     const measure = () =>
       root.style.setProperty(
-        "--cookie-h",
-        `${el.offsetHeight + parseFloat(getComputedStyle(el).bottom)}px`
+        name,
+        `${el.offsetHeight + parseFloat(getComputedStyle(el)[dockTop ? "top" : "bottom"])}px`
       );
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => {
       ro.disconnect();
-      root.style.removeProperty("--cookie-h");
+      root.style.removeProperty(name);
     };
   }, [visible, dockTop]);
 
@@ -147,7 +150,7 @@ export default function CookieBanner() {
       role="region"
       aria-label={cb?.ariaLabel ?? "Aviso de cookies"}
       // Same card as the school's web: navy, stacked and centred up to lg, one row from lg up and on a phone held sideways.
-      className={`fixed inset-x-3 z-[300] mx-auto max-w-[30rem] rounded-[calc(13.33px*var(--rs,1))] bg-cta p-4 text-center text-white shadow-[0_18px_44px_-14px_rgb(0_0_0/0.5)] ring-1 ring-white/15 transition-[transform,opacity] duration-500 ease-out-expo motion-reduce:transition-none dark:bg-card sm:p-5 bajo:flex bajo:max-w-[46rem] bajo:items-center bajo:gap-4 bajo:p-3 bajo:pl-5 bajo:text-left lg:flex lg:w-fit lg:max-w-[min(66rem,calc(100vw_-_2rem))] lg:items-center lg:gap-8 lg:py-4 lg:pl-7 lg:pr-4 lg:text-left ${
+      className={`cookie-banner fixed inset-x-3 z-[300] mx-auto max-w-[30rem] rounded-[calc(13.33px*var(--rs,1))] bg-cta p-4 text-center text-white shadow-[0_18px_44px_-14px_rgb(0_0_0/0.5)] ring-1 ring-white/15 transition-[transform,opacity] duration-500 ease-out-expo motion-reduce:transition-none dark:bg-card sm:p-5 bajo:flex bajo:max-w-[46rem] bajo:items-center bajo:gap-4 bajo:p-3 bajo:pl-5 bajo:text-left lg:flex lg:w-fit lg:max-w-[min(66rem,calc(100vw_-_2rem))] lg:items-center lg:gap-8 lg:py-4 lg:pl-7 lg:pr-4 lg:text-left ${
         dockTop
           ? "top-[max(0.75rem,env(safe-area-inset-top))]"
           : "bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] bajo:!bottom-2"

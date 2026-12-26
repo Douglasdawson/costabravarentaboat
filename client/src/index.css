@@ -512,6 +512,12 @@ html.crm {
     border-color: rgb(255 255 255 / 0.9);
   }
 
+  /* Radix makes everything outside an open dialog inert: the notice would sit on its buttons and could not be
+     dismissed. It waits underneath and is back when the dialog closes (nothing is tracked meanwhile). */
+  body:has([role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]) .cookie-banner {
+    visibility: hidden;
+  }
+
   .booking-step {
     animation: booking-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }

@@ -212,7 +212,7 @@ function BookingFlowPage() {
   const params = new URLSearchParams(search);
 
   return (
-    <div className="h-[100dvh] flex flex-col bg-background pt-safe pb-safe">
+    <div className="h-[100dvh] flex flex-col bg-background pb-safe pt-[max(env(safe-area-inset-top),var(--cookie-top,0px))]">
       <BookingFormWidget
         preSelectedBoatId={params.get("boat") || undefined}
         prefillDate={params.get("date") || undefined}
