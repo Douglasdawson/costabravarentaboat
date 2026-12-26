@@ -1,3 +1,4 @@
+import { crmPost } from "./crmBridge";
 import { logger } from "./logger";
 
 // Rentals of ONE customer, asked to NauticFlow (the CRM) by their VERIFIED email. Phone is
@@ -62,18 +63,8 @@ export function toAccountRental(r: CrmRental, today: string): AccountRental {
 
 /** null = the CRM could not be asked. Never an empty list: that would read as "you have no rentals". */
 export async function getAccountRentals(verifiedEmail: string): Promise<AccountRentals | null> {
-  const base = process.env.CLUB_SSO_URL;
-  const key = process.env.CLUB_SSO_KEY;
-  if (!base || !key) return null;
   try {
-    const res = await fetch(`${base.replace(/\/$/, "")}/api/cuenta/alquileres-web`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-api-key": key },
-      body: JSON.stringify({ email: verifiedEmail }),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!res.ok) throw new Error(`status ${res.status}`);
-    const { alquileres } = (await res.json()) as { alquileres: CrmRental[] };
+    const { alquileres } = await crmPost<{ alquileres: CrmRental[] }>("/api/cuenta/alquileres-web", { email: verifiedEmail });
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
     const rentals = alquileres.map((r) => toAccountRental(r, today));
     return { rentals, eligibleCount: rentals.filter((x) => x.earnsCredit).length };

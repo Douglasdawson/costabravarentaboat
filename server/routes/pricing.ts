@@ -1,6 +1,5 @@
 import type { Express } from "express";
 import { z } from "zod";
-import { neon } from "@neondatabase/serverless";
 import { storage } from "../storage";
 import {
   calculatePricingBreakdown,
@@ -8,65 +7,47 @@ import {
   type CoveragePrices,
   type Duration,
 } from "@shared/pricing";
+import { crmGet } from "../lib/crmDamarAvailability";
 import { logger } from "../lib/logger";
 
 const VALID_DURATIONS: Duration[] = ["1h", "2h", "3h", "4h", "6h", "8h"];
 
-// Coverage prices are owned by the CRM (configuracion_general, clave/valor) so
-// the owner edits them in one place instead of two deploys. Read-only over the
-// same connection string as the availability bridge, cached, and any failure
-// silently yields the shared fallback — the wizard must never wait on the CRM.
-type NumericCoverageField = "weatherPrice" | "depositPriceSL" | "depositAmountSL" | "depositPriceCL" | "depositAmountCL";
-const COVERAGE_KEY_FIELD: Record<string, NumericCoverageField> = {
-  GARANTIA_METEO_PRECIO: "weatherPrice",
-  FIANZA_REDUCIDA_PRECIO_SL: "depositPriceSL",
-  FIANZA_REDUCIDA_IMPORTE_SL: "depositAmountSL",
-  FIANZA_REDUCIDA_PRECIO_CL: "depositPriceCL",
-  FIANZA_REDUCIDA_IMPORTE_CL: "depositAmountCL",
-};
+// Coverage prices are owned by the CRM so the owner edits them in one place. Read from its public
+// catalogue, cached; any failure yields the shared fallback: the wizard must never wait on the CRM.
 const COVERAGE_TTL_MS = 5 * 60 * 1000;
-let coverageCache: { at: number; data: CoveragePrices } | null = null;
+
+interface CrmCoverages {
+  barcos: Array<{ requiereLicencia: boolean; deposito: number }>;
+  coberturas: {
+    garantiaMeteoPrecio: number;
+    fianzaReducida: Record<"sl" | "cl", { precio: number; importe: number }>;
+  };
+}
 
 async function getCoveragePrices(): Promise<CoveragePrices> {
-  if (coverageCache && Date.now() - coverageCache.at < COVERAGE_TTL_MS) return coverageCache.data;
-
   const data: CoveragePrices = { ...COVERAGE_PRICES_FALLBACK };
-  const url = process.env.CRMDAMAR_DATABASE_URL;
-  if (url) {
-    try {
-      const sql = neon(url);
-      const rows = (await sql`
-        SELECT clave, valor FROM configuracion_general
-        WHERE clave = ANY(${Object.keys(COVERAGE_KEY_FIELD)})`) as Array<Record<string, unknown>>;
-      for (const row of rows) {
-        const field = COVERAGE_KEY_FIELD[String(row.clave)];
-        const value = Number(String(row.valor ?? "").replace(",", "."));
-        if (field && Number.isFinite(value) && value >= 0) data[field] = value;
-      }
+  try {
+    const { barcos, coberturas } = await crmGet<CrmCoverages>("/catalogo", COVERAGE_TTL_MS);
+    const { sl, cl } = coberturas.fianzaReducida;
+    // The catalogue sends zeros when the coverages are hidden there: that is not a price of 0.
+    if (coberturas.garantiaMeteoPrecio > 0) data.weatherPrice = coberturas.garantiaMeteoPrecio;
+    if (sl.precio > 0) data.depositPriceSL = sl.precio;
+    if (sl.importe > 0) data.depositAmountSL = sl.importe;
+    if (cl.precio > 0) data.depositPriceCL = cl.precio;
+    if (cl.importe > 0) data.depositAmountCL = cl.importe;
 
-      // Standard deposit straight from the CRM fleet, not from the funnel's
-      // static catalog: shared/boatData.ts still carries 250€/300€ figures that
-      // production replaced with a flat 200€ (and boat names that no longer
-      // match), so quoting it would show the customer a deposit different from
-      // the one they sign for. Same failure mode as the availability name drift.
-      const deposits = (await sql`
-        SELECT requiere_licencia, MIN(deposito) AS min, MAX(deposito) AS max
-        FROM barcos WHERE activo = true GROUP BY requiere_licencia`) as Array<Record<string, unknown>>;
-      for (const row of deposits) {
-        const min = Number(row.min);
-        const max = Number(row.max);
-        if (!Number.isFinite(min) || !Number.isFinite(max)) continue;
-        const label = min === max ? `${min}€` : `${min}-${max}€`;
-        if (row.requiere_licencia) data.depositStandardCL = label;
-        else data.depositStandardSL = label;
-      }
-    } catch (error) {
-      logger.warn("[pricing] coverage prices query error", {
-        error: error instanceof Error ? error.message : String(error),
-      });
+    // Standard deposit from the CRM fleet, not from shared/boatData.ts: the customer must
+    // see the deposit they will sign for.
+    for (const licensed of [true, false]) {
+      const deposits = barcos.filter((b) => b.requiereLicencia === licensed && b.deposito > 0).map((b) => b.deposito);
+      if (deposits.length === 0) continue;
+      const min = Math.min(...deposits);
+      const max = Math.max(...deposits);
+      data[licensed ? "depositStandardCL" : "depositStandardSL"] = min === max ? `${min}€` : `${min}-${max}€`;
     }
+  } catch (error) {
+    logger.warn("[pricing] coverage prices error", { error: error instanceof Error ? error.message : String(error) });
   }
-  coverageCache = { at: Date.now(), data };
   return data;
 }
 

@@ -110,7 +110,7 @@ Ivan pidio que quien tenga cuenta en escolanauticablanes.com vea los dias libres
 
 ## Disponibilidad desde NauticFlow y MCP publico de solo lectura (2026-12-26)
 
-El calendario publico y el MCP leian `rentals_real` por `CRMDAMAR_DATABASE_URL`, una copia de Neon parada en el 13-nov-2026: los alquileres creados despues en NauticFlow habrian salido como huecos libres. Ahora `server/lib/crmDamarAvailability.ts` lee la API publica de NauticFlow (`/api/public/{catalogo,calendario,disponibilidad}`, sin clave ni datos de clientes). Si el CRM falla, sirve la ultima respuesta buena; sin ninguna, la web sigue con sus propias reservas y el MCP dice que no ha podido comprobarlo, nunca "libre". `CRMDAMAR_DATABASE_URL` sigue usandose en estadisticas, referidos, precios de garantias y stock de la tienda.
+El calendario publico y el MCP leian `rentals_real` por `CRMDAMAR_DATABASE_URL`, una copia de Neon parada en el 13-nov-2026: los alquileres creados despues en NauticFlow habrian salido como huecos libres. Ahora `server/lib/crmDamarAvailability.ts` lee la API publica de NauticFlow (`/api/public/{catalogo,calendario,disponibilidad}`, sin clave ni datos de clientes). Si el CRM falla, sirve la ultima respuesta buena; sin ninguna, la web sigue con sus propias reservas y el MCP dice que no ha podido comprobarlo, nunca "libre". El resto de lecturas se movio el mismo dia (ver "Nada lee ya el Neon viejo del CRM").
 
 MCP publico (`server/mcp/public/`): 9 herramientas, todas de solo lectura y con titulo y anotaciones (lo exigen los directorios de ChatGPT y Claude). `request_booking_hold`, que bloqueaba 30 min y mandaba a un 404, se sustituyo por `get_booking_link` (formulario relleno, con `utm_medium=mcp`). `get_faq` lee la misma FAQ que la pagina.
 
@@ -119,3 +119,7 @@ MCP publico (`server/mcp/public/`): 9 herramientas, todas de solo lectura y con 
 El historial de `/mi-cuenta` y la fidelidad leian el Neon viejo. Ahora preguntan a NauticFlow (`POST /api/cuenta/alquileres-web`). Corrige de paso dos fallos: la duracion venia en minutos y se pintaba como horas, y solo se enlazaba por DNI (los alquileres enlazados por ficha no salian). Un no-show ya no suma credito.
 
 Se borra el puente de la senal (`crmSenal.ts`, `/api/crm/senal-link`, rama `crm_senal` del webhook, sus correos): NauticFlow cobra con su propio Stripe desde el bloque C1 y aqui solo se crearon 4 enlaces, todos desactivados y ninguno con pago registrado.
+
+## Nada lee ya el Neon viejo del CRM (2026-12-26)
+
+Garantias y fianzas salen de `/api/public/catalogo` de NauticFlow; estadisticas, codigos de referido, atribucion de anuncios y stock y ventas de la tienda, de `/api/puente-web/*` (`server/lib/crmBridge.ts`, `CLUB_SSO_URL`+`CLUB_SSO_KEY`). `CRMDAMAR_DATABASE_URL` y `CRM_API_URL` ya no se usan; esta ultima apuntaba a la app vieja de Replit, asi que los codigos de referido del correo post-viaje salian de alli.

@@ -6,8 +6,7 @@ import { OPERATING_START_HOUR, OPERATING_END_HOUR, SEASON_START_MONTH, SEASON_EN
 // /api/booking-inquiries and staff closes the deal inside the CRM.
 //
 // Source: NauticFlow's public booking API, the live CRM. Until 2026-12-26 this read
-// CRMDAMAR_DATABASE_URL, a Neon copy frozen on 2026-11-13: every rental created after that
-// would have shown as free. The API gives free departures, never customer data.
+// a Neon copy frozen on 2026-11-13: every rental created after that would have shown as free. The API gives free departures, never customer data.
 
 const NAUTICFLOW_API = "https://nauticflow.app/api/public";
 
@@ -31,7 +30,7 @@ export function clearCrmAvailabilityCache(): void {
 }
 
 /** GET with cache. If the CRM fails, the last known answer beats showing everything free. */
-async function crmGet<T>(path: string, ttlMs: number): Promise<T> {
+export async function crmGet<T>(path: string, ttlMs: number): Promise<T> {
   const hit = cache.get(path);
   if (hit && Date.now() - hit.at < ttlMs) return hit.data as T;
   const pending = inFlight.get(path);

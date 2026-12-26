@@ -25,9 +25,9 @@ import { getDashboardStatsEnhanced } from "../storage/analytics";
 import {
   getCrmDamarBookingStats,
   matchAttributedBookings,
-  isCrmDamarConfigured,
   type LeadForMatch,
 } from "../lib/crmDamarStats";
+import { isCrmBridgeConfigured } from "../lib/crmBridge";
 import { pool } from "../db";
 
 // Classify an inquiry's captured attribution into a marketing channel.
@@ -368,7 +368,7 @@ export function registerAdsRoutes(app: Express) {
   // (2026-06-28) carry utm, so history before that is not counted.
   const ATTRIBUTION_SINCE = "2026-06-28";
   app.get("/api/admin/ads/roas", requireAdminSession, async (_req, res) => {
-    if (!isCrmDamarConfigured()) {
+    if (!isCrmBridgeConfigured()) {
       return res.json({ configured: false, reason: "crmdamar_not_configured" });
     }
     try {

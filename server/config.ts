@@ -50,9 +50,9 @@ const envSchema = z.object({
   META_CAPI_ACCESS_TOKEN: z.string().optional(),
   META_ADS_ACCESS_TOKEN: z.string().optional(),
   META_AD_ACCOUNT_ID: z.string().optional(),
-  CRMDAMAR_DATABASE_URL: z.string().optional(),
-  // HTTP bridge to the CRM (referral code lookup for the post-trip email).
-  CRM_API_URL: z.string().optional(),
+  // HTTP bridge to NauticFlow, the CRM (server/lib/crmBridge.ts).
+  CLUB_SSO_URL: z.string().optional(),
+  CLUB_SSO_KEY: z.string().optional(),
   CRM_API_KEY: z.string().optional(),
   BASE_URL: z.string().default("https://www.costabravarentaboat.com"),
 });

@@ -12,6 +12,7 @@ vi.mock("../lib/logger", () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
 
+import { clearCrmAvailabilityCache } from "../lib/crmDamarAvailability";
 import { registerPricingRoutes } from "./pricing";
 import { storage } from "../storage";
 
@@ -114,26 +115,38 @@ describe("GET /api/pricing/calendar", () => {
 
 describe("GET /api/coverage-prices", () => {
   let app: ReturnType<typeof createTestApp>;
-  const OLD_URL = process.env.CRMDAMAR_DATABASE_URL;
+  const fetchMock = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
+    clearCrmAvailabilityCache();
+    vi.stubGlobal("fetch", fetchMock.mockReset());
     app = createTestApp();
     registerPricingRoutes(app);
   });
 
-  afterEach(() => {
-    if (OLD_URL === undefined) delete process.env.CRMDAMAR_DATABASE_URL;
-    else process.env.CRMDAMAR_DATABASE_URL = OLD_URL;
-  });
+  afterEach(() => vi.unstubAllGlobals());
 
-  it("serves the fallback prices when the CRM connection isn't configured", async () => {
-    delete process.env.CRMDAMAR_DATABASE_URL;
-
+  it("serves the fallback prices when the CRM is down", async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 503 });
     const res = await request(app).get("/api/coverage-prices").expect(200);
-
     // The wizard prices the coverages off this payload: a missing field would
     // silently charge 0€.
     expect(res.body).toEqual(COVERAGE_PRICES_FALLBACK);
+  });
+
+  it("uses the CRM prices, but never a 0 (coverages hidden there)", async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        barcos: [{ requiereLicencia: true, deposito: 500 }, { requiereLicencia: true, deposito: 600 }, { requiereLicencia: false, deposito: 210 }],
+        coberturas: { garantiaMeteoPrecio: 12, fianzaReducida: { sl: { precio: 0, importe: 0 }, cl: { precio: 31, importe: 301 } } },
+      }),
+    });
+    const res = await request(app).get("/api/coverage-prices").expect(200);
+    expect(res.body).toEqual({
+      ...COVERAGE_PRICES_FALLBACK,
+      weatherPrice: 12, depositPriceCL: 31, depositAmountCL: 301, depositStandardCL: "500-600€", depositStandardSL: "210€",
+    });
   });
 });

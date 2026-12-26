@@ -1,8 +1,8 @@
-import { neon } from "@neondatabase/serverless";
+import { crmPost } from "./crmBridge";
 import { logger } from "./logger";
 import { SHOP_PRODUCTS, type ShopColor } from "@shared/shopData";
 
-// Stock bridge to the operational CRM (crmdamar), where the physical merch
+// Stock bridge to the operational CRM (NauticFlow), where the physical merch
 // inventory is counted. `merch_movimientos` there is the append-only ledger
 // (entrada / venta / ajuste) and `merch_articulos` the catalogue; the web shop
 // only ever mirrored a seeded number, so the two drifted the moment Laura sold
@@ -13,8 +13,8 @@ import { SHOP_PRODUCTS, type ShopColor } from "@shared/shopData";
 //   web  -> CRM   an online sale is written back as a `venta` movement, so the
 //                 next pull already accounts for it (no double counting).
 //
-// Uses CRMDAMAR_DATABASE_URL, same connection as crmDamarStats.ts. Unlike that
-// module this one WRITES, but only into merch_movimientos, and only online sales.
+// Over HTTP (server/puente-web.ts in the nauticflow repo). The only write is an online
+// sale, and the CRM records each order reference once.
 
 /**
  * CRM article name per shop colour. The CRM uses the supplier's (KTK Shirts)
@@ -50,10 +50,6 @@ export function crmArticleForSku(sku: string): CrmArticleKey | null {
 
 const keyOf = (nombre: string, talla: string) => `${nombre}||${talla}`;
 
-export function isCrmMerchConfigured(): boolean {
-  return !!process.env.CRMDAMAR_DATABASE_URL;
-}
-
 /**
  * Live stock per SKU as counted by the CRM ledger.
  * A deactivated article reports 0 (so deactivating it in the CRM empties the
@@ -62,27 +58,9 @@ export function isCrmMerchConfigured(): boolean {
  * Returns null when the bridge is not configured or the CRM is unreachable.
  */
 export async function fetchCrmMerchStock(): Promise<Map<string, number> | null> {
-  const url = process.env.CRMDAMAR_DATABASE_URL;
-  if (!url) return null;
-
   try {
-    const sql = neon(url);
-    const rows = (await sql`
-      SELECT a.nombre, a.talla, a.activo,
-             COALESCE(SUM(
-               CASE WHEN m.tipo = 'entrada' THEN m.cantidad
-                    WHEN m.tipo = 'venta' THEN -m.cantidad
-                    ELSE m.cantidad END
-             ), 0)::int AS stock
-      FROM merch_articulos a
-      LEFT JOIN merch_movimientos m ON m.articulo_id = a.id
-      GROUP BY a.id, a.nombre, a.talla, a.activo`) as Array<Record<string, unknown>>;
-
-    const byArticle = new Map<string, number>();
-    for (const row of rows) {
-      const stock = row.activo === false ? 0 : Math.max(0, Number(row.stock) || 0);
-      byArticle.set(keyOf(String(row.nombre), String(row.talla)), stock);
-    }
+    const { articulos } = await crmPost<{ articulos: Array<CrmArticleKey & { activo: boolean; stock: number }> }>("/api/puente-web/merch-stock");
+    const byArticle = new Map(articulos.map((a) => [keyOf(a.nombre, a.talla), a.activo ? Math.max(0, a.stock) : 0]));
 
     const bySku = new Map<string, number>();
     for (const product of SHOP_PRODUCTS) {
@@ -109,12 +87,6 @@ export async function fetchCrmMerchStock(): Promise<Map<string, number> | null> 
   }
 }
 
-/** DD/MM/YYYY, the CRM's canonical date format. */
-function crmDate(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
-}
-
 export interface CrmSaleLine {
   sku: string;
   quantity: number;
@@ -127,50 +99,37 @@ export interface CrmSaleLine {
  * is computed from, so never the CRM's counter price).
  *
  * Called once per order thanks to markOrderPaid's pending -> paid guard; a
- * redelivered Stripe webhook does not reach this. Best effort: a failure is
- * logged, never thrown, because the customer has already paid.
+ * redelivered Stripe webhook does not reach this. Retried, because a lost sale leaves
+ * the counter stock wrong for good; repeating is safe, the CRM records an order once.
+ * A final failure is logged, never thrown: the customer has already paid.
  */
 export async function pushCrmMerchSale(
   lines: CrmSaleLine[],
   reference: string,
 ): Promise<void> {
-  const url = process.env.CRMDAMAR_DATABASE_URL;
-  if (!url || lines.length === 0) return;
+  const lineas = lines.flatMap(({ sku, quantity, unitPriceCents }) => {
+    const article = crmArticleForSku(sku);
+    if (!article) logger.warn("[crm] no CRM article mapped for sold SKU", { sku, reference });
+    return article ? [{ ...article, cantidad: quantity, precio: unitPriceCents / 100 }] : [];
+  });
+  if (lineas.length === 0) return;
 
-  const sql = neon(url);
-  const fecha = crmDate(new Date());
-  const motivo = `Tienda web (pedido ${reference})`;
-
-  for (const line of lines) {
-    const article = crmArticleForSku(line.sku);
-    if (!article) {
-      logger.warn("[crmdamar] no CRM article mapped for sold SKU", { sku: line.sku, reference });
-      continue;
-    }
-    const precio = line.unitPriceCents / 100;
-    const importe = Math.round(precio * line.quantity * 100) / 100;
+  for (let attempt = 1; ; attempt++) {
     try {
-      const inserted = await sql`
-        INSERT INTO merch_movimientos
-          (articulo_id, tipo, cantidad, precio_unitario, importe, motivo, fecha, registrado_por)
-        SELECT a.id, 'venta', ${line.quantity}, ${precio}, ${importe}, ${motivo}, ${fecha}, 'Tienda web'
-        FROM merch_articulos a
-        WHERE a.nombre = ${article.nombre} AND a.talla = ${article.talla}
-        LIMIT 1
-        RETURNING id`;
-      if ((inserted as unknown[]).length === 0) {
-        logger.warn("[crmdamar] merch article not found, sale not recorded", {
-          sku: line.sku,
-          reference,
-          ...article,
-        });
-      }
+      const { sinArticulo } = await crmPost<{ sinArticulo: string[] }>("/api/puente-web/merch-venta", { pedido: reference, lineas });
+      if (sinArticulo.length) logger.warn("[crm] merch article not found, sale not recorded", { reference, sinArticulo });
+      return;
     } catch (error) {
-      logger.error("[crmdamar] failed to record online sale in CRM ledger", {
-        sku: line.sku,
+      if (attempt < 3) {
+        await new Promise((r) => setTimeout(r, attempt * 2000));
+        continue;
+      }
+      logger.error("[crm] failed to record online sale in CRM ledger", {
         reference,
+        lineas,
         error: error instanceof Error ? error.message : String(error),
       });
+      return;
     }
   }
 }

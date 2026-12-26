@@ -22,7 +22,8 @@ const OUTBOUND_BLANKED = [
   "GA4_API_SECRET",
   "RESEND_API_KEY",
   "SENDGRID_API_KEY",
-  "CRMDAMAR_DATABASE_URL",
+  "CLUB_SSO_KEY",
+  "CRM_API_KEY",
 ]
   .map(name => `${name}=`)
   .join(" ");
