@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { CalendarIcon, CheckCircle, ChevronDown, Minus, Plus, Users } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import type { Locale } from "date-fns";
 import { ca } from "date-fns/locale/ca";
 import { de } from "date-fns/locale/de";
@@ -9,10 +8,10 @@ import { fr } from "date-fns/locale/fr";
 import { it } from "date-fns/locale/it";
 import { nl } from "date-fns/locale/nl";
 import { ru } from "date-fns/locale/ru";
+import { isOperationalSeason } from "@shared/pricing";
 import { cn } from "@/lib/utils";
+import { FOCUS, LABEL, StepHeader } from "@/components/booking/kit";
 import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { getLocaleForLanguage } from "@/utils/intl-helpers";
 import type { Translations } from "@/lib/translations";
 
@@ -38,13 +37,12 @@ const PEOPLE_CAP = 12; // fleet maximum; narrowed to the boat's capacity in the 
 const toISO = (d: Date): string =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-const SUGGESTION_CHIP =
-  "mt-2 inline-flex min-h-11 items-center rounded-full border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 focus-visible:outline-none";
+const STEP_BUTTON = cn(
+  "flex size-[48px] items-center justify-center rounded-full bg-background text-foreground shadow-hundida transition-colors disabled:opacity-40",
+  FOCUS
+);
 
-/**
- * Step 1 (desktop and mobile share it). Phones get a date pill that opens the calendar, so the step is about
- * 340px tall and fits any screen without scrolling; desktop shows the month inline next to the group size.
- */
+/** Step 1: the month always in sight and the size of the group under it. Days out of season cannot be picked. */
 export default function StepWhenWho({
   selectedDate,
   onDateSelectFromUser,
@@ -58,8 +56,6 @@ export default function StepWhenWho({
   language,
   t,
 }: StepWhenWhoProps) {
-  const isMobile = useIsMobile();
-  const [pickerOpen, setPickerOpen] = useState(false);
   const locale = getLocaleForLanguage(language);
   const people = parseInt(numberOfPeople || "1");
 
@@ -78,196 +74,104 @@ export default function StepWhenWho({
     handleBlur("people");
   };
 
-  // `fluid` stretches the month to its container (the phone popover matches the width of the date pill);
-  // otherwise the grid keeps fixed 44px cells next to the group size on desktop.
-  const renderCalendar = (fluid: boolean) => (
-    <Calendar
-      mode="single"
-      locale={DAY_PICKER_LOCALES[language] ?? es}
-      weekStartsOn={1}
-      selected={selectedDate ? new Date(`${selectedDate}T00:00:00`) : undefined}
-      defaultMonth={selectedDate ? new Date(`${selectedDate}T00:00:00`) : undefined}
-      onSelect={date => {
-        if (date) onDateSelectFromUser(toISO(date));
-        handleBlur("date");
-        setPickerOpen(false);
-      }}
-      disabled={date => date < new Date(`${getLocalISODate()}T00:00:00`)}
-      classNames={{
-        head_row: "flex w-full",
-        head_cell: cn(
-          "rounded-md text-[length:calc(0.8rem_-_var(--fs-cut))] font-normal text-muted-foreground",
-          fluid ? "flex-1" : "w-10 sm:w-11"
-        ),
-        cell: cn(
-          "relative p-0 text-center text-sm focus-within:relative focus-within:z-20",
-          fluid ? "flex h-11 flex-1 items-center justify-center" : "h-10 w-10 sm:h-11 sm:w-11"
-        ),
-        day: cn(
-          "rounded-full p-0 font-normal transition-colors hover:bg-muted aria-selected:opacity-100",
-          fluid ? "size-11" : "h-10 w-10 sm:h-11 sm:w-11"
-        ),
-        row: "mt-1 flex w-full",
-        day_selected:
-          "bg-cta text-primary-foreground hover:bg-cta hover:text-primary-foreground focus:bg-cta focus:text-primary-foreground dark:text-background",
-        day_today: "font-semibold text-foreground ring-1 ring-inset ring-border",
-      }}
-    />
-  );
-
-  const dateError = showFieldError("date") && (
-    <p id="error-date" className="mt-1.5 text-xs text-destructive">
-      {getFieldError("date")}
-    </p>
-  );
-
-  const peopleField = (
-    <div id="field-people">
-      <p className="text-sm font-medium text-muted-foreground">{t.wizard.numberOfPeople}</p>
-      <div
-        className={`mt-2 flex items-center justify-between rounded-full bg-muted/60 p-1.5 ${
-          showFieldError("people") ? "ring-2 ring-destructive" : ""
-        }`}
-      >
-        <button
-          type="button"
-          onClick={() => people > 1 && setPeople(people - 1)}
-          disabled={people <= 1}
-          aria-label={t.a11y.decreasePeople}
-          className="flex size-12 items-center justify-center rounded-full bg-background text-foreground transition-colors hover:bg-card disabled:opacity-30 focus-visible:ring-2 focus-visible:ring-cta focus-visible:outline-none"
-        >
-          <Minus className="h-5 w-5" aria-hidden="true" />
-        </button>
-        <p
-          className="flex items-center gap-2 font-heading text-3xl font-semibold leading-none text-foreground tabular-nums"
-          aria-live="polite"
-        >
-          <Users className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-          {people}
-        </p>
-        <button
-          type="button"
-          onClick={() => people < PEOPLE_CAP && setPeople(people + 1)}
-          disabled={people >= PEOPLE_CAP}
-          aria-label={t.a11y.increasePeople}
-          className="flex size-12 items-center justify-center rounded-full bg-background text-foreground transition-colors hover:bg-card disabled:opacity-30 focus-visible:ring-2 focus-visible:ring-cta focus-visible:outline-none"
-        >
-          <Plus className="h-5 w-5" aria-hidden="true" />
-        </button>
-      </div>
-      {showFieldError("people") && (
-        <p id="error-people" className="mt-1.5 text-xs text-destructive">
-          {getFieldError("people")}
-        </p>
-      )}
-    </div>
-  );
-
-  const suggestion =
-    !selectedDate && nextSaturdayISO ? (
-      <button
-        type="button"
-        onClick={() => onDateSelectFromUser(nextSaturdayISO)}
-        className={SUGGESTION_CHIP}
-      >
-        {longDate(nextSaturdayISO)}
-      </button>
-    ) : null;
-
   return (
-    <div className="space-y-5 md:space-y-6">
-      <div className="text-center">
-        <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground text-balance sm:text-3xl">
-          {t.bookingWizard?.steps?.whenWho || "Cuándo y cuántos sois"}
-        </h2>
-        <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground text-balance">
-          {t.bookingWizard?.hints?.pricesNextStep ||
-            "En el siguiente paso verás precios reales para tu fecha."}
-        </p>
-      </div>
+    <div className="space-y-4 sm:space-y-6">
+      <StepHeader
+        title={t.bookingWizard?.steps?.whenWho || "Cuándo y cuántos sois"}
+        text={t.bookingWizard?.hints?.pricesNextStep}
+      />
+      <div className="grid gap-4 sm:gap-6 bajo:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div id="field-date">
+          <p className={LABEL} aria-live="polite">
+            {selectedDate ? longDate(selectedDate) : t.wizard.selectDate}
+          </p>
+          <Calendar
+            mode="single"
+            locale={DAY_PICKER_LOCALES[language] ?? es}
+            weekStartsOn={1}
+            selected={selectedDate ? new Date(`${selectedDate}T00:00:00`) : undefined}
+            defaultMonth={new Date(`${selectedDate || nextSaturdayISO}T00:00:00`)}
+            onSelect={date => {
+              if (date) onDateSelectFromUser(toISO(date));
+              handleBlur("date");
+            }}
+            disabled={date =>
+              date < new Date(`${getLocalISODate()}T00:00:00`) || !isOperationalSeason(date)
+            }
+            className="p-0 pt-1"
+            classNames={{
+              months: "w-full",
+              month: "w-full space-y-1",
+              caption: "relative flex h-11 items-center justify-center",
+              caption_label: "font-heading text-base font-semibold first-letter:uppercase",
+              nav_button: cn(
+                "flex size-11 items-center justify-center rounded-full bg-muted text-foreground transition-colors hover:bg-cielo disabled:opacity-30",
+                FOCUS
+              ),
+              nav_button_previous: "absolute left-0",
+              nav_button_next: "absolute right-0",
+              head_row: "flex w-full",
+              head_cell: "flex-1 text-[13px] font-normal text-muted-foreground",
+              row: "mt-0.5 flex w-full",
+              cell: "flex h-10 flex-1 items-center justify-center p-0 text-center sm:h-11 [@media(min-width:640px)_and_(min-height:840px)]:h-[54px]",
+              day: cn(
+                "h-full w-full max-w-[72px] rounded-xl p-0 text-[15px] font-medium tabular-nums transition-colors hover:bg-cielo",
+                FOCUS
+              ),
+              day_selected: "!bg-cta !text-cta-foreground dark:!text-background [&]:opacity-100",
+              day_today: "font-bold underline underline-offset-4",
+              day_outside: "invisible",
+              day_disabled: "font-normal text-muted-foreground opacity-50 hover:!bg-transparent",
+            }}
+          />
+          {showFieldError("date") && (
+            <p id="error-date" className="mt-1.5 text-sm text-destructive">
+              {getFieldError("date")}
+            </p>
+          )}
+        </div>
 
-      {isMobile ? (
-        <div className="space-y-5">
-          <div id="field-date">
-            <p className="text-sm font-medium text-muted-foreground">{t.wizard.date}</p>
-            <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
-              <PopoverTrigger asChild>
-                <button
-                  type="button"
-                  onBlur={() => handleBlur("date")}
-                  aria-describedby={showFieldError("date") ? "error-date" : undefined}
-                  className={`mt-2 flex h-14 w-full items-center gap-3 rounded-full bg-muted/60 px-5 text-left transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-cta focus-visible:outline-none ${
-                    showFieldError("date") ? "ring-2 ring-destructive" : ""
-                  }`}
-                >
-                  <CalendarIcon
-                    className="h-5 w-5 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  <span
-                    className={`min-w-0 flex-1 truncate font-heading text-lg font-semibold ${
-                      selectedDate ? "text-foreground" : "text-muted-foreground"
-                    }`}
-                  >
-                    {selectedDate ? longDate(selectedDate) : t.wizard.selectDate}
-                  </span>
-                  <ChevronDown
-                    className="h-5 w-5 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                </button>
-              </PopoverTrigger>
-              <PopoverContent
-                className="w-[var(--radix-popover-trigger-width)] max-w-none rounded-3xl p-1"
-                align="center"
+        <div id="field-people" className="self-start">
+          <div
+            className={cn(
+              "flex items-center justify-between gap-3 rounded-[20px] bg-muted py-2 pl-5 pr-2 bajo:flex-col bajo:items-stretch bajo:p-4",
+              showFieldError("people") && "ring-2 ring-destructive"
+            )}
+          >
+            <p className={LABEL}>{t.wizard.numberOfPeople}</p>
+            <div className="flex shrink-0 items-center justify-between gap-1">
+              <button
+                type="button"
+                onClick={() => people > 1 && setPeople(people - 1)}
+                disabled={people <= 1}
+                aria-label={t.a11y.decreasePeople}
+                className={STEP_BUTTON}
               >
-                {renderCalendar(true)}
-              </PopoverContent>
-            </Popover>
-            {suggestion}
-            {dateError}
-          </div>
-          {peopleField}
-        </div>
-      ) : (
-        <div className="grid items-center gap-6 md:grid-cols-[auto_1fr]">
-          <div id="field-date" className="w-fit rounded-3xl border border-border bg-card">
-            {renderCalendar(false)}
-          </div>
-          <div className="space-y-5">
-            <div>
-              <p className="text-sm font-medium text-muted-foreground">{t.wizard.date}</p>
-              {selectedDate ? (
-                <p className="mt-1 font-heading text-xl font-semibold leading-tight text-foreground">
-                  {longDate(selectedDate)}
-                </p>
-              ) : (
-                <p className="mt-1 text-base text-muted-foreground">{t.wizard.selectDate}</p>
-              )}
-              {suggestion}
-              {dateError}
+                <Minus className="h-5 w-5" aria-hidden="true" />
+              </button>
+              <p
+                className="w-12 text-center font-heading text-[26px] font-semibold leading-none tabular-nums"
+                aria-live="polite"
+              >
+                {people}
+              </p>
+              <button
+                type="button"
+                onClick={() => people < PEOPLE_CAP && setPeople(people + 1)}
+                disabled={people >= PEOPLE_CAP}
+                aria-label={t.a11y.increasePeople}
+                className={STEP_BUTTON}
+              >
+                <Plus className="h-5 w-5" aria-hidden="true" />
+              </button>
             </div>
-            {peopleField}
           </div>
+          {showFieldError("people") && (
+            <p id="error-people" className="mt-1.5 text-sm text-destructive">
+              {getFieldError("people")}
+            </p>
+          )}
         </div>
-      )}
-
-      {/* Reassurance, quiet: it was a green banner stacked above the title and competed with it. */}
-      <div className="text-center text-xs text-muted-foreground md:flex md:items-center md:justify-center md:gap-x-3 [@media(max-height:620px)]:hidden">
-        <p className="flex items-center justify-center gap-x-3 whitespace-nowrap">
-          <span className="inline-flex items-center gap-1 leading-4">
-            <CheckCircle className="h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
-            {t.bookingTrust?.insuranceIncluded || "Seguro incluido"}
-          </span>
-          <span className="inline-flex items-center gap-1 leading-4">
-            <CheckCircle className="h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
-            {t.bookingTrust?.replyTime || "Respondemos en <2h por WhatsApp"}
-          </span>
-        </p>
-        <p className="mt-1.5 md:mt-0">
-          {t.bookingWizard?.hints?.noOnlinePayment ||
-            "Sin pago online: te confirmamos por WhatsApp"}
-        </p>
       </div>
     </div>
   );

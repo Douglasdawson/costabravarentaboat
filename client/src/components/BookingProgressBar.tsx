@@ -1,65 +1,73 @@
-import { Check } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface BookingProgressBarProps {
   currentStep: number;
-  totalSteps: number;
   stepLabels: string[];
+  /** Word between the numbers: "1 de 6". */
+  of: string;
+  onGoToStep: (step: number) => void;
+  /** Step that was skipped (the boat, when it came chosen): it cannot be gone back to from here. */
+  lockedStep?: number;
 }
 
-/**
- * Numbered dots, one per step. Every dot carries its full name in aria-label; there is no visible caption.
- */
+/** "1 de 6 · Cuándo" over one bar per step. The finished ones take you back to that step. */
 export default function BookingProgressBar({
   currentStep,
-  totalSteps,
   stepLabels,
+  of,
+  onGoToStep,
+  lockedStep,
 }: BookingProgressBarProps) {
   return (
-    <nav aria-label="Booking progress" className="w-full">
-      <div className="flex items-center w-full">
-        {Array.from({ length: totalSteps }, (_, index) => {
-          const stepNum = index + 1;
-          const isComplete = currentStep > stepNum;
-          const isActive = currentStep === stepNum;
-
-          return (
-            <div key={stepNum} className="flex items-center flex-1 last:flex-none">
-              <div
-                role="img"
-                className={`
-                  w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-[length:calc(11px_-_var(--fs-cut))] font-bold
-                  transition-all duration-300
-                  ${
-                    isComplete
-                      ? "bg-foreground dark:bg-[hsl(215_45%_16%)] text-white"
-                      : isActive
-                        ? "bg-foreground dark:bg-[hsl(215_45%_16%)] text-white step-pulse"
-                        : "bg-transparent border-2 border-border text-muted-foreground"
-                  }
-                `}
-                aria-label={`Step ${stepNum}: ${stepLabels[index] || ""}${isComplete ? " (completed)" : isActive ? " (current)" : ""}`}
-                aria-current={isActive ? "step" : undefined}
-              >
-                {isComplete ? (
-                  <Check className="w-3 h-3" strokeWidth={3} aria-hidden="true" />
-                ) : (
-                  <span>{stepNum}</span>
+    <nav aria-label={stepLabels[currentStep - 1]} className="w-full">
+      <p className="truncate text-sm" aria-hidden="true">
+        <span className="font-semibold tabular-nums text-foreground">
+          {currentStep} {of} {stepLabels.length}
+        </span>
+        <span className="text-muted-foreground"> · {stepLabels[currentStep - 1]}</span>
+      </p>
+      <ol className="flex gap-1.5">
+        {stepLabels.map((label, i) => {
+          const step = i + 1;
+          const done = step < currentStep && step !== lockedStep;
+          const bar = (
+            <span className="block h-[5px] w-full overflow-hidden rounded-full bg-foreground/[0.14]">
+              <span
+                className={cn(
+                  "block h-full origin-left rounded-full bg-cta transition-transform duration-500 ease-out motion-reduce:transition-none",
+                  step <= currentStep ? "scale-x-100" : "scale-x-0"
                 )}
-              </div>
-
-              {/* Connecting line (not after the last step). */}
-              {index < totalSteps - 1 && (
-                <div className="flex-1 min-w-[10px] h-0.5 mx-1.5 relative overflow-hidden rounded-full bg-border">
-                  <div
-                    className="absolute left-0 top-0 h-full bg-foreground rounded-full transition-all duration-500 ease-out"
-                    style={{ width: isComplete ? "100%" : isActive ? "50%" : "0%" }}
-                  />
-                </div>
+              />
+            </span>
+          );
+          return (
+            <li
+              key={step}
+              className="flex-1"
+              aria-current={step === currentStep ? "step" : undefined}
+            >
+              {done ? (
+                <button
+                  type="button"
+                  onClick={() => onGoToStep(step)}
+                  aria-label={`${step}. ${label}`}
+                  title={label}
+                  className="flex h-6 w-full items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-cta"
+                >
+                  {bar}
+                </button>
+              ) : (
+                <span className="flex h-6 items-center">
+                  <span className="sr-only">
+                    {step}. {label}
+                  </span>
+                  {bar}
+                </span>
               )}
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ol>
     </nav>
   );
 }

@@ -1,6 +1,6 @@
 // Shared Intl locale helpers. Centralised so the wizard, summary, and any
 // future date-formatting code agree on the BCP 47 tag for each supported
-// language. Previously the mapping was duplicated in BookingWizardMobile and
+// language. Previously the mapping was duplicated in BookingWizard and
 // BookingFormDesktop, and the calendar trigger inputs were hardcoded to
 // "es-ES" — which made the selected date render as "12 may. 2026" in /de/
 // while the summary card below it correctly read "12. Mai 2026".

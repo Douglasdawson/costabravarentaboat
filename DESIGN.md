@@ -319,3 +319,10 @@ Fuente única en código: `client/src/components/page/` (`import { ... } from "@
 - **Esqueleto:** hero, lead y datos, cuerpo en hojas, relacionados, FAQ plegada (`FaqSheet`, respuestas en el DOM para SEO), cierre con `CtaSheet` (tarjeta azul marino de 24 px, no una banda). Una página puede omitir bloques, no reordenarlos sin motivo.
 - **Botones:** el principal es `PillButton` (`ui/pill-button`, 52 px, flecha a la derecha, ancho completo en móvil); el segundo, `PILL_SECONDARY`; dentro del cierre, `NavyButton` y `PILL_ON_NAVY`. `InteractiveHoverButton` queda solo en la barra.
 - Esta sección manda sobre `design_guidelines.md` (abril 2026, obsoleto).
+
+## 8. Ventana de reserva
+
+- Un solo armazón (`BookingWizard.tsx`): ventana blanca `rounded-[20px]`, progreso con nombre del paso, cuerpo con scroll propio y botones siempre visibles. Desde `lg`, resumen lateral `bg-cielo` con el total; por debajo, el total va sobre los botones. El último paso no lleva lateral: tiene su propio resumen.
+- Elecciones con `choice()` y opciones cortas con `pill()` (`booking/kit.tsx`): panel `bg-muted`, y al elegir `bg-cielo` con aro `--cta`. Título con `StepHeader` (recibe el foco al cambiar de paso).
+- El calendario va siempre a la vista, propone el primer sábado de temporada (`nextSeasonSaturdayISO`) y no deja elegir días fuera de ella.
+- El fondo de todos los diálogos es navy al 62 %, no negro.

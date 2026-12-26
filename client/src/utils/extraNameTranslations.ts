@@ -1,6 +1,6 @@
 /**
  * Translate the Spanish extras[].name values from shared/boatData.ts.
- * Used by BoatDetailPage, BookingFormDesktop, and BookingWizardMobile so
+ * Used by BoatDetailPage, and BookingWizard so
  * the same extras render consistently across the detail tab and the
  * booking modal. Exact-match lookup — names not listed fall through to
  * the original (intentional for international terms like "Snorkel" and

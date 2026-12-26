@@ -4,18 +4,18 @@ import { getBoatCatalogMinPrice } from "@shared/pricing";
 import { isCaptainedBoat } from "@shared/boatData";
 import { isLicenseFreeEraActive } from "@shared/constants";
 import { translateBoatText } from "@shared/boatTextTranslations";
-import { getBoatImage } from "@/utils/boatImages";
 import { getLocaleForLanguage } from "@/utils/intl-helpers";
 import { cn } from "@/lib/utils";
+import { StepHeader, boatPhoto, choice } from "@/components/booking/kit";
 import { useFleetAvailabilityForDate, type DayStatus } from "@/hooks/useFleetAvailabilityForDate";
 import { PARTIAL_TONE, BOOKED_TONE } from "@/components/AvailabilityCalendar";
 import { MultiBoatCombinations } from "@/components/booking-form/MultiBoatCombinations";
 import LicenseVerifierDisclosure from "@/components/booking/LicenseVerifierDisclosure";
 import type { Translations } from "@/lib/translations";
-import type { BookingWizardMobileProps } from "@/components/BookingWizardMobile";
+import type { BookingWizardProps } from "@/components/BookingWizard";
 
 type StepBoatProps = Pick<
-  BookingWizardMobileProps,
+  BookingWizardProps,
   | "licenseFilter"
   | "setLicenseFilter"
   | "licenseVerifier"
@@ -34,12 +34,6 @@ type StepBoatProps = Pick<
   | "language"
 >;
 
-const boatPhoto = (boat: Boat): string => {
-  const first = boat.imageGallery?.[0]?.trim();
-  if (first) return getBoatImage(first);
-  return boat.imageUrl ? getBoatImage(boat.imageUrl) : "/placeholder-boat.jpg";
-};
-
 function LicenseSwitch({
   value,
   onChange,
@@ -57,7 +51,7 @@ function LicenseSwitch({
     <div
       role="radiogroup"
       aria-label={t.a11y.filterByLicense}
-      className="mx-auto flex w-full max-w-sm rounded-full bg-muted/60 p-1"
+      className="flex w-full max-w-sm rounded-full bg-muted p-1"
     >
       {options.map(([key, label]) => (
         <button
@@ -69,7 +63,7 @@ function LicenseSwitch({
           className={cn(
             "min-h-11 flex-1 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-cta focus-visible:outline-none",
             value === key
-              ? "bg-cta text-primary-foreground dark:text-background"
+              ? "bg-background text-foreground shadow-hundida"
               : "text-muted-foreground hover:text-foreground"
           )}
         >
@@ -116,22 +110,18 @@ function BoatOption({
       onClick={fitsCapacity ? onSelect : undefined}
       disabled={!fitsCapacity}
       className={cn(
-        "flex w-full min-w-0 items-center gap-2.5 rounded-3xl border bg-card p-2 pr-3.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 focus-visible:outline-none",
-        !fitsCapacity
-          ? "cursor-not-allowed border-border opacity-50"
-          : selected
-            ? "border-cta ring-2 ring-cta"
-            : "border-border hover:border-foreground/30"
+        choice(selected, !fitsCapacity),
+        "flex w-full min-w-0 items-center gap-3 p-2 pr-4 max-[359px]:flex-wrap"
       )}
     >
-      <span className="relative size-[4.5rem] shrink-0 overflow-hidden rounded-[calc(1.5rem*var(--rs,1)_-_9px)] bg-muted [@media(max-height:700px)]:size-16">
+      <span className="relative h-[84px] w-[84px] shrink-0 overflow-hidden rounded-[14px] bg-muted sm:h-[96px] sm:w-[128px] [@media(max-height:700px)]:h-[68px] [@media(max-height:700px)]:w-[76px]">
         <img
           src={boatPhoto(boat)}
           alt=""
           loading="lazy"
           decoding="async"
-          width={144}
-          height={144}
+          width={256}
+          height={192}
           className="h-full w-full object-cover"
         />
         {selected && (
@@ -146,15 +136,13 @@ function BoatOption({
 
       {/* Name first, then who can drive it (the question this step answers), then the facts as one quiet line. */}
       <span className="min-w-0 flex-1">
-        <span className="line-clamp-2 block font-heading text-base font-semibold leading-tight text-foreground">
+        <span className="line-clamp-2 block font-heading text-[17px] font-semibold leading-tight text-foreground">
           {translateBoatText(boat.name, language)}
         </span>
         {pilot && (
-          <span className="mt-0.5 block text-xs font-medium leading-snug text-foreground/80">
-            {pilot}
-          </span>
+          <span className="mt-1 block text-[13px] leading-snug text-foreground">{pilot}</span>
         )}
-        <span className="mt-0.5 flex items-start gap-1.5 text-xs leading-snug text-muted-foreground">
+        <span className="mt-0.5 flex items-start gap-1.5 text-[13px] leading-snug text-muted-foreground">
           <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>
             {boat.capacity} {t.boats.people}
@@ -176,7 +164,7 @@ function BoatOption({
       </span>
 
       {price !== null && (
-        <span className="shrink-0 self-center text-right leading-none">
+        <span className="shrink-0 self-center text-right leading-none max-[359px]:flex max-[359px]:w-full max-[359px]:items-baseline max-[359px]:justify-between max-[359px]:px-2 max-[359px]:pb-1">
           <span className="block text-xs text-muted-foreground">{t.boats.from}</span>
           <span className="mt-1 block font-heading text-xl font-semibold tabular-nums text-foreground">
             {price}&euro;
@@ -230,23 +218,19 @@ export default function StepBoat({
   const showLicenseFilter = !preSelectedBoatId && isLicenseFreeEraActive();
 
   return (
-    <div className="space-y-6 [@media(max-height:700px)]:space-y-3">
-      <div className="text-center">
-        <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground text-balance sm:text-3xl [@media(max-height:700px)]:text-xl">
-          {needsMultiBoat
+    <div className="space-y-4 sm:space-y-6">
+      <StepHeader
+        title={
+          needsMultiBoat
             ? t.bookingWizard?.multiBoat?.title || "Vuestros barcos"
-            : t.wizard.chooseYourBoat}
-        </h2>
-        <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground text-balance [@media(max-height:700px)]:mt-1">
-          {subtitle}
-        </p>
-      </div>
+            : t.wizard.chooseYourBoat
+        }
+        text={subtitle}
+      />
 
       {showLicenseFilter && (
         <div>
-          <p className="mb-2 text-center text-sm font-medium text-muted-foreground">
-            {t.wizard.haveNauticalLicense}
-          </p>
+          <p className="mb-2 text-sm font-medium">{t.wizard.haveNauticalLicense}</p>
           <LicenseSwitch value={licenseFilter} onChange={setLicenseFilter} t={t} />
         </div>
       )}
@@ -267,17 +251,16 @@ export default function StepBoat({
       ) : (
         <div>
           {isBoatsLoading ? (
-            <div className="grid gap-3 md:grid-cols-2" aria-hidden="true">
+            <div className="grid gap-2.5" aria-hidden="true">
               {[1, 2, 3, 4].map(i => (
-                <div key={i} className="h-24 animate-pulse rounded-2xl bg-muted/60" />
+                <div
+                  key={i}
+                  className="h-[100px] animate-pulse rounded-[20px] bg-muted motion-reduce:animate-none"
+                />
               ))}
             </div>
           ) : (
-            <div
-              role="radiogroup"
-              aria-label={t.wizard.selectABoat}
-              className="grid gap-2 md:grid-cols-2 md:gap-2.5"
-            >
+            <div role="radiogroup" aria-label={t.wizard.selectABoat} className="grid gap-2.5">
               {filteredBoats.map(boat => (
                 <BoatOption
                   key={boat.id}
@@ -293,7 +276,7 @@ export default function StepBoat({
             </div>
           )}
           {showFieldError("boat") && (
-            <p className="mt-2 text-center text-sm text-destructive">{getFieldError("boat")}</p>
+            <p className="mt-2 text-sm text-destructive">{getFieldError("boat")}</p>
           )}
         </div>
       )}

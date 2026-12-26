@@ -512,6 +512,9 @@ html.crm {
     border-color: rgb(255 255 255 / 0.9);
   }
 
+  .booking-step {
+    animation: booking-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
   /* Booking modal entrance. shadcn's default slides it in from the top-left corner; this one fades and rises
      at every size (the modal is a floating card, not a sheet). Opacity-only under reduced motion. */
   .booking-modal[data-state="open"] {

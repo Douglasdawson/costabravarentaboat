@@ -3,6 +3,7 @@ import {
   getSeason,
   isWeekend,
   isOperationalSeason,
+  nextSeasonSaturdayISO,
   calculateBasePrice,
   calculateExtrasPrice,
   buildCoverageLines,
@@ -925,5 +926,13 @@ describe("catalogDepositRange", () => {
     // It needs no licence but carries the 500€ licensed deposit; counting it
     // would advertise "200-500€" to customers booking a licence-free boat.
     expect(catalogDepositRange(false)).not.toContain("500");
+  });
+});
+
+describe("nextSeasonSaturdayISO", () => {
+  it("salta el invierno y nunca propone hoy", () => {
+    expect(nextSeasonSaturdayISO(new Date(2026, 11, 26))).toBe("2027-04-03");
+    expect(nextSeasonSaturdayISO(new Date(2027, 6, 3))).toBe("2027-07-10");
+    expect(nextSeasonSaturdayISO(new Date(2027, 9, 30))).toBe("2028-04-01");
   });
 });

@@ -1,3 +1,4 @@
+import { choice } from "@/components/booking/kit";
 import type { Boat } from "@shared/schema";
 import type { Translations } from "@/lib/translations";
 import { Users } from "lucide-react";
@@ -64,7 +65,7 @@ export function MultiBoatCombinations({
 
   return (
     <div className="space-y-2">
-      {combos.map((combo) => {
+      {combos.map(combo => {
         const isSelected =
           (selectedBoat === combo.primary.id && selectedSecondaryBoat === combo.secondary.id) ||
           (selectedBoat === combo.secondary.id && selectedSecondaryBoat === combo.primary.id);
@@ -78,11 +79,7 @@ export function MultiBoatCombinations({
             key={`${combo.primary.id}-${combo.secondary.id}`}
             type="button"
             onClick={() => onSelect(combo.primary.id, combo.secondary.id)}
-            className={`w-full text-left p-3 rounded-xl border-2 transition-colors ${
-              isSelected
-                ? "border-primary bg-primary/5"
-                : "border-border bg-background hover:border-primary/40"
-            }`}
+            className={`${choice(isSelected)} w-full p-4`}
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex-1 min-w-0">
@@ -95,7 +92,7 @@ export function MultiBoatCombinations({
                     {combo.secondary.name}
                   </span>
                   {combo.isRecommended && (
-                    <span className="text-xs font-semibold text-primary bg-primary/10 px-1.5 py-0.5 rounded-md shrink-0">
+                    <span className="text-xs font-semibold text-foreground shrink-0">
                       {mb?.recommended || "Recomendado"}
                     </span>
                   )}
@@ -109,9 +106,7 @@ export function MultiBoatCombinations({
                     )}
                   </span>
                   {combinedMin != null && (
-                    <span className="text-xs text-muted-foreground">
-                      desde {combinedMin}€/h
-                    </span>
+                    <span className="text-xs text-muted-foreground">desde {combinedMin}€</span>
                   )}
                 </div>
               </div>

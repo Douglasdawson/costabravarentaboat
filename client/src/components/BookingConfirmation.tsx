@@ -153,22 +153,22 @@ export function BookingConfirmation({
       aria-modal="true"
       aria-labelledby="booking-confirmation-title"
       tabIndex={-1}
-      className="confirm-enter fixed inset-0 z-50 bg-card text-card-foreground focus:outline-none"
+      className="confirm-enter fixed inset-0 z-50 bg-background text-foreground focus:outline-none"
     >
       <button
         type="button"
         onClick={onClose}
         aria-label={ct.close}
-        className={`absolute right-3 top-3 z-10 flex size-11 items-center justify-center rounded-full bg-background text-foreground transition-colors hover:bg-muted ${focus}`}
+        className={`absolute right-3 top-3 z-10 flex size-11 items-center justify-center rounded-full bg-background text-foreground transition-colors hover:bg-background/70 ${focus}`}
       >
         <X className="h-5 w-5" aria-hidden="true" />
       </button>
 
       <div className="h-full overflow-y-auto overscroll-contain">
         {/* Success header. Title and reply time each stay on ONE line: the font scales with the box width. */}
-        <header className="bg-muted px-5 pb-6 pt-8 text-center [container-type:inline-size] sm:px-8">
+        <div className="bg-cielo px-5 pb-7 pt-9 text-center [container-type:inline-size] sm:px-8">
           <div
-            className={`mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-success text-success-foreground transition-all duration-700 ${
+            className={`mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-cta text-cta-foreground transition-all motion-reduce:transition-none dark:text-background duration-700 ${
               showCheckAnimation ? "scale-100 opacity-100" : "scale-50 opacity-0"
             }`}
           >
@@ -181,29 +181,27 @@ export function BookingConfirmation({
             {ct.title}
           </h2>
           {ct.responseTime && (
-            <p className="mt-3 inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-full bg-success/10 px-4 py-2 font-medium text-success text-[length:calc(clamp(0.7rem,3.8cqw,0.875rem)_-_var(--fs-cut))]">
+            <p className="mt-2 inline-flex max-w-full items-center gap-1.5 whitespace-nowrap text-[length:calc(clamp(0.7rem,3.8cqw,0.875rem)_-_var(--fs-cut))]">
               <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
               {ct.responseTime}
             </p>
           )}
-        </header>
+        </div>
 
         <div className="mx-auto max-w-4xl">
-          <div className="grid gap-4 p-4 sm:p-6 md:grid-cols-2">
+          <div className="grid gap-4 p-4 sm:p-8 md:grid-cols-2">
             <div className="space-y-4">
-              <section aria-label={ct.summary} className="rounded-3xl border border-border p-4">
-                <h3 className="mb-3 px-1 text-sm font-semibold text-foreground">{ct.summary}</h3>
-                <dl className="grid grid-cols-2 gap-2">
+              <section aria-label={ct.summary} className="rounded-[20px] bg-muted p-5">
+                <h3 className="mb-3 font-heading text-lg font-semibold tracking-[-0.01em] text-foreground">
+                  {ct.summary}
+                </h3>
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5">
                   {summary.map(item => (
                     <div
                       key={item.label}
-                      className={`rounded-[calc(1.5rem*var(--rs,1)_-_1rem)] px-3 py-2.5 ${item.wide ? "col-span-2" : ""} ${item.strong ? "bg-cta text-primary-foreground dark:text-background" : "bg-muted/60"}`}
+                      className={`border-t border-foreground/10 pt-2.5 ${item.wide ? "col-span-2" : ""}`}
                     >
-                      <dt
-                        className={`text-xs ${item.strong ? "opacity-80" : "text-muted-foreground"}`}
-                      >
-                        {item.label}
-                      </dt>
+                      <dt className="text-[13px] text-muted-foreground">{item.label}</dt>
                       <dd className="mt-0.5 font-heading text-base font-semibold leading-tight tabular-nums">
                         {item.value}
                       </dd>
@@ -212,8 +210,10 @@ export function BookingConfirmation({
                 </dl>
               </section>
 
-              <section aria-label={ct.checklist} className="rounded-3xl border border-border p-4">
-                <h3 className="mb-3 px-1 text-sm font-semibold text-foreground">{ct.checklist}</h3>
+              <section aria-label={ct.checklist} className="rounded-[20px] bg-muted p-5">
+                <h3 className="mb-3 font-heading text-lg font-semibold tracking-[-0.01em] text-foreground">
+                  {ct.checklist}
+                </h3>
                 <div className="flex flex-wrap gap-2">
                   {ct.checklistItems.map((item, i) => {
                     const on = checkedItems[i] || false;
@@ -225,8 +225,8 @@ export function BookingConfirmation({
                         onClick={() => toggleItem(i)}
                         className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-left text-sm transition-colors ${focus} ${
                           on
-                            ? "border-transparent bg-muted text-muted-foreground line-through"
-                            : "border-border bg-background text-foreground hover:border-foreground/30"
+                            ? "border-transparent bg-transparent text-muted-foreground line-through"
+                            : "border-transparent bg-background text-foreground hover:border-foreground/30"
                         }`}
                       >
                         <span
@@ -248,30 +248,34 @@ export function BookingConfirmation({
             </div>
 
             <div className="space-y-4">
-              <section aria-label={ct.whatsNext} className="rounded-3xl border border-border p-4">
-                <h3 className="mb-3 px-1 text-sm font-semibold text-foreground">{ct.whatsNext}</h3>
+              <section aria-label={ct.whatsNext} className="rounded-[20px] bg-muted p-5">
+                <h3 className="mb-3 font-heading text-lg font-semibold tracking-[-0.01em] text-foreground">
+                  {ct.whatsNext}
+                </h3>
                 <ol className="space-y-3">
                   {ct.whatsNextSteps.map((step, i) => {
                     const Icon = timelineIcons[i] || Clock;
                     return (
                       <li key={i} className="flex items-center gap-3">
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-foreground">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-background text-foreground">
                           <Icon className="h-4 w-4" aria-hidden="true" />
                         </span>
-                        <p className="text-sm leading-snug text-foreground/85">{step}</p>
+                        <p className="text-[15px] leading-snug text-foreground">{step}</p>
                       </li>
                     );
                   })}
                 </ol>
               </section>
 
-              <section aria-label={ct.shareTitle} className="rounded-3xl border border-border p-4">
-                <h3 className="mb-3 px-1 text-sm font-semibold text-foreground">{ct.shareTitle}</h3>
+              <section aria-label={ct.shareTitle} className="rounded-[20px] bg-muted p-5">
+                <h3 className="mb-3 font-heading text-lg font-semibold tracking-[-0.01em] text-foreground">
+                  {ct.shareTitle}
+                </h3>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={handleShareWhatsApp}
-                    className={`inline-flex min-h-11 min-w-[10rem] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[calc(1.5rem*var(--rs,1)_-_17px)] bg-success px-5 text-sm font-medium text-success-foreground transition-colors hover:bg-success/90 ${focus}`}
+                    className={`inline-flex min-h-11 min-w-[10rem] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-success px-5 text-sm font-medium text-success-foreground transition-colors hover:bg-success/90 ${focus}`}
                   >
                     <SiWhatsapp className="h-4 w-4" aria-hidden="true" />
                     {ct.shareWhatsApp}
@@ -279,7 +283,7 @@ export function BookingConfirmation({
                   <button
                     type="button"
                     onClick={handleCopyLink}
-                    className={`inline-flex min-h-11 min-w-[10rem] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[calc(1.5rem*var(--rs,1)_-_17px)] border border-border bg-background px-5 text-sm font-medium text-foreground transition-colors hover:bg-muted ${focus}`}
+                    className={`inline-flex min-h-11 min-w-[10rem] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-border bg-background px-5 text-sm font-medium text-foreground transition-colors hover:bg-muted ${focus}`}
                   >
                     <Copy className="h-4 w-4" aria-hidden="true" />
                     {ct.copyLink}
@@ -288,18 +292,22 @@ export function BookingConfirmation({
               </section>
 
               {/* Repeat booking: solid navy, no gradient. */}
-              <section className="rounded-3xl bg-cta p-4 text-primary-foreground dark:text-background">
+              <section className="rounded-[20px] bg-cta p-5 text-primary-foreground dark:text-background">
                 <div className="flex items-start gap-3">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/15">
                     <Gift className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold leading-tight">{ct.repeatBooking}</p>
-                    <p className="mt-0.5 text-xs opacity-80">{ct.saveDiscount}</p>
+                    <p className="mt-0.5 text-[13px] opacity-80 dark:opacity-100">
+                      {ct.saveDiscount}
+                    </p>
                   </div>
                 </div>
                 <div className="mt-3 flex items-center justify-between gap-2 rounded-full bg-white/15 py-1.5 pl-4 pr-1.5">
-                  <span className="min-w-0 truncate text-xs opacity-80">{ct.discountCode}</span>
+                  <span className="min-w-0 truncate text-xs opacity-80 dark:opacity-100">
+                    {ct.discountCode}
+                  </span>
                   <span className="font-mono text-sm font-bold tracking-wider">
                     {REPEAT_DISCOUNT_CODE}
                   </span>
@@ -318,7 +326,7 @@ export function BookingConfirmation({
             {/* What else there is to do: the one moment the visitor is thinking about the rest of the trip. */}
             {ap && (
               <section aria-label={ap.teaserTitle} className="md:col-span-2">
-                <h3 className="mb-3 px-1 text-sm font-semibold text-foreground">
+                <h3 className="mb-3 font-heading text-lg font-semibold tracking-[-0.01em] text-foreground">
                   {ap.teaserTitle}
                 </h3>
                 <ul className="flex flex-wrap gap-2">
@@ -337,7 +345,7 @@ export function BookingConfirmation({
                             )}
                             target="_blank"
                             rel="noopener"
-                            className={`inline-flex min-h-11 items-center gap-2 rounded-[calc(1.5rem*var(--rs,1)_-_17px)] border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted ${focus}`}
+                            className={`inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted ${focus}`}
                           >
                             {copy.name}
                             <span className="font-normal text-muted-foreground">
@@ -354,7 +362,7 @@ export function BookingConfirmation({
                       href={coastrentUrl("home", language, "post-booking")}
                       target="_blank"
                       rel="noopener"
-                      className={`inline-flex min-h-11 items-center rounded-[calc(1.5rem*var(--rs,1)_-_17px)] border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted ${focus}`}
+                      className={`inline-flex min-h-11 items-center rounded-full border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted ${focus}`}
                     >
                       {t.coastrentOffice.postBooking}
                     </a>

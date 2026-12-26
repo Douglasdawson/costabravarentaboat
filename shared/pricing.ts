@@ -230,6 +230,13 @@ export function isOperationalSeason(date: Date): boolean {
   return month >= SEASON_START_MONTH && month <= SEASON_END_MONTH;
 }
 
+/** The next Saturday (never today) on which boats go out: in winter, the first one of the season. */
+export function nextSeasonSaturdayISO(from: Date = new Date()): string {
+  const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 1);
+  while (d.getDay() !== 6 || !isOperationalSeason(d)) d.setDate(d.getDate() + 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 /**
  * Parse deposit string to number (e.g., "250€" -> 250)
  */

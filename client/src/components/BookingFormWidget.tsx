@@ -49,6 +49,7 @@ import { useLicenseVerifier } from "@/hooks/useLicenseVerifier";
 import { BOAT_DATA, EXTRA_PACKS, isPubliclyListed } from "@shared/boatData";
 import {
   calculateExtrasPrice,
+  nextSeasonSaturdayISO,
   calculatePackSavings,
   getAvailableDurationsForDate,
   filterActivePrices,
@@ -62,8 +63,7 @@ import {
 } from "@shared/pricing";
 import { useBoatPricingAllDurations } from "@/hooks/useBoatPricingAllDurations";
 import { useBoatPricingForDate } from "@/hooks/useBoatPricingForDate";
-import BookingWizardMobile from "@/components/BookingWizardMobile";
-import BookingFormDesktop from "@/components/BookingFormDesktop";
+import BookingWizard from "@/components/BookingWizard";
 import { BookingConfirmation } from "@/components/BookingConfirmation";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
@@ -226,18 +226,7 @@ export default function BookingFormWidget({
   // Secondary boat for multi-boat bookings (groups too big for a single boat).
   // Empty string == single-boat flow (default).
   const [selectedSecondaryBoat, setSelectedSecondaryBoat] = useState<string>("");
-  const [selectedDate, setSelectedDate] = useState(() => {
-    if (prefillDate) return prefillDate;
-    const today = new Date();
-    const dayOfWeek = today.getDay();
-    const daysUntilSat = dayOfWeek === 6 ? 7 : 6 - dayOfWeek;
-    const nextSat = new Date(today);
-    nextSat.setDate(today.getDate() + daysUntilSat);
-    const y = nextSat.getFullYear();
-    const m = String(nextSat.getMonth() + 1).padStart(2, "0");
-    const d = String(nextSat.getDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`;
-  });
+  const [selectedDate, setSelectedDate] = useState(() => prefillDate || nextSeasonSaturdayISO());
   const [selectedDuration, setSelectedDuration] = useState<string>(prefillDuration || "");
 
   // Extras & Packs state
@@ -510,17 +499,9 @@ export default function BookingFormWidget({
       clearBookingStorage();
       // Recompute the next-Saturday default so the date matches what the user
       // would see opening a fresh wizard.
-      const today = new Date();
-      const dayOfWeek = today.getDay();
-      const daysUntilSat = dayOfWeek === 6 ? 7 : 6 - dayOfWeek;
-      const nextSat = new Date(today);
-      nextSat.setDate(today.getDate() + daysUntilSat);
-      const y = nextSat.getFullYear();
-      const m = String(nextSat.getMonth() + 1).padStart(2, "0");
-      const d = String(nextSat.getDate()).padStart(2, "0");
       setSelectedBoat(preSelectedBoatId || "");
       setSelectedSecondaryBoat("");
-      setSelectedDate(prefillDate || `${y}-${m}-${d}`);
+      setSelectedDate(prefillDate || nextSeasonSaturdayISO());
       setSelectedDuration(prefillDuration || "");
       setPreferredTime(prefillTime || "10:00");
       setNumberOfPeople("2");
@@ -1182,17 +1163,7 @@ export default function BookingFormWidget({
   }, [selectedBoat, selectedBoatInfo, numberOfPeople, selectedSecondaryBoat]);
 
   // Compute next available Saturday for suggestion text near calendar
-  const nextSaturdayISO = useMemo(() => {
-    const today = new Date();
-    const dayOfWeek = today.getDay(); // 0=Sun, 6=Sat
-    const daysUntilSat = dayOfWeek === 6 ? 7 : 6 - dayOfWeek;
-    const nextSat = new Date(today);
-    nextSat.setDate(today.getDate() + daysUntilSat);
-    const y = nextSat.getFullYear();
-    const m = String(nextSat.getMonth() + 1).padStart(2, "0");
-    const d = String(nextSat.getDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`;
-  }, []);
+  const nextSaturdayISO = useMemo(() => nextSeasonSaturdayISO(), []);
 
   // Get the extras for the currently selected boat from BOAT_DATA
   const boatExtras = useMemo(() => {
@@ -1854,7 +1825,11 @@ Looking forward to confirmation. Thanks!`;
   const campaignCodeRef = useRef<string>("");
   if (!campaignCodeRef.current && typeof window !== "undefined") {
     try {
-      const fromUrl = new URLSearchParams(window.location.search).get("code")?.trim().toUpperCase().slice(0, 30);
+      const fromUrl = new URLSearchParams(window.location.search)
+        .get("code")
+        ?.trim()
+        .toUpperCase()
+        .slice(0, 30);
       if (fromUrl && /^[A-Z0-9-]+$/.test(fromUrl)) window.localStorage.setItem("cb_promo", fromUrl);
       campaignCodeRef.current = fromUrl || window.localStorage.getItem("cb_promo") || "";
     } catch {
@@ -2088,17 +2063,6 @@ Looking forward to confirmation. Thanks!`;
       // WhatsApp was already opened — the user-facing flow is intact.
     }
 
-    toast({
-      title:
-        t.booking.requestSent?.title ??
-        (isSpanishLang ? "Solicitud enviada por WhatsApp" : "Request sent via WhatsApp"),
-      description:
-        t.booking.requestSent?.description ??
-        (isSpanishLang
-          ? "Revisa WhatsApp para confirmar tu reserva con nosotros."
-          : "Check WhatsApp to confirm your booking with us."),
-    });
-
     // Show the enhanced confirmation overlay (peak-end rule)
     const bookingPrice = getBookingPrice();
     const discount = getCodeDiscount();
@@ -2259,11 +2223,7 @@ Looking forward to confirmation. Thanks!`;
         autoComplete="off"
         aria-hidden="true"
       />
-      {isMobile ? (
-        <BookingWizardMobile {...sharedProps} />
-      ) : (
-        <BookingFormDesktop {...sharedProps} />
-      )}
+      <BookingWizard {...sharedProps} />
       {/* Step 5 gate. Rendered here, not inside the wizards, because both share
           handleNextStep — and it has to work in the two hosts the wizard has: the
           Hero's Radix Dialog and the standalone /booking page. Dismissing with Esc
@@ -2274,7 +2234,7 @@ Looking forward to confirmation. Thanks!`;
           if (!open) setShowWeatherWarning(false);
         }}
       >
-        <AlertDialogContent className="w-[calc(100%-1.5rem)] max-w-md rounded-3xl p-6 sm:rounded-3xl">
+        <AlertDialogContent className="w-[calc(100%-1.5rem)] max-w-md rounded-[20px] border-0 p-6 sm:rounded-[20px] sm:p-8">
           <AlertDialogHeader className="text-center sm:text-center">
             <AlertDialogTitle className="font-heading text-xl font-semibold tracking-tight text-balance">
               {t.booking.coverages.warnTitle}
@@ -2286,14 +2246,14 @@ Looking forward to confirmation. Thanks!`;
           <AlertDialogFooter className="flex-col-reverse gap-2 sm:flex-col-reverse sm:justify-stretch sm:space-x-0">
             <AlertDialogCancel
               onClick={handleWeatherWarningContinue}
-              className="mt-0 min-h-12 w-full rounded-full"
+              className="mt-0 min-h-[52px] w-full rounded-full border-foreground/30 text-base focus-visible:ring-cta"
             >
               {t.booking.coverages.warnContinue}
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleWeatherWarningAdd}
               data-testid="button-weather-warning-add"
-              className="min-h-12 w-full rounded-full bg-cta text-primary-foreground hover:bg-cta/90 dark:text-background"
+              className="min-h-[52px] w-full rounded-full bg-cta text-base text-primary-foreground hover:bg-cta/90 dark:text-background"
             >
               {(t.booking.coverages.warnAdd ?? "").replace(
                 "{price}",

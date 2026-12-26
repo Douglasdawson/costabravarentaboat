@@ -1,22 +1,9 @@
 import { useState } from "react";
-import {
-  ArrowRight,
-  CalendarIcon,
-  ChevronDown,
-  Clock,
-  Fuel,
-  Gift,
-  Loader2,
-  Pencil,
-  Ship,
-  Sparkles,
-  Tag,
-  Users,
-  X,
-} from "lucide-react";
+import { ArrowRight, ChevronDown, Fuel, Gift, Loader2, Pencil, Tag, X } from "lucide-react";
 import { EXTRA_PACKS, boatIncludesFuel } from "@shared/boatData";
 import { joinFullName } from "@/lib/fullName";
 import { cn } from "@/lib/utils";
+import { FOCUS, StepHeader, boatsLabel, scheduleLabel } from "@/components/booking/kit";
 import { formatBookingDate } from "@/utils/intl-helpers";
 import { flagEmojiToIso2 } from "@/utils/phone-prefixes";
 import CountryFlag from "@/components/booking/CountryFlag";
@@ -24,13 +11,11 @@ import GdprConsentText from "@/components/booking/GdprConsentText";
 import LicenseStatusPill from "@/components/booking/LicenseStatusPill";
 import SlotConflictBanner from "@/components/SlotConflictBanner";
 import { ValueStack } from "@/components/ValueStack";
-import type { BookingWizardMobileProps } from "@/components/BookingWizardMobile";
+import type { BookingWizardProps } from "@/components/BookingWizard";
 
-const FOCUS =
-  "focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 focus-visible:outline-none";
 const FIELD =
-  "h-12 w-full rounded-full border border-transparent bg-muted/60 px-5 text-base text-foreground transition-colors placeholder:text-muted-foreground/70 focus:border-cta focus:outline-none focus:ring-2 focus:ring-cta/30";
-const FIELD_ERROR = "border-destructive ring-2 ring-destructive/30";
+  "h-[52px] w-full rounded-xl border border-input bg-background px-4 text-[16px] text-foreground transition-[border-color,box-shadow] placeholder:text-muted-foreground focus:border-cta focus:outline-none focus:ring-4 focus:ring-cta/10";
+const FIELD_ERROR = "border-destructive ring-4 ring-destructive/15";
 
 function Field({
   id,
@@ -49,17 +34,17 @@ function Field({
     <div>
       <label
         htmlFor={id}
-        className="mb-1.5 flex items-baseline gap-2 px-1 text-sm font-medium text-muted-foreground"
+        className="mb-1.5 flex items-baseline gap-2 text-sm font-medium text-foreground"
       >
         {label}
       </label>
       {children}
       {error ? (
-        <p id={`error-${id}`} className="mt-1.5 px-1 text-xs text-destructive">
+        <p id={`error-${id}`} className="mt-1.5 text-sm text-destructive">
           {error}
         </p>
       ) : hint ? (
-        <p id={`hint-${id}`} className="mt-1.5 px-1 text-xs text-muted-foreground">
+        <p id={`hint-${id}`} className="mt-1.5 text-[13px] leading-snug text-muted-foreground">
           {hint}
         </p>
       ) : null}
@@ -67,27 +52,12 @@ function Field({
   );
 }
 
-/** "12:00 → 20:00 (8h)": start time and duration fused; falls back to the raw values if malformed. */
-function scheduleLabel(preferredTime: string, selectedDuration: string): string {
-  if (!preferredTime && !selectedDuration) return "--";
-  if (!preferredTime || !selectedDuration) {
-    return [preferredTime ? `${preferredTime}h` : "", selectedDuration].filter(Boolean).join(" · ");
-  }
-  const hours = parseFloat(selectedDuration.replace(/[^0-9.]/g, ""));
-  const [startH, startM = 0] = preferredTime.split(":").map(Number);
-  if (!Number.isFinite(hours) || !Number.isFinite(startH))
-    return `${preferredTime}h · ${selectedDuration}`;
-  const end = Math.round(startH * 60 + (startM || 0) + hours * 60);
-  const endTime = `${String(Math.floor(end / 60) % 24).padStart(2, "0")}:${String(end % 60).padStart(2, "0")}`;
-  return `${preferredTime} → ${endTime} (${selectedDuration})`;
-}
-
 /**
  * Step 6, "Confirmar" (desktop and mobile share it): the contact form comes first because it is what blocks
  * sending, then the summary and the total. Two columns on desktop; one on phones, where this is the only step
  * that scrolls (form + summary + total cannot fit a phone screen).
  */
-export default function StepConfirm(props: BookingWizardMobileProps) {
+export default function StepConfirm(props: BookingWizardProps) {
   const {
     t,
     language,
@@ -168,17 +138,21 @@ export default function StepConfirm(props: BookingWizardMobileProps) {
     ? boatIncludesFuel(selectedBoatInfo.id, selectedBoatInfo.requiresLicense)
     : true;
 
-  const summaryRows: Array<{ icon: typeof Ship; label: string; value: string }> = [
-    { icon: Ship, label: t.booking.boat, value: selectedBoatInfo?.name || "--" },
-    { icon: CalendarIcon, label: t.booking.date, value: formatBookingDate(selectedDate, language) },
+  const summaryRows: Array<{ label: string; value: string }> = [
     {
-      icon: Clock,
+      label: t.booking.boat,
+      value: selectedBoatInfo
+        ? boatsLabel(selectedBoatInfo, props.selectedSecondaryBoat, props.filteredBoats, language)
+        : "--",
+    },
+    { label: t.booking.date, value: formatBookingDate(selectedDate, language) },
+    {
       label: t.reviewSummary?.schedule || "Horario",
       value: scheduleLabel(preferredTime, selectedDuration),
     },
-    { icon: Users, label: t.booking.people, value: numberOfPeople },
+    { label: t.booking.people, value: numberOfPeople },
     ...(extrasDisplay.length > 0
-      ? [{ icon: Sparkles, label: t.booking.extras, value: extrasDisplay.join(", ") }]
+      ? [{ label: t.booking.extras, value: extrasDisplay.join(", ") }]
       : []),
   ];
 
@@ -188,14 +162,10 @@ export default function StepConfirm(props: BookingWizardMobileProps) {
 
   return (
     <div className="space-y-5 md:space-y-6">
-      <div className="text-center md:flex md:items-baseline md:justify-center md:gap-4">
-        <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground text-balance sm:text-3xl">
-          {t.endowment?.confirmYourBooking || t.wizard.yourData}
-        </h2>
-        <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground text-balance md:mx-0 md:mt-0 md:max-w-none">
-          {t.wizard.confirmViaWhatsApp}
-        </p>
-      </div>
+      <StepHeader
+        title={t.endowment?.confirmYourBooking || t.wizard.yourData}
+        text={t.wizard.confirmViaWhatsApp}
+      />
 
       {slotConflict && (
         <SlotConflictBanner
@@ -229,7 +199,7 @@ export default function StepConfirm(props: BookingWizardMobileProps) {
         />
       )}
 
-      <div className="grid gap-5 md:grid-cols-2 md:items-start md:gap-6">
+      <div className="grid gap-5 grid-cols-1 md:grid-cols-2 md:items-start md:gap-8">
         {/* Column 1: who is asking, and the discount code. */}
         <div className="space-y-5">
           <section aria-label={t.wizard.yourData} className="space-y-3.5">
@@ -262,7 +232,7 @@ export default function StepConfirm(props: BookingWizardMobileProps) {
                     aria-expanded={showPrefixDropdown}
                     aria-label={`${t.a11y.phonePrefix}: ${phonePrefix}`}
                     className={cn(
-                      "flex h-12 items-center gap-2 rounded-full bg-muted/60 pl-4 pr-3 text-base font-medium text-foreground transition-colors hover:bg-muted",
+                      "flex h-[52px] items-center gap-2 rounded-xl border border-input bg-background pl-3.5 pr-3 text-base text-foreground transition-colors hover:border-foreground/40",
                       FOCUS
                     )}
                   >
@@ -276,13 +246,13 @@ export default function StepConfirm(props: BookingWizardMobileProps) {
                     <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                   </button>
                   {showPrefixDropdown && (
-                    <div className="absolute left-0 top-full z-50 mt-2 max-h-64 w-72 max-w-[calc(100vw-3rem)] overflow-y-auto rounded-2xl border border-border bg-popover p-2 shadow-lg animate-in fade-in slide-in-from-top-1 duration-150">
+                    <div className="absolute left-0 top-full z-50 mt-2 max-h-64 w-72 max-w-[calc(100vw-3rem)] overflow-y-auto rounded-[14px] border border-border bg-popover p-2 shadow-lg animate-in fade-in slide-in-from-top-1 duration-150">
                       <input
                         type="text"
                         value={prefixSearch}
                         onChange={e => setPrefixSearch(e.target.value)}
                         placeholder={t.wizard.searchCountry}
-                        className="sticky top-0 mb-1 h-11 w-full rounded-full border border-border bg-background px-4 text-base text-foreground focus:border-cta focus:outline-none"
+                        className="sticky top-0 mb-1 h-11 w-full rounded-lg border border-input bg-background px-3 text-base text-foreground focus:border-cta focus:outline-none"
                       />
                       {filteredPrefixes.map(prefix => (
                         <button
@@ -293,7 +263,7 @@ export default function StepConfirm(props: BookingWizardMobileProps) {
                             setShowPrefixDropdown(false);
                             setPrefixSearch("");
                           }}
-                          className="flex min-h-11 w-full items-center gap-2.5 rounded-full px-3 text-left text-sm hover:bg-muted"
+                          className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm hover:bg-muted"
                         >
                           <CountryFlag iso2={flagEmojiToIso2(prefix.flag)} emoji={prefix.flag} />
                           <span className="font-medium">{prefix.code}</span>
@@ -358,12 +328,12 @@ export default function StepConfirm(props: BookingWizardMobileProps) {
               aria-expanded={showCodeSection}
               aria-controls={codePanelId}
               className={cn(
-                "flex min-h-12 w-full items-center justify-between gap-3 rounded-full border border-border bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-foreground/30",
+                "flex min-h-12 w-full items-center justify-between gap-3 rounded-full bg-muted px-5 text-sm font-medium text-foreground transition-colors hover:bg-cielo",
                 FOCUS
               )}
             >
-              <span className="flex items-center gap-2">
-                <Tag className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              <span className="flex items-center gap-2 text-left">
+                <Tag className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 {t.codeValidation.haveCode}
                 {validatedCode && (
                   <span className="rounded-full bg-success px-2 py-0.5 text-xs font-medium text-success-foreground">
@@ -373,14 +343,14 @@ export default function StepConfirm(props: BookingWizardMobileProps) {
               </span>
               <ChevronDown
                 className={cn(
-                  "h-4 w-4 text-muted-foreground transition-transform",
+                  "h-4 w-4 shrink-0 text-muted-foreground transition-transform",
                   showCodeSection && "rotate-180"
                 )}
                 aria-hidden="true"
               />
             </button>
             {showCodeSection && (
-              <div id={codePanelId} className="mt-2.5 px-1">
+              <div id={codePanelId} className="mt-2.5">
                 {!validatedCode ? (
                   <>
                     <div className="flex gap-2">
@@ -405,7 +375,7 @@ export default function StepConfirm(props: BookingWizardMobileProps) {
                         onClick={handleValidateCode}
                         disabled={isValidatingCode || !codeInput.trim()}
                         className={cn(
-                          "inline-flex h-12 shrink-0 items-center justify-center rounded-[calc(14.67px*var(--rs,1))] bg-cta px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-cta/90 disabled:opacity-50 dark:text-background",
+                          "inline-flex h-[52px] shrink-0 items-center justify-center rounded-full bg-cta px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-cta/90 disabled:opacity-50 dark:text-background",
                           FOCUS
                         )}
                       >
@@ -416,9 +386,7 @@ export default function StepConfirm(props: BookingWizardMobileProps) {
                         )}
                       </button>
                     </div>
-                    {codeError && (
-                      <p className="mt-1.5 px-1 text-xs text-destructive">{codeError}</p>
-                    )}
+                    {codeError && <p className="mt-1.5 text-sm text-destructive">{codeError}</p>}
                   </>
                 ) : (
                   <div className="flex items-center justify-between gap-3 rounded-full bg-success/10 py-1.5 pl-4 pr-1.5">
@@ -456,7 +424,7 @@ export default function StepConfirm(props: BookingWizardMobileProps) {
                 )}
                 {/* A friend's code takes no money off: it explains what the customer gets. */}
                 {validatedCode?.type === "referral" && (
-                  <p className="mt-1.5 px-1 text-xs text-muted-foreground">
+                  <p className="mt-1.5 text-[13px] leading-snug text-muted-foreground">
                     {t.codeValidation.referralPerk ?? t.codeValidation.validDiscount}
                   </p>
                 )}
@@ -469,17 +437,17 @@ export default function StepConfirm(props: BookingWizardMobileProps) {
         <div className="space-y-5">
           <section
             aria-label={t.reviewSummary?.title || "Resumen de tu reserva"}
-            className="rounded-3xl border border-border p-4"
+            className="rounded-[20px] bg-muted p-5"
           >
-            <div className="mb-3 flex items-center justify-between gap-3 px-1">
-              <h3 className="text-sm font-semibold text-foreground">
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3">
+              <h3 className="font-heading text-lg font-semibold text-foreground">
                 {t.reviewSummary?.title || "Resumen de tu reserva"}
               </h3>
               <button
                 type="button"
                 onClick={() => onGoToStep(1)}
                 className={cn(
-                  "inline-flex min-h-10 items-center gap-1.5 rounded-[calc(1.5rem*var(--rs,1)_-_17px)] border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted",
+                  "-mr-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-medium text-foreground underline underline-offset-4",
                   FOCUS
                 )}
               >
@@ -487,20 +455,16 @@ export default function StepConfirm(props: BookingWizardMobileProps) {
                 {t.reviewSummary?.modifyShort || "Editar"}
               </button>
             </div>
-            <ul className="space-y-2.5">
-              {summaryRows.map(({ icon: Icon, label, value }) => (
-                <li key={label} className="flex items-center gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
+            <ul>
+              {summaryRows.map(({ label, value }) => (
+                <li
+                  key={label}
+                  className="flex items-baseline justify-between gap-4 border-b border-foreground/10 py-2.5 text-sm"
+                >
+                  <span className="shrink-0 text-muted-foreground first-letter:uppercase">
+                    {label}
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xs text-muted-foreground first-letter:uppercase">
-                      {label}
-                    </span>
-                    <span className="block text-sm font-semibold leading-snug text-foreground">
-                      {value}
-                    </span>
-                  </span>
+                  <span className="min-w-0 text-right font-semibold text-foreground">{value}</span>
                 </li>
               ))}
             </ul>
@@ -508,8 +472,8 @@ export default function StepConfirm(props: BookingWizardMobileProps) {
             {selectedBoatInfo && (
               <p
                 className={cn(
-                  "mt-3.5 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium",
-                  fuelIncluded ? "bg-success/10 text-success" : "bg-popular/10 text-popular"
+                  "mt-3 flex items-center gap-2 text-sm font-medium",
+                  fuelIncluded ? "text-success" : "text-foreground"
                 )}
               >
                 <Fuel className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -523,22 +487,22 @@ export default function StepConfirm(props: BookingWizardMobileProps) {
           {total !== null && price !== null && (
             <section
               aria-label={t.endowment?.yourPrice || t.booking.estimatedTotal}
-              className="rounded-3xl bg-cta p-5 text-primary-foreground dark:text-background"
+              className="rounded-[20px] bg-cta p-5 text-cta-foreground dark:text-background"
             >
               <dl className="space-y-1.5 text-sm">
                 <div className="flex justify-between gap-3">
-                  <dt className="opacity-80">{t.booking.basePrice}</dt>
+                  <dt className="opacity-80 dark:opacity-100">{t.booking.basePrice}</dt>
                   <dd className="tabular-nums">{price}&euro;</dd>
                 </div>
                 {totalExtrasPrice > 0 && (
                   <div className="flex justify-between gap-3">
-                    <dt className="opacity-80">{t.booking.extrasSection.title}</dt>
+                    <dt className="opacity-80 dark:opacity-100">{t.booking.extrasSection.title}</dt>
                     <dd className="tabular-nums">+{totalExtrasPrice}&euro;</dd>
                   </div>
                 )}
                 {discount > 0 && validatedCode && (
                   <div className="flex justify-between gap-3">
-                    <dt className="opacity-80">{validatedCode.code}</dt>
+                    <dt className="opacity-80 dark:opacity-100">{validatedCode.code}</dt>
                     <dd className="tabular-nums">-{discount}&euro;</dd>
                   </div>
                 )}
@@ -551,7 +515,7 @@ export default function StepConfirm(props: BookingWizardMobileProps) {
               </div>
               {depositAmount && (
                 <div className="mt-3 flex items-center justify-between gap-3 border-t border-dashed border-current/20 pt-3 text-sm">
-                  <span className="opacity-80">
+                  <span className="opacity-80 dark:opacity-100">
                     {t.pricing?.depositLabel || "Fianza"} (
                     {t.pricing?.depositRefundable || "reembolsable"})
                   </span>
@@ -576,11 +540,11 @@ export default function StepConfirm(props: BookingWizardMobileProps) {
                   </span>
                 </button>
               )}
-              <p className="mt-3 text-xs leading-snug opacity-80">
+              <p className="mt-3 text-xs leading-snug opacity-80 dark:opacity-100">
                 {t.booking.priceConfirmedWhatsApp}
               </p>
               {depositAmount && (
-                <p className="mt-0.5 text-xs leading-snug opacity-80">
+                <p className="mt-0.5 text-xs leading-snug opacity-80 dark:opacity-100">
                   {t.pricing?.payAtPort || "Se paga y devuelve en el puerto"}
                 </p>
               )}

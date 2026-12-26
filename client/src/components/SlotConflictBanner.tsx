@@ -31,7 +31,7 @@ export default function SlotConflictBanner({
       <div
         role="status"
         aria-live="polite"
-        className="rounded-xl border border-border bg-muted/40 px-4 py-2.5 flex items-center gap-2 text-xs text-muted-foreground"
+        className="rounded-full bg-muted px-4 py-2.5 flex items-center gap-2 text-xs text-muted-foreground"
       >
         <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
         <span>{copy?.checking ?? "Comprobando disponibilidad…"}</span>
@@ -43,7 +43,7 @@ export default function SlotConflictBanner({
     <div
       id="slot-conflict-banner"
       role="alert"
-      className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 space-y-3"
+      className="rounded-[20px] border border-destructive/40 bg-destructive/5 p-4 space-y-3"
     >
       <div className="flex items-start gap-2">
         <AlertTriangle
@@ -72,7 +72,7 @@ export default function SlotConflictBanner({
               key={alt.time}
               type="button"
               onClick={() => onPickAlternative(alt.time)}
-              className="rounded-lg border border-primary/40 bg-background px-3 py-1.5 text-sm font-semibold text-primary dark:text-chart-1 hover:bg-primary/10 active:scale-95 transition-all min-h-9"
+              className="rounded-full border border-foreground/30 bg-background px-3 py-1.5 text-sm font-semibold text-primary dark:text-chart-1 hover:bg-primary/10 active:scale-95 transition-all min-h-9"
             >
               {alt.time}
               {timeSuffix}

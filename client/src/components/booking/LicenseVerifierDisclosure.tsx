@@ -57,7 +57,7 @@ export default function LicenseVerifierDisclosure({
       onClick={() => setOpen(true)}
       aria-expanded={false}
       data-testid="button-license-verifier-toggle"
-      className="flex w-full min-h-12 items-center gap-2.5 rounded-xl border border-border bg-background px-3.5 text-left text-sm font-medium text-foreground transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="flex w-full min-h-12 items-center gap-2.5 rounded-full bg-muted px-5 text-left text-sm font-medium text-foreground transition-colors hover:bg-cielo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
       <ShieldCheck className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <span className="flex-1">{tv?.compactCta ?? "Verifica tu título en 30 s"}</span>

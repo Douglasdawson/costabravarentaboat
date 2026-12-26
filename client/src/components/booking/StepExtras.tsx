@@ -1,11 +1,12 @@
 import { Check, Package } from "lucide-react";
 import { EXTRA_PACKS } from "@shared/boatData";
 import { cn } from "@/lib/utils";
+import { LABEL, StepHeader, choice, pill } from "@/components/booking/kit";
 import { translateExtraName } from "@/utils/extraNameTranslations";
-import type { BookingWizardMobileProps } from "@/components/BookingWizardMobile";
+import type { BookingWizardProps } from "@/components/BookingWizard";
 
 type StepExtrasProps = Pick<
-  BookingWizardMobileProps,
+  BookingWizardProps,
   | "boatExtras"
   | "selectedExtras"
   | "selectedPack"
@@ -23,9 +24,6 @@ type StepExtrasProps = Pick<
 // Whole euros as-is, fractions with one comma decimal ("2,5"): toFixed(0) rounded 2.5 up to 3 and overstated the saving.
 const formatSavings = (amount: number): string =>
   Number.isInteger(amount) ? String(amount) : amount.toFixed(1).replace(".", ",");
-
-const FOCUS =
-  "focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 focus-visible:outline-none";
 
 /**
  * Step 4, "Mejora tu día" (desktop and mobile share it): packs as full-width selectable rows, single extras as
@@ -53,36 +51,26 @@ export default function StepExtras({
   );
 
   return (
-    <div className="space-y-5 md:space-y-6 [@media(max-height:700px)]:space-y-3 [@media(max-height:660px)]:!space-y-2">
-      <div className="text-center">
-        <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground text-balance sm:text-3xl">
-          {t.bookingWizard?.steps?.upgradeYourDay || "Mejora tu día"}
-        </h2>
-        <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground text-balance [@media(max-height:700px)]:hidden">
-          {copy.title}
-        </p>
-      </div>
+    <div className="space-y-4 sm:space-y-6">
+      <StepHeader
+        title={t.bookingWizard?.steps?.upgradeYourDay || "Mejora tu día"}
+        text={copy.title}
+      />
 
       {availablePacks.length > 0 && (
         <section aria-label={copy.packs}>
           <div className="mb-2 flex items-center justify-between gap-3 [@media(max-height:660px)]:mb-1">
-            <p className="text-sm font-medium text-muted-foreground">{copy.packs}</p>
+            <p className={LABEL}>{copy.packs}</p>
             <button
               type="button"
               aria-pressed={!selectedPack}
               onClick={() => handlePackSelect("")}
-              className={cn(
-                "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors [@media(max-height:700px)]:min-h-10",
-                FOCUS,
-                !selectedPack
-                  ? "border-cta bg-cta text-primary-foreground dark:text-background"
-                  : "border-border bg-background text-foreground hover:border-foreground/30"
-              )}
+              className={cn(pill(!selectedPack), "px-4")}
             >
               {copy.noPack}
             </button>
           </div>
-          <div className="grid gap-2.5 md:grid-cols-2 [@media(max-height:700px)]:gap-2 [@media(max-height:620px)]:grid-cols-2">
+          <div className="grid gap-2.5 md:grid-cols-2">
             {availablePacks.map(pack => {
               const selected = selectedPack === pack.id;
               const savings = calculatePackSavings(pack.id);
@@ -94,29 +82,26 @@ export default function StepExtras({
                   aria-pressed={selected}
                   onClick={() => handlePackSelect(pack.id)}
                   className={cn(
-                    "flex items-center gap-3 rounded-3xl border p-3 text-left transition-colors [@media(max-height:700px)]:py-2",
-                    FOCUS,
-                    selected
-                      ? "border-cta ring-2 ring-cta"
-                      : "border-border bg-card hover:border-foreground/30"
+                    choice(selected),
+                    "flex items-center gap-3 p-4 [@media(max-height:700px)]:py-3"
                   )}
                 >
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "flex size-11 shrink-0 items-center justify-center rounded-full [@media(max-height:700px)]:size-9 [@media(max-height:620px)]:hidden",
+                      "flex size-11 shrink-0 items-center justify-center rounded-full [@media(max-height:700px)]:size-9",
                       selected
                         ? "bg-cta text-primary-foreground dark:text-background"
-                        : "bg-muted text-foreground"
+                        : "bg-background text-foreground"
                     )}
                   >
                     <PackIcon className="h-5 w-5" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold leading-tight text-foreground">
+                    <span className="block text-base font-semibold leading-tight text-foreground">
                       {isSpanishLang ? pack.name : pack.nameEN}
                     </span>
-                    <span className="mt-0.5 block text-xs leading-snug text-muted-foreground [@media(max-height:700px)]:hidden">
+                    <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">
                       {pack.extras.map(e => translateExtraName(e, language)).join(", ")}
                     </span>
                   </span>
@@ -147,14 +132,14 @@ export default function StepExtras({
       {boatExtras.length > 0 && (
         <section aria-label={copy.individual}>
           <div className="mb-2 flex items-center justify-between gap-3 [@media(max-height:660px)]:mb-1">
-            <p className="text-sm font-medium text-muted-foreground">{copy.individual}</p>
+            <p className={LABEL}>{copy.individual}</p>
             {totalExtrasPrice > 0 && (
-              <span className="rounded-full bg-muted px-3 py-1 text-sm font-semibold tabular-nums text-foreground">
+              <span className="text-sm font-semibold tabular-nums text-foreground">
                 +{totalExtrasPrice}&euro;
               </span>
             )}
           </div>
-          <div className="flex flex-col gap-2 [@media(max-height:700px)]:gap-1.5 sm:flex-row sm:flex-wrap sm:justify-center">
+          <div className="grid gap-2 sm:grid-cols-2">
             {boatExtras.map(extra => {
               const included = extrasInPack.has(extra.name);
               const checked = selectedExtras.includes(extra.name);
@@ -168,13 +153,9 @@ export default function StepExtras({
                   disabled={included}
                   onClick={() => handleExtraToggle(extra.name)}
                   className={cn(
-                    "inline-flex min-h-11 w-full items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors [@media(max-height:700px)]:min-h-10 sm:w-auto",
-                    FOCUS,
-                    included
-                      ? "cursor-default border-border bg-muted text-muted-foreground"
-                      : checked
-                        ? "border-cta bg-cta text-primary-foreground dark:text-background"
-                        : "border-border bg-background text-foreground hover:border-foreground/30"
+                    pill(checked && !included),
+                    "min-h-12 w-full gap-2.5 px-4 text-left",
+                    included && "cursor-default bg-cielo"
                   )}
                 >
                   {on ? (
@@ -184,10 +165,7 @@ export default function StepExtras({
                   )}
                   <span>{translateExtraName(extra.name, language)}</span>
                   <span
-                    className={cn(
-                      "ml-auto tabular-nums sm:ml-0",
-                      on ? "opacity-80" : "text-muted-foreground"
-                    )}
+                    className={cn("ml-auto shrink-0 tabular-nums", !on && "text-muted-foreground")}
                   >
                     {included ? copy.included.toLowerCase() : extra.price}
                   </span>

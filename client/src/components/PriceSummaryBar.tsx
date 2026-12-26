@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import type { Translations } from "@/lib/translations";
+import { cn } from "@/lib/utils";
 
 interface PriceSummaryBarProps {
   boatName: string;
@@ -14,15 +15,9 @@ interface PriceSummaryBarProps {
   discount: number;
   discountLabel?: string;
   t: Translations;
-  /** "desktop" renders a card; "mobile" renders a compact sticky bar */
-  variant: "desktop" | "mobile";
 }
 
-/**
- * Persistent price summary shown during booking steps 2-4.
- * Desktop: compact card with full breakdown.
- * Mobile: single-line bar, expandable on tap to show breakdown.
- */
+/** Running total over the buttons on phones and tablets (from `lg` the side summary shows it). Tap for the breakdown. */
 export default function PriceSummaryBar({
   boatName,
   duration,
@@ -33,123 +28,60 @@ export default function PriceSummaryBar({
   discount,
   discountLabel,
   t,
-  variant,
 }: PriceSummaryBarProps) {
   const [expanded, setExpanded] = useState(false);
-
-  const total = basePrice + extrasPrice - discount;
   const ps = t.priceSummary;
-  const baseLabel = ps?.base || "Base";
-  const extrasLabel = ps?.extras || "Extras";
-  const discountText = ps?.discount || "Discount";
-  const totalLabel = ps?.total || "Total";
-  const seeDetailsLabel = ps?.seeDetails || "See details";
-
   const catalogExtras = Math.max(0, extrasPrice - coveragesPrice);
   const hasBreakdown = extrasPrice > 0 || discount > 0;
+  const rows: Array<[string, string]> = [
+    [ps?.base || "Base", `${basePrice}€`],
+    ...(catalogExtras > 0
+      ? [[ps?.extras || "Extras", `+${catalogExtras}€`] as [string, string]]
+      : []),
+    ...(coveragesPrice > 0
+      ? [[coveragesLabel || "Extras", `+${coveragesPrice}€`] as [string, string]]
+      : []),
+    ...(discount > 0
+      ? [[discountLabel || ps?.discount || "Discount", `-${discount}€`] as [string, string]]
+      : []),
+  ];
 
-  // --- DESKTOP: compact card with breakdown ---
-  if (variant === "desktop") {
-    return (
-      <div className="rounded-3xl border border-cta/40 bg-cta/5 px-5 py-3 space-y-1.5">
-        <div className="flex items-center justify-between">
-          <span className="text-sm text-muted-foreground font-medium truncate mr-2">
-            {boatName} · {duration}
-          </span>
-          <span className="text-lg font-bold text-foreground flex-shrink-0">{total}€</span>
-        </div>
-        <div className="space-y-0.5">
-          <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">{baseLabel}</span>
-            <span className="text-foreground">{basePrice}€</span>
-          </div>
-          {catalogExtras > 0 && (
-            <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">{extrasLabel}</span>
-              <span className="text-foreground">+{catalogExtras}€</span>
-            </div>
-          )}
-          {coveragesPrice > 0 && (
-            <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">{coveragesLabel || extrasLabel}</span>
-              <span className="text-foreground">+{coveragesPrice}€</span>
-            </div>
-          )}
-          {discount > 0 && (
-            <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">{discountLabel || discountText}</span>
-              <span className="text-green-600 dark:text-green-400 font-medium">-{discount}€</span>
-            </div>
-          )}
-          {hasBreakdown && (
-            <>
-              <div className="border-t border-cta/30 my-1" />
-              <div className="flex justify-between text-sm font-bold">
-                <span className="text-foreground">{totalLabel}</span>
-                <span className="text-foreground">{total}€</span>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  // --- MOBILE: compact sticky bar, expandable ---
   return (
-    <div className="overflow-hidden rounded-t-3xl bg-foreground dark:bg-[hsl(215_45%_16%)] text-white">
+    <div className="mb-1.5 bajo:mb-0">
+      {expanded && hasBreakdown && (
+        <dl className="mb-1 space-y-1 rounded-[14px] bg-muted px-4 py-3 text-sm">
+          {rows.map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-3">
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <button
         type="button"
         onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center justify-between px-5 py-2 pointer-coarse:min-h-11 text-sm"
-        aria-expanded={expanded}
-        aria-label={seeDetailsLabel}
+        disabled={!hasBreakdown}
+        aria-expanded={hasBreakdown ? expanded : undefined}
+        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-full px-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-cta"
       >
-        <span className="truncate mr-2 opacity-80">
+        <span className="min-w-0 truncate text-sm text-muted-foreground">
           {boatName} · {duration}
         </span>
-        <span className="flex items-center gap-1 flex-shrink-0">
-          <span className="font-bold">
-            {totalLabel}: {total}€
-          </span>
-          {hasBreakdown &&
-            (expanded ? (
-              <ChevronUp className="w-3.5 h-3.5 opacity-60" />
-            ) : (
-              <ChevronDown className="w-3.5 h-3.5 opacity-60" />
-            ))}
+        <span className="flex shrink-0 items-center gap-1.5 font-heading text-xl font-semibold tabular-nums">
+          <span className="sr-only">{ps?.total || "Total"}: </span>
+          {basePrice + extrasPrice - discount}€
+          {hasBreakdown && (
+            <ChevronDown
+              className={cn(
+                "h-4 w-4 transition-transform motion-reduce:transition-none",
+                !expanded && "rotate-180"
+              )}
+              aria-hidden="true"
+            />
+          )}
         </span>
       </button>
-      {expanded && hasBreakdown && (
-        <div className="px-5 pb-2 space-y-0.5 text-sm border-t border-white/10">
-          <div className="flex justify-between pt-1.5">
-            <span className="opacity-70">{baseLabel}</span>
-            <span>{basePrice}€</span>
-          </div>
-          {catalogExtras > 0 && (
-            <div className="flex justify-between">
-              <span className="opacity-70">{extrasLabel}</span>
-              <span>+{catalogExtras}€</span>
-            </div>
-          )}
-          {coveragesPrice > 0 && (
-            <div className="flex justify-between">
-              <span className="opacity-70">{coveragesLabel || extrasLabel}</span>
-              <span>+{coveragesPrice}€</span>
-            </div>
-          )}
-          {discount > 0 && (
-            <div className="flex justify-between">
-              <span className="opacity-70">{discountLabel || discountText}</span>
-              <span className="text-green-400">-{discount}€</span>
-            </div>
-          )}
-          <div className="border-t border-white/20 mt-1 pt-1 flex justify-between font-bold">
-            <span>{totalLabel}</span>
-            <span>{total}€</span>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -2,9 +2,10 @@ import { Loader2 } from "lucide-react";
 import { isBestValueSeasonForLongDuration } from "@shared/pricing";
 import { translateBoatText } from "@shared/boatTextTranslations";
 import { cn } from "@/lib/utils";
+import { LABEL, StepHeader, choice, pill } from "@/components/booking/kit";
 import { BOOKED_TONE } from "@/components/AvailabilityCalendar";
 import { formatBookingDate } from "@/utils/intl-helpers";
-import type { BookingWizardMobileProps } from "@/components/BookingWizardMobile";
+import type { BookingWizardProps } from "@/components/BookingWizard";
 
 interface DurationOption {
   value: string;
@@ -15,7 +16,7 @@ interface DurationOption {
 }
 
 type StepDepartureProps = Pick<
-  BookingWizardMobileProps,
+  BookingWizardProps,
   | "selectedDate"
   | "selectedDuration"
   | "onDurationSelectFromUser"
@@ -41,9 +42,9 @@ type StepDepartureProps = Pick<
 };
 
 const ACTION_PILL =
-  "inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 focus-visible:outline-none";
+  "inline-flex min-h-[48px] flex-1 items-center justify-center whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 focus-visible:outline-none";
 const ACTION_PRIMARY = `${ACTION_PILL} bg-cta text-primary-foreground hover:bg-cta/90 dark:text-background`;
-const ACTION_SECONDARY = `${ACTION_PILL} border border-border bg-background text-foreground hover:bg-muted`;
+const ACTION_SECONDARY = `${ACTION_PILL} border border-foreground/30 text-foreground hover:bg-foreground/[0.06]`;
 
 /**
  * Step 3, "Salida y duración" (desktop and mobile share it): the start time is a grid of time pills (one tap
@@ -100,23 +101,21 @@ export default function StepDeparture({
   const timeError = showFieldError("time");
 
   return (
-    <div className="space-y-5 md:space-y-6 [@media(max-height:620px)]:space-y-3">
-      <div className="text-center">
-        <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground text-balance sm:text-3xl">
-          {t.bookingWizard?.steps?.departureDuration || "Salida y duración"}
-        </h2>
-        <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground text-balance [@media(max-height:620px)]:hidden">
-          {selectedBoatInfo
+    <div className="space-y-4 sm:space-y-6 [@media(max-height:800px)]:!space-y-4">
+      <StepHeader
+        title={t.bookingWizard?.steps?.departureDuration || "Salida y duración"}
+        text={
+          selectedBoatInfo
             ? (t.endowment?.yourTripIn || "Tu viaje en {boat}").replace(
                 "{boat}",
                 translateBoatText(selectedBoatInfo.name, language)
               )
-            : t.wizard.howLongHowMany}
-        </p>
-      </div>
+            : t.wizard.howLongHowMany
+        }
+      />
 
       {noSlotsAvailable && (
-        <div role="alert" className="space-y-4 rounded-3xl border border-border bg-card p-4">
+        <div role="alert" className="space-y-4 rounded-[20px] bg-muted p-5">
           <div className="flex items-center gap-4">
             {/* The day itself, crossed out: the state reads before the sentence does. */}
             <div
@@ -160,7 +159,7 @@ export default function StepDeparture({
           <div id="field-time">
             <p
               id="departure-time-label"
-              className="mb-2 flex items-center gap-2 text-sm font-medium text-muted-foreground"
+              className="mb-2 flex items-center gap-2 text-sm font-medium"
             >
               <span>{t.wizard.departureTime}</span>
               {isAvailabilityLoading && (
@@ -179,8 +178,9 @@ export default function StepDeparture({
               aria-describedby={timeError ? "error-departure-time" : undefined}
               className={cn(
                 // Phones: one swipeable row (a 19-slot grid would push the step past the viewport); desktop: wrapping grid.
-                "-mx-1 flex snap-x gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-11 md:gap-1.5 md:overflow-visible md:px-0 md:py-0",
-                timeError && "ring-2 ring-destructive ring-offset-4 ring-offset-background"
+                "-mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fill,minmax(68px,1fr))] sm:overflow-visible sm:px-0",
+                timeError &&
+                  "rounded-[20px] ring-2 ring-destructive ring-offset-4 ring-offset-background"
               )}
             >
               {timeSlots.map(time => {
@@ -208,14 +208,11 @@ export default function StepDeparture({
                     onClick={() => onTimeSelectFromUser(time)}
                     onBlur={() => handleBlur("time")}
                     className={cn(
-                      "inline-flex min-h-11 min-w-[4.5rem] shrink-0 snap-start items-center justify-center rounded-full border px-3 text-sm font-semibold tabular-nums transition-colors focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 focus-visible:outline-none md:min-w-0 md:px-1",
-                      selected
-                        ? "border-cta bg-cta text-primary-foreground dark:text-background"
-                        : isUnavailable
-                          ? "cursor-not-allowed border-border bg-muted/40 text-muted-foreground line-through opacity-60"
-                          : isTooShort
-                            ? "cursor-not-allowed border-border bg-muted/40 text-muted-foreground opacity-60"
-                            : "border-border bg-background text-foreground hover:border-foreground/30"
+                      pill(selected),
+                      "min-w-[72px] shrink-0 snap-start justify-center px-2 tabular-nums sm:min-w-0",
+                      (isUnavailable || isTooShort) &&
+                        "cursor-not-allowed text-muted-foreground opacity-60 [@media(hover:hover)]:hover:bg-muted",
+                      isUnavailable && "line-through"
                     )}
                   >
                     {time}
@@ -231,12 +228,8 @@ export default function StepDeparture({
           </div>
 
           <div id="field-duration">
-            <p className="mb-2 text-sm font-medium text-muted-foreground">{t.wizard.duration}</p>
-            <div
-              role="radiogroup"
-              aria-label={t.wizard.duration}
-              className="grid grid-cols-1 gap-2 md:auto-cols-fr md:grid-flow-col md:gap-2.5"
-            >
+            <p className={cn(LABEL, "mb-2")}>{t.wizard.duration}</p>
+            <div role="radiogroup" aria-label={t.wizard.duration} className="grid gap-2.5">
               {bookable.map(opt => {
                 const parts = opt.label.split(" - ");
                 const last = parts[parts.length - 1];
@@ -263,30 +256,25 @@ export default function StepDeparture({
                     aria-checked={selected}
                     onClick={() => onDurationSelectFromUser(opt.value)}
                     className={cn(
-                      "flex min-h-[3.75rem] items-center justify-between gap-3 rounded-3xl border px-4 py-2 text-left md:min-h-[6rem] md:flex-col md:items-start md:justify-between md:gap-2 md:px-5 md:py-3.5 transition-colors focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 focus-visible:outline-none [@media(max-height:620px)]:min-h-[3.25rem]",
-                      selected
-                        ? "border-cta ring-2 ring-cta"
-                        : "border-border bg-card hover:border-foreground/30"
+                      choice(selected),
+                      "flex min-h-[72px] items-center justify-between gap-3 px-5 py-2.5 [@media(max-height:800px)]:min-h-[60px] [@media(max-height:800px)]:py-1.5"
                     )}
                   >
                     <span className="min-w-0">
                       <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                        <span className="text-base font-semibold leading-tight text-foreground">
+                        <span className="text-[17px] font-semibold leading-tight text-foreground">
                           {durationLabel}
                         </span>
                         {badge && (
                           <span
                             aria-hidden="true"
-                            className={cn(
-                              "rounded-full bg-muted px-2 py-0.5 text-[length:calc(11px_-_var(--fs-cut))] font-medium leading-none",
-                              badge.tone
-                            )}
+                            className={cn("text-[13px] font-medium leading-none", badge.tone)}
                           >
                             {badge.text}
                           </span>
                         )}
                       </span>
-                      <span className="mt-0.5 block text-xs leading-snug text-muted-foreground tabular-nums">
+                      <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground tabular-nums">
                         {descriptor && (
                           <span className="[@media(max-height:620px)]:hidden">{descriptor} · </span>
                         )}
