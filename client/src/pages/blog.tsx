@@ -2,13 +2,13 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { SEO } from "@/components/SEO";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { PillButton } from "@/components/ui/pill-button";
 import { Button } from "@/components/ui/button";
 import { motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import { useBookingModal } from "@/hooks/bookingModalContext";
-import { PageHero, Sheet, PageShell } from "@/components/page";
+import { PageHero, PageShell, Sheet } from "@/components/page";
 import { useTranslations } from "@/lib/translations";
 import {
   getSEOConfig,
@@ -303,20 +303,20 @@ function BlogListCtaBanner({ bp }: { bp: Record<string, string> }) {
 
   return (
     <div
-      className="col-span-full flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 sm:p-6"
+      className="col-span-full flex flex-col sm:flex-row items-center justify-between gap-4 rounded-[20px] bg-panel p-5 sm:p-6"
       data-testid="blog-list-cta-banner"
     >
       <p className="font-heading font-semibold text-foreground text-center sm:text-left">
         {bp.ctaBanner || "Ya sabes que barco quieres? Reserva desde 70\u20AC/h"}
       </p>
-      <InteractiveHoverButton
+      <PillButton
         tone="dark"
-        className="shrink-0 px-8"
+        className="shrink-0"
         onClick={() => openBookingModal()}
         data-testid="button-blog-list-cta"
       >
         {bp.ctaBannerButton || "Reservar ahora"}
-      </InteractiveHoverButton>
+      </PillButton>
     </div>
   );
 }
@@ -407,11 +407,18 @@ function BlogPage() {
   // Filter by category (normalized values) and by free-text search over title, excerpt and category
   const q = query.trim().toLowerCase();
   const filteredPosts = (posts || []).filter(p => {
-    if (selectedCategory !== "all" && normalizeCategory(p.category) !== selectedCategory) return false;
+    if (selectedCategory !== "all" && normalizeCategory(p.category) !== selectedCategory)
+      return false;
     if (!q) return true;
     const title = localized(p.titleByLang as Record<string, string> | null, p.title, language);
-    const excerpt = localized(p.excerptByLang as Record<string, string> | null, p.excerpt, language);
-    return `${title} ${excerpt} ${localizeCategory(p.category, language)}`.toLowerCase().includes(q);
+    const excerpt = localized(
+      p.excerptByLang as Record<string, string> | null,
+      p.excerpt,
+      language
+    );
+    return `${title} ${excerpt} ${localizeCategory(p.category, language)}`
+      .toLowerCase()
+      .includes(q);
   });
 
   // Reset to page 1 when the filter changes
@@ -578,28 +585,7 @@ function BlogPage() {
       progress={false}
     >
       <>
-        <PageHero
-          variant="navy"
-          size="h1"
-          as="header"
-          title={bp.title}
-          subtitle={bp.subtitle}
-          subtitleClassName="lg:max-w-none lg:whitespace-nowrap"
-          backdrop={
-            <picture>
-              <source media="(min-width: 640px)" srcSet="/images/blog/hero-cielo-desktop.webp" />
-              <img
-                src="/images/blog/hero-cielo-movil.webp"
-                alt=""
-                width={512}
-                height={900}
-                fetchPriority="high"
-                decoding="async"
-              />
-            </picture>
-          }
-          next="background"
-        />
+        <PageHero variant="panel" title={bp.title} subtitle={bp.subtitle} />
 
         <Sheet tone="background" next="footer" className="py-10 sm:py-16">
           {/* Filters + search (blog-8 layout) */}
@@ -657,7 +643,6 @@ function BlogPage() {
                 ` ${bp.inCategory} ${localizeCategory(selectedCategory, language)}`}
             </p>
           </div>
-
 
           {/* Post Grid — mixed layout */}
           <section className="py-4 md:py-8">

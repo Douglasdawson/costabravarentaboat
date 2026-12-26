@@ -4,15 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { SEO } from "@/components/SEO";
 import PhotoLightbox from "@/components/PhotoLightbox";
 import PhotoSubmissionForm from "@/components/PhotoSubmissionForm";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
-import {
-  H2,
-  ON_NAVY_SOFT,
-  PageHero,
-  Rise,
-  Sheet,
-  PageShell,
-} from "@/components/page";
+import { PillButton } from "@/components/ui/pill-button";
+import { CtaSheet, PageHero, PageShell, PILL_ON_NAVY, Rise, Sheet } from "@/components/page";
 import { useLanguage, type Language } from "@/hooks/use-language";
 import { useTranslations } from "@/lib/translations";
 import {
@@ -287,18 +280,16 @@ export default function GalleryPage() {
     >
       <>
         <PageHero
-          variant="navy"
-          size="h1"
-          as="header"
+          variant="panel"
+          actions={<PillButton href={localizedPath("home") + "#fleet"}>{gt.ctaFleet}</PillButton>}
           title={t.gallery?.title || "Galeria de Fotos"}
           subtitle={
             t.gallery?.subtitle || "Fotos de nuestros clientes disfrutando de la Costa Brava"
           }
-          next="background"
         />
 
         {/* PHOTO GRID */}
-        <Sheet tone="background" next="navy">
+        <Sheet tone="background" next="background">
           <div className="container mx-auto max-w-6xl px-4">
             <button
               type="button"
@@ -328,7 +319,7 @@ export default function GalleryPage() {
                     onClick={() => openLightbox(index)}
                     aria-label={`Ver imagen ${index + 1} en pantalla completa`}
                   >
-                    <div className="overflow-hidden rounded-2xl border border-border bg-background">
+                    <div className="overflow-hidden rounded-[20px] bg-panel">
                       <img
                         src={photo.imageUrl}
                         alt={photo.caption || `Photo by ${photo.customerName}`}
@@ -355,31 +346,21 @@ export default function GalleryPage() {
         </Sheet>
 
         {/* CTA: closes over the footer colour */}
-        <Sheet tone="navy" next="footer">
-          <Rise className="container mx-auto max-w-4xl px-4 text-center">
-            <h2 className={H2}>{gt.ctaTitle}</h2>
-            <p
-              className={`mx-auto mt-5 max-w-2xl text-base leading-relaxed text-pretty sm:text-lg ${ON_NAVY_SOFT}`}
-            >
-              {gt.ctaSubtitle}
-            </p>
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <InteractiveHoverButton
-                tone="light"
-                href={localizedPath("home") + "#fleet"}
-                className="min-h-12 px-8 text-base"
-              >
+        <CtaSheet
+          next="footer"
+          title={gt.ctaTitle}
+          text={gt.ctaSubtitle}
+          actions={
+            <>
+              <PillButton tone="light" href={localizedPath("home") + "#fleet"}>
                 {gt.ctaFleet}
-              </InteractiveHoverButton>
-              <a
-                href={localizedPath("routes")}
-                className="inline-flex min-h-12 items-center justify-center rounded-[calc(14.67px*var(--rs,1))] border border-primary-foreground/50 px-6 text-base font-medium text-primary-foreground transition-colors hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none dark:border-foreground/40 dark:text-foreground dark:hover:bg-foreground/10"
-              >
+              </PillButton>
+              <a href={localizedPath("routes")} className={PILL_ON_NAVY}>
                 {gt.ctaRoutes}
               </a>
-            </div>
-          </Rise>
-        </Sheet>
+            </>
+          }
+        />
 
         <PhotoLightbox
           photos={photos}

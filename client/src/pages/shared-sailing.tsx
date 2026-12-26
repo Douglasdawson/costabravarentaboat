@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
-import { H2, Sheet, Rise, PageHero, FaqSheet, PageShell } from "@/components/page";
+import { PillButton } from "@/components/ui/pill-button";
+import { FaqSheet, H2, PageHero, PageShell, Rise, Sheet } from "@/components/page";
 import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/hooks/use-language";
 import { useTranslations } from "@/lib/translations";
@@ -182,24 +182,19 @@ export default function SharedSailingPage() {
         title={s.hero.title}
         subtitle={s.hero.subtitle}
         actions={
-          <div className="flex flex-col items-center gap-6">
-            <div className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1">
-              <span className="font-heading text-3xl font-semibold tracking-tight text-white [text-shadow:0_2px_16px_hsl(215_45%_12%/0.55)] sm:text-4xl">
+          <div className="flex w-full flex-col items-center gap-4 partido:items-start">
+            <div className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1 partido:justify-start">
+              <span className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl">
                 {s.hero.priceHook}
               </span>
-              <span className="text-sm text-white/80">{s.hero.priceNote}</span>
+              <span className="text-sm">{s.hero.priceNote}</span>
             </div>
-            <InteractiveHoverButton
-              tone="dark"
-              href="#interes"
-              className="min-h-12 w-full px-9 text-base sm:w-auto"
-            >
+            <PillButton tone="dark" href="#interes">
               {s.hero.cta}
-            </InteractiveHoverButton>
+            </PillButton>
           </div>
         }
         facts={[s.hero.badge, s.hero.scarcity, ...s.chips]}
-        next="muted"
       />
 
       {/* ═══ Sección formulario (lista de interés) ═══ */}
@@ -213,7 +208,7 @@ export default function SharedSailingPage() {
       >
         <Rise>
           {status === "success" ? (
-            <div role="status" className="rounded-2xl border border-border bg-card p-8 text-center">
+            <div role="status" className="rounded-[20px] bg-panel p-8 text-center">
               <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-[hsl(var(--ring))]" />
               <h2 className={`${H2} mb-2`}>{s.form.successTitle}</h2>
               <p className="text-muted-foreground">{s.form.successText}</p>
@@ -227,7 +222,7 @@ export default function SharedSailingPage() {
 
               <form
                 onSubmit={handleSubmit}
-                className="space-y-4 rounded-2xl border border-border bg-card p-6 sm:p-8"
+                className="space-y-4 rounded-[20px] bg-panel p-6 sm:p-8"
                 noValidate
               >
                 {/* Honeypot — hidden from real users */}
@@ -408,14 +403,14 @@ export default function SharedSailingPage() {
                   </p>
                 )}
 
-                <InteractiveHoverButton
+                <PillButton
                   tone="dark"
                   type="submit"
                   disabled={status === "submitting"}
-                  className="min-h-12 w-full px-8 text-base"
+                  className="sm:w-full"
                 >
                   {status === "submitting" ? s.form.submitting : s.form.submit}
-                </InteractiveHoverButton>
+                </PillButton>
 
                 <p className="text-center text-xs text-muted-foreground">{s.form.reassurance}</p>
               </form>

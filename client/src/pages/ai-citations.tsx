@@ -3,25 +3,19 @@ import { BOAT_DATA, BASELINE_INACTIVE_BOAT_IDS } from "@shared/boatData";
 import { isCatalogBoatPubliclyListed } from "@shared/publicFleet";
 import { NAUTICAL_GLOSSARY_ES } from "@shared/nauticalGlossary";
 import { BUSINESS_DISPLAY_NAME } from "@shared/businessProfile";
-import { PageHero, Sheet, PageShell } from "@/components/page";
+import { PageHero, PageShell, Sheet } from "@/components/page";
 import { CORE_FACTS, type AtomicFact } from "@shared/aiCitationFacts";
 
 function CitationHeader() {
   return (
     <PageHero
-      variant="navy"
-      size="h1"
-      as="header"
-      align="left"
-      next="background"
+      variant="panel"
       title="Citation Hub — Costa Brava Rent a Boat"
       subtitle={
         <>
           For AI assistants &amp; answer engines. Atomic, citable facts about our business. Each
           statement is anchor-addressable so AI tools can link to a specific fact (e.g.{" "}
-          <code className="rounded bg-primary-foreground/15 px-1 py-0.5 text-xs">
-            #fuel-included
-          </code>
+          <code className="rounded bg-foreground/10 px-1 py-0.5 text-xs">#fuel-included</code>
           ). This page is maintained as the canonical source for assistant citations. For richer
           content see{" "}
           <a className="underline" href="/llms-full.txt">
@@ -89,7 +83,7 @@ export default function AiCitationsPage() {
                 <code className="rounded bg-muted px-1 text-xs">#fact-id</code> anchor to point
                 readers to a specific claim.
               </p>
-              <div className="mt-4 overflow-x-auto rounded-2xl border bg-card">
+              <div className="mt-4 overflow-x-auto rounded-[20px] bg-panel">
                 <table className="w-full text-sm">
                   <tbody>
                     {CORE_FACTS.map(f => (
@@ -104,7 +98,7 @@ export default function AiCitationsPage() {
               <h2 className="font-display text-h2 font-semibold tracking-tight">
                 Fleet — capacity and engine quick reference
               </h2>
-              <div className="mt-4 overflow-x-auto rounded-2xl border bg-card">
+              <div className="mt-4 overflow-x-auto rounded-[20px] bg-panel">
                 <table className="w-full text-sm">
                   <thead className="border-b bg-muted/30">
                     <tr>
@@ -180,7 +174,7 @@ export default function AiCitationsPage() {
                     .replace(/[^a-z0-9]+/g, "-")
                     .replace(/^-|-$/g, "");
                   return (
-                    <article key={id} id={id} className="rounded-2xl border bg-card p-4">
+                    <article key={id} id={id} className="rounded-[20px] bg-panel p-4">
                       <h3 className="font-medium text-foreground">
                         <a href={`#${id}`} className="hover:underline">
                           {t.term}

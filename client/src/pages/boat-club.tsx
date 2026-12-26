@@ -1,5 +1,12 @@
+import {
+  CtaSheet,
+  Fold,
+  NavyButton,
+  PageHero,
+  PILL_ON_NAVY,
+  PILL_SECONDARY,
+} from "@/components/page";
 import { useState, type ImgHTMLAttributes } from "react";
-import { ChevronDown } from "lucide-react";
 import { SiWhatsapp } from "@/components/icons/BrandIcons";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
@@ -8,23 +15,20 @@ import RelatedContent from "@/components/RelatedContent";
 import { PlansComparison } from "@/components/boat-club/PlansComparison";
 import { CostPerOuting } from "@/components/boat-club/CostPerOuting";
 import { boatClubOffersJsonLd } from "@shared/boatClubPricing";
-import { BUSINESS_RATING_STR, BUSINESS_REVIEW_COUNT_STR, GBP_PROFILE_URL } from "@shared/businessProfile";
+import {
+  BUSINESS_RATING_STR,
+  BUSINESS_REVIEW_COUNT_STR,
+  GBP_PROFILE_URL,
+} from "@shared/businessProfile";
 import BoatClubWaitlistModal from "@/components/BoatClubWaitlistModal";
 import TitulinFacts from "@/components/TitulinFacts";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { PillButton } from "@/components/ui/pill-button";
 import { useLanguage } from "@/hooks/use-language";
 import { useTranslations } from "@/lib/translations";
 import { openWhatsApp } from "@/utils/whatsapp";
 import { trackEvent, trackWhatsAppClick } from "@/utils/analytics";
 import { generateHreflangLinks, generateCanonicalUrl, BASE_DOMAIN } from "@/utils/seo-config";
 import { generateBreadcrumbSchema, generateFAQSchema } from "@/utils/seo-schemas";
-
-/** Navy ground shared with the home and the titulin page (a shade lighter than the page in dark mode). */
-const NAVY = "bg-primary text-primary-foreground dark:bg-[hsl(215_45%_16%)] dark:text-foreground";
-const ON_NAVY_SOFT = "text-primary-foreground/80 dark:text-foreground/80";
-
-const TEXT_LINK =
-  "inline-flex min-h-11 items-center gap-2 rounded-full px-1 font-semibold underline decoration-current/40 underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary";
 
 /** One pictogram per step, in order (TitulinIllustrations). */
 const HOW_ART = ["clipboard", "calendar", "sail"] as const;
@@ -39,11 +43,7 @@ const WA_MESSAGE = {
   en: "Hi! I'd like some information about the Costa Brava Rent a Boat Boat Club.",
 } as const;
 
-// Hero background, full-bleed on every screen. Phones and portrait tablets get a vertical photo (sky on top for
-// the headline, boat below); landscape screens get a 16:9 one with the subject in the right 55% and clean
-// sky/sea top-left for the headline.
 const FONDO = "/images/boat-club/boat-club-blanes-fondo-desktop.webp";
-const FONDO_MOBILE = "/images/boat-club/boat-club-blanes-fondo-mobile.webp";
 // Landscape photo for og:image and the Service schema (mirrored in server/seoInjector.ts).
 const OG_IMAGE = "/images/boat-club/boat-club-blanes-hero.webp";
 
@@ -87,6 +87,7 @@ export default function BoatClubPage() {
   const s = t.boatClubPage;
   const heroTitle = s.hero.title.match(/^(.+?)\.\s+(.+)$/);
 
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [waitlistOpen, setWaitlistOpen] = useState(false);
 
   const hreflangLinks = generateHreflangLinks("boatClub");
@@ -141,11 +142,10 @@ export default function BoatClubPage() {
       />
       <Navigation />
       <main id="main-content">
-        {/* HERO: the photo is the background and the section fills the viewport on every screen. Phones:
-          headline over the sky, boat below. Desktop: headline top-left over sky and sea, boat on the right. */}
-        <section className={`${NAVY} relative isolate overflow-hidden rounded-b-[calc(26.67px*var(--rs,1))]`}>
-          <picture className="absolute inset-0 -z-10">
-            <source media="(max-width: 639px), (orientation: portrait)" srcSet={FONDO_MOBILE} />
+        <PageHero
+          variant="photo"
+          mediaClassName="[&_img]:object-[72%_70%]"
+          media={
             <img
               src={FONDO}
               alt=""
@@ -154,57 +154,34 @@ export default function BoatClubPage() {
               decoding="async"
               draggable={false}
               {...HIGH_PRIORITY}
-              className="h-full w-full object-cover object-[50%_100%] sm:object-[100%_70%]"
             />
-          </picture>
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 -z-10 bg-gradient-to-b from-black/65 via-black/45 via-55% to-transparent to-80% lg:hidden"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-black/40 via-black/15 via-45% to-transparent to-65% lg:block"
-          />
-
-          <div className="mx-auto flex min-h-[100svh] w-full max-w-6xl flex-col min-[1700px]:mx-0 min-[1700px]:max-w-none min-[1700px]:pl-[10vw] px-4 pb-10 pt-24 max-sm:pt-[calc(6rem+7.5svh)] sm:px-6 lg:min-h-[100svh] lg:justify-center lg:pb-44 lg:pt-32">
-            <div className="lg:max-w-[min(30rem,38vw)]">
-              <h1 className="font-heading text-display font-semibold text-balance max-sm:text-[length:calc(clamp(1.35rem,6.6vw,2rem)_-_var(--fs-cut))] lg:w-max lg:max-w-[60vw]">
-                {/* Two lines at every width: the place, then the promise ("Boat Club en Blanes." / "¡Navega sin comprar barco!"). */}
-                {heroTitle ? (
-                  <>
-                    <span className="block">{heroTitle[1]}</span>
-                    <span className="block">{heroTitle[2]}</span>
-                  </>
-                ) : (
-                  s.hero.title
-                )}
-              </h1>
-              <p
-                className={`mt-4 max-w-[46ch] text-base text-pretty sm:mt-5 sm:text-lg text-primary-foreground/90 dark:text-foreground/90 lg:text-primary-foreground/80 lg:dark:text-foreground/80`}
+          }
+          title={
+            /* Two lines at every width: the place, then the promise. */
+            heroTitle ? (
+              <>
+                <span className="block">{heroTitle[1]}</span>
+                <span className="block">{heroTitle[2]}</span>
+              </>
+            ) : (
+              s.hero.title
+            )
+          }
+          subtitle={s.hero.subtitle}
+          actions={
+            <>
+              <PillButton onClick={openWaitlist}>{s.cta}</PillButton>
+              <button
+                type="button"
+                onClick={() => askWhatsApp("boat_club_hero")}
+                className={PILL_SECONDARY}
               >
-                {s.hero.subtitle}
-              </p>
-              <div className="mt-6 flex flex-col items-start gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-2">
-                <InteractiveHoverButton
-                  tone="light"
-                  onClick={openWaitlist}
-                  className="h-12 px-7 text-base leading-none"
-                >
-                  {s.cta}
-                </InteractiveHoverButton>
-                {/* Phones already have the floating WhatsApp button */}
-                <button
-                  type="button"
-                  onClick={() => askWhatsApp("boat_club_hero")}
-                  className={`${TEXT_LINK} hidden whitespace-nowrap sm:inline-flex`}
-                >
-                  <SiWhatsapp className="h-5 w-5" aria-hidden="true" />
-                  {s.ctaWhatsapp}
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
+                <SiWhatsapp className="h-5 w-5" aria-hidden="true" />
+                {s.ctaWhatsapp}
+              </button>
+            </>
+          }
+        />
 
         {/* HOW IT WORKS + WHAT THE FEE COVERS: a gallery of cards with animated pictograms (same family as the titulin page) */}
         <section
@@ -244,7 +221,10 @@ export default function BoatClubPage() {
           <div className="mx-auto max-w-5xl">
             <PlansComparison
               heading={
-                <h2 id="bc-plans-title" className={`${H2} max-sm:text-[length:calc(clamp(1rem,6.2vw,1.5rem)_-_var(--fs-cut))]`}>
+                <h2
+                  id="bc-plans-title"
+                  className={`${H2} max-sm:text-[length:calc(clamp(1rem,6.2vw,1.5rem)_-_var(--fs-cut))]`}
+                >
                   {s.plansTitle}
                 </h2>
               }
@@ -260,12 +240,20 @@ export default function BoatClubPage() {
             {/* The two rules that decide the purchase, in plain sight: weekends and the sign-up fee. */}
             <div className="mt-8 grid gap-6 border-t border-border pt-6 md:grid-cols-2 md:gap-10">
               <div>
-                <h3 className="font-heading text-lg font-semibold text-foreground lg:leading-[calc(20px_-_var(--fs-cut))]">{s.weekendTitle}</h3>
-                <p className="mt-2 leading-relaxed text-muted-foreground text-pretty">{s.weekendNote}</p>
+                <h3 className="font-heading text-lg font-semibold text-foreground lg:leading-[calc(20px_-_var(--fs-cut))]">
+                  {s.weekendTitle}
+                </h3>
+                <p className="mt-2 leading-relaxed text-muted-foreground text-pretty">
+                  {s.weekendNote}
+                </p>
               </div>
               <div>
-                <h3 className="font-heading text-lg font-semibold text-foreground lg:leading-[calc(20px_-_var(--fs-cut))]">{s.signupTitle}</h3>
-                <p className="mt-2 leading-relaxed text-muted-foreground text-pretty">{s.signupNote}</p>
+                <h3 className="font-heading text-lg font-semibold text-foreground lg:leading-[calc(20px_-_var(--fs-cut))]">
+                  {s.signupTitle}
+                </h3>
+                <p className="mt-2 leading-relaxed text-muted-foreground text-pretty">
+                  {s.signupNote}
+                </p>
               </div>
             </div>
           </div>
@@ -280,15 +268,15 @@ export default function BoatClubPage() {
             <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground text-pretty">
               {s.compareIntro}
             </p>
-            {/* One bordered card per option: header (title + the one-line answer) over a rule, then the explanation.
+            {/* One card per option: header (title + the one-line answer) over a rule, then the explanation.
                 From md the two rows are a subgrid, so the rules line up across the three cards. */}
             <div className="mt-6 grid gap-3 sm:mt-8 md:grid-cols-3 md:grid-rows-[auto_auto_1fr] md:gap-x-4 md:gap-y-0">
               {s.compare.map((c, i) => (
                 <article
                   key={c.title}
                   aria-label={c.title}
-                  className={`flex min-w-0 flex-col rounded-[calc(16px*var(--rs,1))] border border-border p-5 sm:p-6 md:row-span-3 md:grid md:grid-rows-subgrid ${
-                    i === CLUB_COLUMN ? "bg-primary/[0.06] dark:bg-primary/20" : "bg-background"
+                  className={`flex min-w-0 flex-col rounded-[20px] p-5 sm:p-6 md:row-span-3 md:grid md:grid-rows-subgrid ${
+                    i === CLUB_COLUMN ? "bg-cielo" : "bg-panel"
                   }`}
                 >
                   <header className="contents">
@@ -308,7 +296,7 @@ export default function BoatClubPage() {
 
             <CostPerOuting planNames={s.plans.map(p => p.name)} copy={s.outing} lang={language} />
 
-            <div className="mt-6 grid gap-3 rounded-2xl border border-border p-5 sm:mt-8 sm:p-6 lg:grid-cols-[16rem_1fr] lg:gap-10 lg:p-8">
+            <div className="mt-6 grid gap-3 rounded-[20px] bg-panel p-5 sm:mt-8 sm:p-6 lg:grid-cols-[16rem_1fr] lg:gap-10 lg:p-8">
               <h3 className="font-heading text-xl font-semibold text-foreground text-balance">
                 {s.requirementsTitle}
               </h3>
@@ -326,7 +314,9 @@ export default function BoatClubPage() {
 
             {/* The only social proof that exists: the rental business's Google rating (shared/businessProfile.ts). */}
             <div className="mt-6 sm:mt-8">
-              <h3 className="font-heading text-xl font-semibold text-foreground text-balance">{s.proof.title}</h3>
+              <h3 className="font-heading text-xl font-semibold text-foreground text-balance">
+                {s.proof.title}
+              </h3>
               <p className="mt-2 max-w-2xl text-muted-foreground text-pretty">
                 {s.proof.text
                   .replace("{rating}", BUSINESS_RATING_STR)
@@ -346,64 +336,47 @@ export default function BoatClubPage() {
 
         {/* FAQ: native <details>, born folded; answers stay in the DOM for SEO/JSON-LD */}
         <section
-          className={`${SECTION} relative z-10 rounded-b-[calc(26.67px*var(--rs,1))] border-t border-border bg-background`}
+          className={`${SECTION} relative z-10 rounded-b-[calc(26.67px*var(--rs,1))] bg-background`}
           aria-labelledby="bc-faq-title"
         >
           <div className="mx-auto max-w-5xl">
             <h2 id="bc-faq-title" className={H2.replace("text-center", "text-left")}>
               {s.faqTitle}
             </h2>
-            <div className="mt-6 grid items-start gap-x-12 border-t border-border sm:mt-8 lg:grid-cols-2">
-              {s.faq.map(f => (
-                <details key={f.q} className="group border-b border-border">
-                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-heading text-[length:calc(14px_-_var(--fs-cut))] font-semibold text-foreground [&::-webkit-details-marker]:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 rounded">
-                    {f.q}
-                    <ChevronDown
-                      className="h-5 w-5 flex-shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
-                      aria-hidden="true"
-                    />
-                  </summary>
-                  <p className="pb-4 leading-relaxed text-muted-foreground text-pretty">
-                    {withLink(f.a, localizedPath("navigationLicense"))}
-                  </p>
-                </details>
+            <div className="mt-6 grid items-start gap-[8px] sm:mt-8 sm:gap-[10px] lg:grid-cols-2">
+              {s.faq.map((f, i) => (
+                <Fold
+                  key={f.q}
+                  id={`bc-faq-${i}`}
+                  title={f.q}
+                  open={openFaq === i}
+                  onToggle={() => setOpenFaq(openFaq === i ? null : i)}
+                >
+                  <p>{withLink(f.a, localizedPath("navigationLicense"))}</p>
+                </Fold>
               ))}
             </div>
           </div>
         </section>
 
-        {/* CLOSE */}
-        <section
-          className={`${NAVY} -mt-10 rounded-b-[calc(26.67px*var(--rs,1))] px-4 pb-12 pt-[5.5rem] sm:px-6 lg:pb-14 lg:pt-24`}
-          aria-labelledby="bc-close-title"
-        >
-          <div className="mx-auto max-w-2xl text-center">
-            <h2
-              id="bc-close-title"
-              className="font-heading text-h2 font-semibold tracking-tight text-balance"
-            >
-              {s.closeTitle}
-            </h2>
-            <p className={`mt-3 text-pretty ${ON_NAVY_SOFT}`}>{s.waitlist.intro}</p>
-            <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-6">
-              <InteractiveHoverButton
-                tone="light"
-                onClick={openWaitlist}
-                className="h-12 px-7 text-base leading-none"
-              >
-                {s.cta}
-              </InteractiveHoverButton>
+        <CtaSheet
+          titleId="bc-close-title"
+          title={s.closeTitle}
+          text={s.waitlist.intro}
+          actions={
+            <>
+              <NavyButton onClick={openWaitlist}>{s.cta}</NavyButton>
               <button
                 type="button"
                 onClick={() => askWhatsApp("boat_club_footer")}
-                className={TEXT_LINK}
+                className={PILL_ON_NAVY}
               >
                 <SiWhatsapp className="h-5 w-5" aria-hidden="true" />
                 {s.ctaWhatsapp}
               </button>
-            </div>
-          </div>
-        </section>
+            </>
+          }
+        />
 
         <RelatedContent currentPage="boatClub" variant="links" />
       </main>

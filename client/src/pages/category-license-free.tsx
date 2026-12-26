@@ -1,18 +1,19 @@
 import { Users, Gauge } from "lucide-react";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { PillButton } from "@/components/ui/pill-button";
 import {
   Callout,
   CheckPanel,
+  CtaSheet,
   DefList,
   FaqSheet,
   H2,
   LeadFacts,
-  PILL_LINK,
   PageHero,
+  PageShell,
+  PILL_LINK,
   Rise,
   Sheet,
   StepList,
-  PageShell,
 } from "@/components/page";
 import RelatedContent from "@/components/RelatedContent";
 import { SEO } from "@/components/SEO";
@@ -333,12 +334,15 @@ export default function CategoryLicenseFreePage() {
     >
       {/* HERO: navy sheet, facts as one ruled strip (no loose pills) */}
       <PageHero
-        variant="navy"
-        size="display"
+        variant="panel"
+        actions={
+          <PillButton href={localizedPath("categoryLicensed")}>
+            {t.breadcrumbs.categoryLicensed}
+          </PillButton>
+        }
         title={heroTitle}
         subtitle={heroDescription}
         facts={[badgeLicense, ...(postEra ? [] : [clf.badgePower, clf.badgeCapacity])]}
-        next={postEra ? "muted" : "background"}
       />
 
       {postEra && (
@@ -408,7 +412,7 @@ export default function CategoryLicenseFreePage() {
                 ]}
               />
               {clf.synonymsTitle && (
-                <div className="mt-6 rounded-2xl border border-border bg-background p-5">
+                <div className="mt-6 rounded-[16px] bg-foreground/[0.05] p-5">
                   <h3 className="font-heading text-base font-semibold text-foreground">
                     {clf.synonymsTitle}
                   </h3>
@@ -509,7 +513,7 @@ export default function CategoryLicenseFreePage() {
                 <a
                   key={boat.id}
                   href={localizedPath("boatDetail", boat.id)}
-                  className="block rounded-2xl border border-border bg-card p-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta sm:p-6 [@media(hover:hover)]:hover:border-foreground/40"
+                  className="block rounded-[20px] bg-panel p-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta sm:p-6 [@media(hover:hover)]:hover:border-foreground/40"
                 >
                   <div className="flex items-baseline justify-between gap-3">
                     <h3 className="font-heading text-lg font-semibold tracking-tight text-foreground sm:text-xl">
@@ -556,10 +560,7 @@ export default function CategoryLicenseFreePage() {
               </h2>
               <LeadFacts text={clf.comparisonIntro} />
             </Rise>
-            <Rise
-              delay={0.1}
-              className="mt-10 overflow-hidden rounded-2xl border border-border bg-card"
-            >
+            <Rise delay={0.1} className="mt-10 overflow-hidden rounded-[20px] bg-panel">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
@@ -623,10 +624,7 @@ export default function CategoryLicenseFreePage() {
               </h2>
               <LeadFacts text={clf.vsMarketplacesIntro} />
             </Rise>
-            <Rise
-              delay={0.1}
-              className="mt-10 overflow-hidden rounded-2xl border border-border bg-card"
-            >
+            <Rise delay={0.1} className="mt-10 overflow-hidden rounded-[20px] bg-panel">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
@@ -779,7 +777,7 @@ export default function CategoryLicenseFreePage() {
             </Rise>
             <Rise delay={0.1}>
               <StepList steps={howToSteps} />
-              <dl className="mt-4 grid overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-2">
+              <dl className="mt-4 grid overflow-hidden rounded-[20px] bg-panel sm:grid-cols-2">
                 <div className="border-b border-border px-5 py-4 sm:border-b-0 sm:border-r">
                   <dt className="text-sm text-muted-foreground">{clf.howToDurationLabel}</dt>
                   <dd className="mt-1 font-heading text-base font-semibold text-foreground">
@@ -806,7 +804,7 @@ export default function CategoryLicenseFreePage() {
         <Sheet
           pad="none"
           tone="muted"
-          next="navy"
+          next="background"
           className="py-12 sm:py-14"
           aria-labelledby="license-free-links-title"
         >
@@ -844,24 +842,23 @@ export default function CategoryLicenseFreePage() {
 
       {/* CTA: licence-free booking CTA is gone from 2026-10-01; the notice above links to the licensed boats. */}
       {!postEra && (
-        <Sheet tone="navy" next="muted" aria-labelledby="license-free-cta-title">
-          <Rise className="container mx-auto max-w-3xl px-4 text-center">
-            <h2 id="license-free-cta-title" className={H2}>
-              {clf.ctaTitle}
-            </h2>
-            <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-primary-foreground/85 text-pretty sm:text-lg dark:text-foreground/85">
-              {clf.ctaDescription}
-            </p>
-            <InteractiveHoverButton
-              tone="light"
-              onClick={handleBookingWhatsApp}
-              className="mt-8 min-h-12 px-8 text-base"
-              data-testid="button-whatsapp-license-free"
-            >
-              {ctaButton}
-            </InteractiveHoverButton>
-          </Rise>
-        </Sheet>
+        <CtaSheet
+          next="muted"
+          titleId="license-free-cta-title"
+          title={clf.ctaTitle}
+          text={clf.ctaDescription}
+          actions={
+            <>
+              <PillButton
+                tone="light"
+                onClick={handleBookingWhatsApp}
+                data-testid="button-whatsapp-license-free"
+              >
+                {ctaButton}
+              </PillButton>
+            </>
+          }
+        />
       )}
 
       <RelatedContent currentPage="categoryLicenseFree" />

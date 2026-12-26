@@ -1,4 +1,4 @@
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { PillButton } from "@/components/ui/pill-button";
 import { Sheet } from "@/components/page";
 import { useLanguage } from "@/hooks/use-language";
 import { useTranslations } from "@/lib/translations";
@@ -36,14 +36,9 @@ export default function GuaranteesSection() {
         {g.heroSubtitle}
       </p>
       <div className="mt-8 flex justify-center">
-        <InteractiveHoverButton
-          tone="dark"
-          href={localizedPath("garantias")}
-          data-testid="home-garantias-link"
-          className="min-h-12 px-7 text-base"
-        >
+        <PillButton tone="dark" href={localizedPath("garantias")} data-testid="home-garantias-link">
           {t.booking.coveragesMoreInfo}
-        </InteractiveHoverButton>
+        </PillButton>
       </div>
     </Sheet>
   );

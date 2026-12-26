@@ -1,6 +1,6 @@
 import { ArrowRight, ShieldCheck, Fuel, Clock, Users } from "lucide-react";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
-import { H2, Sheet, Rise, LeadText, PageHero, FaqSheet, PageShell } from "@/components/page";
+import { PillButton } from "@/components/ui/pill-button";
+import { FaqSheet, H2, LeadText, PageHero, PageShell, Rise, Sheet } from "@/components/page";
 import { FoldGroup } from "@/components/FoldGroup";
 import { SEO } from "@/components/SEO";
 import ReviewsSection from "@/components/ReviewsSection";
@@ -114,7 +114,6 @@ export default function JetSkiBlanesHub() {
           browser chrome doesn't push the bottom of the gradient off screen. */}
       <PageHero
         variant="photo"
-        minHeight="sm:min-h-[100svh]"
         media={
           <picture>
             <source type="image/avif" srcSet={heroSrcSetAvif} sizes="100vw" />
@@ -133,13 +132,9 @@ export default function JetSkiBlanesHub() {
         title={h?.hero?.title}
         subtitle={h?.hero?.subtitle}
         actions={
-          <InteractiveHoverButton
-            tone="dark"
-            href="#experiencias"
-            className="min-h-12 w-full px-9 text-base sm:w-auto"
-          >
+          <PillButton tone="dark" href="#experiencias">
             {h?.hero?.cta || "Ver experiencias"}
-          </InteractiveHoverButton>
+          </PillButton>
         }
       />
 
@@ -159,7 +154,7 @@ export default function JetSkiBlanesHub() {
             <Rise key={c.id} className="flex">
               <a
                 href={c.href}
-                className="group flex w-full flex-row overflow-hidden rounded-2xl sm:flex-col border border-border bg-card transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 motion-reduce:transition-none [@media(hover:hover)]:hover:border-foreground/30"
+                className="group flex w-full flex-row overflow-hidden rounded-[20px] bg-panel sm:flex-col transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 motion-reduce:transition-none [@media(hover:hover)]:hover:border-foreground/30"
               >
                 <div className="relative w-28 shrink-0 overflow-hidden sm:aspect-[16/11] sm:w-full">
                   <img
@@ -200,7 +195,7 @@ export default function JetSkiBlanesHub() {
         </div>
 
         {/* Quiet facts, all real, as one ruled strip */}
-        <ul className="mx-auto mt-10 grid max-w-3xl grid-cols-2 overflow-hidden rounded-2xl border border-border bg-card text-sm text-muted-foreground sm:grid-cols-4 sm:divide-x sm:divide-border [&>li:nth-child(n+3)]:border-t [&>li:nth-child(n+3)]:border-border sm:[&>li:nth-child(n+3)]:border-t-0 [&>li:nth-child(even)]:border-l [&>li:nth-child(even)]:border-border sm:[&>li:nth-child(even)]:border-l-0">
+        <ul className="mx-auto mt-10 grid max-w-3xl grid-cols-2 overflow-hidden rounded-[20px] bg-panel text-sm text-muted-foreground sm:grid-cols-4 sm:divide-x sm:divide-border [&>li:nth-child(n+3)]:border-t [&>li:nth-child(n+3)]:border-border sm:[&>li:nth-child(n+3)]:border-t-0 [&>li:nth-child(even)]:border-l [&>li:nth-child(even)]:border-border sm:[&>li:nth-child(even)]:border-l-0">
           <li className="flex items-center justify-center gap-2 px-3 py-3.5">
             <ShieldCheck className="h-4 w-4 text-success" />
             {t.boats?.withoutLicense || "Sin licencia"}
@@ -228,7 +223,7 @@ export default function JetSkiBlanesHub() {
         <div className="mt-10 grid items-start gap-6 lg:grid-cols-3">
           {pricedProducts.map(p => (
             <Rise key={p.id}>
-              <div className="overflow-hidden rounded-2xl border border-border bg-card">
+              <div className="overflow-hidden rounded-[20px] bg-panel">
                 <h3 className="border-b border-border">
                   <a
                     href={p.href}

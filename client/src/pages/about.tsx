@@ -1,16 +1,17 @@
 import { Clock, Globe, Mail, MapPin, Phone } from "lucide-react";
 import CoastrentOfficeNote from "@/components/CoastrentOfficeNote";
 import { SEO } from "@/components/SEO";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { PillButton } from "@/components/ui/pill-button";
 import {
+  CtaSheet,
   Fold,
   H2,
-  ON_NAVY_SOFT,
   PageHero,
+  PageShell,
+  PILL_ON_NAVY,
   Rise,
   Sheet,
   splitSentences,
-  PageShell,
 } from "@/components/page";
 import { generateBreadcrumbSchema, generateCanonicalUrl } from "@/utils/seo-config";
 import { useLanguage } from "@/hooks/use-language";
@@ -26,7 +27,6 @@ import {
 } from "@shared/businessProfile";
 
 import { aboutCopy as t, aboutCopyPostEra as tPostEra } from "@/data/aboutCopy";
-
 
 // ---------------------------------------------------------------------------
 // "Why choose us" items — language-independent structure, text from translations
@@ -238,8 +238,6 @@ export default function AboutPage() {
     { icon: Clock, text: txt.locationSeason },
     { icon: Clock, text: txt.locationHours },
   ];
-  const pill =
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 motion-reduce:transition-none";
 
   return (
     <PageShell
@@ -253,12 +251,10 @@ export default function AboutPage() {
       }
     >
       <PageHero
-        variant="navy"
-        size="h1"
-        as="header"
+        variant="panel"
         title={txt.heroHeading}
         subtitle={txt.heroSubheading}
-        next="background"
+        actions={<PillButton href={localizedPath("home") + "#fleet"}>{txt.ctaFleet}</PillButton>}
       />
 
       {/* WHO WE ARE: first sentence is the lead, the rest are loose facts with rules */}
@@ -342,7 +338,7 @@ export default function AboutPage() {
       </Sheet>
 
       {/* LOCATION */}
-      <Sheet tone="background" next="navy">
+      <Sheet tone="background" next="background">
         <div className="container mx-auto grid max-w-6xl gap-10 px-4 md:grid-cols-2 md:gap-16">
           <Rise>
             <h2 className={H2}>{txt.locationTitle}</h2>
@@ -361,7 +357,7 @@ export default function AboutPage() {
             </ul>
           </Rise>
           <Rise delay={0.1}>
-            <ul className="overflow-hidden rounded-2xl border border-border bg-card">
+            <ul className="overflow-hidden rounded-[20px] bg-panel">
               {placeRows.map(row => (
                 <li
                   key={row.text}
@@ -385,7 +381,7 @@ export default function AboutPage() {
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground text-pretty sm:text-lg">
               {txt.contactP1}
             </p>
-            <div className="mt-8 grid overflow-hidden rounded-2xl border border-border bg-background sm:grid-cols-2">
+            <div className="mt-8 grid overflow-hidden rounded-[20px] bg-panel sm:grid-cols-2">
               <div className="flex items-center gap-3 border-b border-border p-5 sm:border-b-0 sm:border-r">
                 <Phone className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <div>
@@ -425,31 +421,21 @@ export default function AboutPage() {
       </Sheet>
 
       {/* CTA: closes over the footer colour */}
-      <Sheet tone="navy" next="footer">
-        <Rise className="container mx-auto max-w-4xl px-4 text-center">
-          <h2 className={H2}>{txt.ctaHeading}</h2>
-          <p
-            className={`mx-auto mt-5 max-w-2xl text-base leading-relaxed text-pretty sm:text-lg ${ON_NAVY_SOFT}`}
-          >
-            {txt.ctaText}
-          </p>
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <InteractiveHoverButton
-              tone="light"
-              onClick={handleBookingWhatsApp}
-              className="min-h-12 px-8 text-base"
-            >
+      <CtaSheet
+        next="footer"
+        title={txt.ctaHeading}
+        text={txt.ctaText}
+        actions={
+          <>
+            <PillButton tone="light" onClick={handleBookingWhatsApp}>
               {txt.ctaWhatsApp}
-            </InteractiveHoverButton>
-            <a
-              href={localizedPath("home") + "#fleet"}
-              className={`${pill} min-h-12 border-primary-foreground/50 px-6 text-base text-primary-foreground hover:bg-primary-foreground/10 dark:border-foreground/40 dark:text-foreground dark:hover:bg-foreground/10`}
-            >
+            </PillButton>
+            <a href={localizedPath("home") + "#fleet"} className={PILL_ON_NAVY}>
               {txt.ctaFleet}
             </a>
-          </div>
-        </Rise>
-      </Sheet>
+          </>
+        }
+      />
     </PageShell>
   );
 }

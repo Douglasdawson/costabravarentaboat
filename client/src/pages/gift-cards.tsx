@@ -8,16 +8,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Check } from "lucide-react";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { PillButton } from "@/components/ui/pill-button";
 import {
+  CtaSheet,
   Fold,
   H2,
-  ON_NAVY_SOFT,
   PageHero,
+  PageShell,
   Rise,
   Sheet,
   splitSentences,
-  PageShell,
 } from "@/components/page";
 import { SEO } from "@/components/SEO";
 import { useToast } from "@/hooks/use-toast";
@@ -183,7 +183,7 @@ export default function GiftCardsPage() {
         <>
           <div className="py-16 sm:py-20 bg-background">
             <div className="max-w-md mx-auto px-4">
-              <div className="rounded-2xl border border-border bg-muted p-8 text-center">
+              <div className="rounded-[20px] bg-panel p-8 text-center">
                 <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-success/10 text-success">
                   <Check className="h-6 w-6" aria-hidden="true" />
                 </div>
@@ -252,15 +252,17 @@ export default function GiftCardsPage() {
     >
       <>
         <PageHero
-          variant="navy"
-          size="h1"
-          as="header"
+          variant="panel"
+          actions={
+            <PillButton href="#importe">
+              {t.giftCards?.buy || "Solicitar tarjeta regalo"}
+            </PillButton>
+          }
           title={t.giftCards?.title || "Tarjetas Regalo"}
           subtitle={
             t.giftCards?.subtitle ||
             "Regala una experiencia inolvidable en barco por la Costa Brava"
           }
-          next="background"
         />
 
         {/* INTRO: first sentence is the lead, the rest are loose facts with rules */}
@@ -312,10 +314,10 @@ export default function GiftCardsPage() {
         </Sheet>
 
         {/* FORM */}
-        <Sheet tone="muted" next="background">
+        <Sheet id="importe" tone="muted" next="background" className="!scroll-mt-16">
           <div className="container mx-auto max-w-2xl px-4">
             {/* Amount Selection */}
-            <div className="mb-6 rounded-2xl border border-border bg-background p-6 sm:p-8">
+            <div className="mb-6 rounded-[20px] bg-panel p-6 sm:p-8">
               <h3 className="mb-4 font-heading text-lg font-semibold tracking-tight">
                 {t.giftCards?.selectAmount || "Selecciona el importe"}
               </h3>
@@ -357,7 +359,7 @@ export default function GiftCardsPage() {
             </div>
 
             {/* Purchaser & Recipient Info */}
-            <div className="mb-6 rounded-2xl border border-border bg-background p-6 sm:p-8">
+            <div className="mb-6 rounded-[20px] bg-panel p-6 sm:p-8">
               <h3 className="mb-4 font-heading text-lg font-semibold tracking-tight">
                 {t.giftCards?.details || "Datos de compra"}
               </h3>
@@ -423,7 +425,7 @@ export default function GiftCardsPage() {
             </div>
 
             {/* Summary & Purchase */}
-            <div className="rounded-2xl border border-border bg-background p-6 sm:p-8">
+            <div className="rounded-[20px] bg-panel p-6 sm:p-8">
               <div className="mb-4 flex items-center justify-between">
                 <div>
                   <p className="text-sm text-muted-foreground">{t.giftCards?.total || "Total"}</p>
@@ -454,7 +456,7 @@ export default function GiftCardsPage() {
         </Sheet>
 
         {/* FAQ: folded, answers stay in the DOM */}
-        <Sheet tone="background" next="navy">
+        <Sheet tone="background" next="background">
           <div className="container mx-auto max-w-2xl px-4">
             <Rise>
               <h2 className={H2}>
@@ -478,26 +480,24 @@ export default function GiftCardsPage() {
         </Sheet>
 
         {/* CTA: closes over the footer colour */}
-        <Sheet tone="navy" next="footer">
-          <Rise className="container mx-auto max-w-4xl px-4 text-center">
-            <h2 className={H2}>{t.giftCards?.ctaTitle || "El mar siempre es el mejor regalo"}</h2>
-            <p
-              className={`mx-auto mt-5 max-w-2xl text-base leading-relaxed text-pretty sm:text-lg ${ON_NAVY_SOFT}`}
-            >
-              {t.giftCards?.ctaSubtitle ||
-                "Sorprende a alguien especial con una experiencia inolvidable navegando por las calas de la Costa Brava."}
-            </p>
-            <div className="mt-8 flex justify-center">
-              <InteractiveHoverButton
+        <CtaSheet
+          next="footer"
+          title={t.giftCards?.ctaTitle || "El mar siempre es el mejor regalo"}
+          text={
+            t.giftCards?.ctaSubtitle ||
+            "Sorprende a alguien especial con una experiencia inolvidable navegando por las calas de la Costa Brava."
+          }
+          actions={
+            <>
+              <PillButton
                 tone="light"
                 onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                className="min-h-12 px-8 text-base"
               >
                 {t.giftCards?.buy || "Solicitar tarjeta regalo"}
-              </InteractiveHoverButton>
-            </div>
-          </Rise>
-        </Sheet>
+              </PillButton>
+            </>
+          }
+        />
       </>
     </PageShell>
   );

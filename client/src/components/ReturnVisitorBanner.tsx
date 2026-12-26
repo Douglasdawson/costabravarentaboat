@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { ArrowRight, X } from "lucide-react";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { PillButton } from "@/components/ui/pill-button";
 import { useLanguage } from "@/hooks/use-language";
 import { useTranslations } from "@/lib/translations";
 import {
@@ -123,14 +123,14 @@ export function ReturnVisitorBanner() {
         </a>
         {/* sm+: text on the left, labelled button on the right. */}
         <div className="hidden min-w-0 flex-1 items-center gap-3 pl-1 sm:flex">{info}</div>
-        <InteractiveHoverButton
+        <PillButton
           tone="light"
           href={boatDetailPath}
           onClick={handleClick}
-          className="hidden shrink-0 px-5 sm:inline-flex"
+          className="hidden shrink-0 sm:inline-flex"
         >
           {label}
-        </InteractiveHoverButton>
+        </PillButton>
         <button
           onClick={handleClose}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-primary-foreground/75 transition-colors hover:text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-foreground dark:text-foreground/75 dark:hover:text-foreground"

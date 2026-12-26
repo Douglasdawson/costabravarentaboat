@@ -117,7 +117,7 @@ export default function BoatQuickView({
             >
               <motion.div
                 data-testid={`quickview-${id}`}
-                className="fixed inset-3 z-50 m-auto flex h-fit max-h-[calc(100dvh-1.5rem)] max-w-4xl flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground focus:outline-none md:inset-6 md:h-fit md:max-h-[calc(100dvh-3rem)] md:flex-row"
+                className="fixed inset-3 z-50 m-auto flex h-fit max-h-[calc(100dvh-1.5rem)] max-w-4xl flex-col overflow-hidden rounded-[20px] bg-panel text-card-foreground focus:outline-none md:inset-6 md:h-fit md:max-h-[calc(100dvh-3rem)] md:flex-row"
                 initial={{ opacity: 0, y: reduced ? 0 : 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: reduced ? 0 : 8 }}

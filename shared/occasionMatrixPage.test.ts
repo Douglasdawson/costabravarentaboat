@@ -35,13 +35,13 @@ describe("occasionMatrixPage", () => {
     }
   });
 
-  it("recommends unlicensed boats for Blanes, licensed boats for far locations", () => {
+  it("recommends licensed boats everywhere once licence-free rental has ended", () => {
     const blanes = resolveMatrixCombo({ occasion: OCCASIONS.snorkel, locationKey: "locationBlanes" })!;
     const tossa = resolveMatrixCombo({ occasion: OCCASIONS.snorkel, locationKey: "locationTossa" })!;
     expect(blanes.reachableUnlicensed).toBe(true);
     expect(tossa.reachableUnlicensed).toBe(false);
-    // Far location must NOT recommend the unlicensed snorkel boats.
-    expect(blanes.boats.map((b) => b.id)).toContain("solar-450");
+    expect(blanes.boats.map((b) => b.id)).toContain("pacific-craft-625");
+    expect(blanes.boats.map((b) => b.id)).not.toContain("solar-450");
     expect(tossa.boats.map((b) => b.id)).toContain("pacific-craft-625");
     expect(tossa.boats.map((b) => b.id)).not.toContain("solar-450");
   });

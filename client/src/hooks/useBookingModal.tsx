@@ -34,7 +34,9 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
     if (boatId) {
       try {
         sessionStorage.setItem("cbrb_bookingStarted", boatId);
-      } catch { /* sessionStorage unavailable */ }
+      } catch {
+        /* sessionStorage unavailable */
+      }
     }
   }, []);
 
@@ -49,18 +51,21 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
   // already stable via useCallback, so this only changes when isOpen flips.
   const contextValue = useMemo(
     () => ({ isOpen, openBookingModal, closeBookingModal }),
-    [isOpen, openBookingModal, closeBookingModal],
+    [isOpen, openBookingModal, closeBookingModal]
   );
 
   return (
     <BookingModalContext.Provider value={contextValue}>
       {children}
 
-      <Dialog open={isOpen} onOpenChange={(open) => {
-        if (!open) {
-          closeBookingModal();
-        }
-      }}>
+      <Dialog
+        open={isOpen}
+        onOpenChange={open => {
+          if (!open) {
+            closeBookingModal();
+          }
+        }}
+      >
         <DialogPortal>
           <DialogOverlay />
           {/* Floating card, same pattern as BoatQuickView: margin all around and rounded
@@ -76,7 +81,7 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
               (e.currentTarget as HTMLElement).focus();
             }}
             className={cn(
-              "booking-modal fixed z-50 m-auto flex flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground focus:outline-none",
+              "booking-modal fixed z-50 m-auto flex flex-col overflow-hidden rounded-[20px] bg-panel text-card-foreground focus:outline-none",
               "top-[max(0.75rem,env(safe-area-inset-top))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] md:inset-6",
               "h-[min(56rem,calc(100dvh-1.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] md:h-[min(56rem,calc(100dvh-3rem))]",
               "max-w-none md:max-w-4xl"
@@ -84,15 +89,17 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
           >
             <DialogTitle className="sr-only">{t.booking.title}</DialogTitle>
             <DialogDescription className="sr-only">{t.booking.modalSubtitle}</DialogDescription>
-            <Suspense fallback={
-              <div className="flex flex-col gap-4 p-6 sm:p-8 animate-pulse" aria-hidden="true">
-                <div className="h-1.5 w-full rounded-full bg-muted" />
-                <div className="h-5 w-32 rounded bg-muted" />
-                <div className="h-32 w-full rounded-2xl bg-muted/60 mt-4" />
-                <div className="h-24 w-full rounded-2xl bg-muted/60" />
-                <div className="h-24 w-full rounded-2xl bg-muted/60" />
-              </div>
-            }>
+            <Suspense
+              fallback={
+                <div className="flex flex-col gap-4 p-6 sm:p-8 animate-pulse" aria-hidden="true">
+                  <div className="h-1.5 w-full rounded-full bg-muted" />
+                  <div className="h-5 w-32 rounded bg-muted" />
+                  <div className="h-32 w-full rounded-2xl bg-muted/60 mt-4" />
+                  <div className="h-24 w-full rounded-2xl bg-muted/60" />
+                  <div className="h-24 w-full rounded-2xl bg-muted/60" />
+                </div>
+              }
+            >
               <BookingFormWidget
                 preSelectedBoatId={selectedBoatId}
                 prefillDate={prefillData?.date}

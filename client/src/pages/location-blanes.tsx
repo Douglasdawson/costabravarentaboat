@@ -19,11 +19,11 @@ import {
   FaqSheet,
   H2,
   Lead,
+  PageShell,
   Rise,
   Sheet,
   SheetWrap,
   TONE_BG,
-  PageShell,
 } from "@/components/page";
 import { FoldPanel, LocationCta, LocationHero } from "@/components/location/LocationSections";
 import RelatedLocationsSection from "@/components/RelatedLocationsSection";
@@ -184,7 +184,7 @@ export default function LocationBlanesPage() {
             <Lead text={s.fleetIntro} className="mt-5" />
           </Rise>
           <Rise delay={0.1} className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+            <div className="overflow-x-auto rounded-[20px] bg-panel">
               <table className="w-full border-collapse text-xs sm:text-sm">
                 <thead>
                   <tr className="border-b border-border text-muted-foreground">
@@ -421,7 +421,7 @@ export default function LocationBlanesPage() {
         />
       </SheetWrap>
 
-      <FaqSheet idPrefix="blanes-faq" items={blanesFaqItems} next="navy" />
+      <FaqSheet idPrefix="blanes-faq" items={blanesFaqItems} next="background" />
 
       <LocationCta
         title={s.ctaTitle}
@@ -438,7 +438,7 @@ export default function LocationBlanesPage() {
           <h2 id="blanes-map-title" className={H2}>
             {s.mapTitle}
           </h2>
-          <div className="mt-8 overflow-hidden rounded-2xl border border-border">
+          <div className="mt-8 overflow-hidden rounded-[20px] bg-panel">
             <div className="h-64 w-full md:h-96">
               <iframe
                 src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d2980.1411982500704!2d2.7957177!3d41.6742939!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x12bb172c94a8856f%3A0x9a2dfa936ef2e0a7!2sCosta%20Brava%20Rent%20a%20Boat%20-%20Blanes%20%7C%20Alquiler%20de%20Barcos%20Con%20y%20Sin%20Licencia!5e0!3m2!1ses!2ses!4v1758876869141!5m2!1ses!2ses"

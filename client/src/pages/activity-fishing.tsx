@@ -1,5 +1,5 @@
 import { Anchor } from "lucide-react";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { PillButton } from "@/components/ui/pill-button";
 import { SiWhatsapp } from "@/components/icons/BrandIcons";
 import RelatedContent from "@/components/RelatedContent";
 import { SEO } from "@/components/SEO";
@@ -13,20 +13,20 @@ import {
 import { openWhatsApp, createBookingMessage } from "@/utils/whatsapp";
 import { useTranslations } from "@/lib/translations";
 import {
+  CheckPanel,
+  CtaSheet,
+  FaqSheet,
+  Feature,
   H2,
   H3,
-  Sheet,
-  Rise,
-  Feature,
-  CheckPanel,
   LinkList,
-  PageHero,
-  CtaSheet,
   NavyButton,
-  FaqSheet,
-  HERO_SECONDARY,
-  PILL_ON_NAVY,
+  PageHero,
   PageShell,
+  PILL_ON_NAVY,
+  PILL_SECONDARY,
+  Rise,
+  Sheet,
 } from "@/components/page";
 import { FoldGroup } from "@/components/FoldGroup";
 
@@ -122,14 +122,10 @@ export default function ActivityFishingPage() {
         subtitle={fi?.heroDescription}
         actions={
           <>
-            <InteractiveHoverButton
-              tone="dark"
-              onClick={handleBookingWhatsApp}
-              className="min-h-12 w-full px-8 text-base sm:w-auto"
-            >
+            <PillButton tone="dark" onClick={handleBookingWhatsApp}>
               {fi?.ctaWhatsApp ?? "Reservar por WhatsApp"}
-            </InteractiveHoverButton>
-            <a href={localizedPath("categoryLicensed")} className={HERO_SECONDARY}>
+            </PillButton>
+            <a href={localizedPath("categoryLicensed")} className={PILL_SECONDARY}>
               {fi?.ctaViewBoats ?? "Ver barcos con licencia"}
             </a>
           </>
@@ -207,7 +203,7 @@ export default function ActivityFishingPage() {
             {recommendedBoats.map(boat => (
               <article
                 key={boat.type}
-                className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card"
+                className="flex flex-col overflow-hidden rounded-[20px] bg-panel"
               >
                 <div className="flex items-baseline justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
                   <h3 className={H3}>{boat.type}</h3>
@@ -241,7 +237,7 @@ export default function ActivityFishingPage() {
       </Sheet>
 
       {/* Detail, folded: spots, regulations, equipment, links */}
-      <Sheet contained tone="muted" next="navy" containerClassName="max-w-4xl">
+      <Sheet contained tone="muted" next="background" containerClassName="max-w-4xl">
         <FoldGroup
           idPrefix="fishing-detail"
           items={[

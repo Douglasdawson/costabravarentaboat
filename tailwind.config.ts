@@ -76,6 +76,7 @@ export default {
         nav: "hsl(var(--nav) / <alpha-value>)",
         // Tint of the framed hero (PageHero variant="framed"), shared with the school's web.
         cielo: "hsl(var(--cielo) / <alpha-value>)",
+        panel: "var(--panel)",
         cta: {
           DEFAULT: "hsl(var(--cta) / <alpha-value>)",
           foreground: "hsl(var(--cta-foreground) / <alpha-value>)",

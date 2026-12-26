@@ -246,7 +246,12 @@ export default function LocationBarcelonaPage() {
           />
         </SheetWrap>
 
-        <FaqSheet idPrefix="bcn-faq" title={lb.faqTitle} items={processedFaqItems} next="navy" />
+        <FaqSheet
+          idPrefix="bcn-faq"
+          title={lb.faqTitle}
+          items={processedFaqItems}
+          next="background"
+        />
 
         <LocationCta
           title={lb.cta.title}

@@ -1,19 +1,20 @@
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { PillButton } from "@/components/ui/pill-button";
 import { Users, Gauge, ChevronRight } from "lucide-react";
 import LicenseVerifierInline from "@/components/booking/LicenseVerifierInline";
 import RelatedContent from "@/components/RelatedContent";
 import {
   Callout,
   CheckPanel,
+  CtaSheet,
   DefList,
   FaqSheet,
   H2,
   LeadFacts,
+  PageShell,
   PILL_LINK,
   Rise,
   Sheet,
   StepList,
-  PageShell,
 } from "@/components/page";
 import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/hooks/use-language";
@@ -161,7 +162,6 @@ export default function CategoryLicensedPage() {
         price={heroPrice}
         secondaryCta={{ href: localizedPath("categoryCaptained"), label: cl.heroSecondaryCta }}
         testId="licensed"
-        next="background"
       />
 
       {/* OUR LICENSED FLEET: price block right under the hero; cards link to each boat page */}
@@ -177,7 +177,7 @@ export default function CategoryLicensedPage() {
               <a
                 key={boat.id}
                 href={localizedPath("boatDetail", boat.id)}
-                className="block rounded-2xl border border-border bg-card p-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta sm:p-6 [@media(hover:hover)]:hover:border-foreground/40"
+                className="block rounded-[20px] bg-panel p-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta sm:p-6 [@media(hover:hover)]:hover:border-foreground/40"
               >
                 <div className="flex items-baseline justify-between gap-3">
                   <h3 className="font-heading text-lg font-semibold tracking-tight text-foreground sm:text-xl">
@@ -238,7 +238,7 @@ export default function CategoryLicensedPage() {
                     { title: cl.superiorPerformance, desc: cl.superiorPerformanceDesc },
                   ]}
                 />
-                <div className="mt-6 rounded-2xl border border-border bg-background p-5">
+                <div className="mt-6 rounded-[16px] bg-foreground/[0.05] p-5">
                   <h3 className="font-heading text-base font-semibold text-foreground">
                     {cl.synonymsTitle}
                   </h3>
@@ -255,7 +255,7 @@ export default function CategoryLicensedPage() {
             content: (
               <>
                 <LeadFacts text={cl.regulationIntro} />
-                <p className="mt-5 rounded-2xl border border-border bg-background p-5 text-base leading-relaxed text-muted-foreground text-pretty sm:p-6">
+                <p className="mt-5 rounded-[16px] bg-foreground/[0.05] p-5 text-base leading-relaxed text-muted-foreground text-pretty sm:p-6">
                   {cl.regulationForeign}
                 </p>
                 <Callout className="mt-4">{cl.regulationFuelDeposit}</Callout>
@@ -291,7 +291,7 @@ export default function CategoryLicensedPage() {
             content: (
               <>
                 <LeadFacts text={cl.comparisonIntro} />
-                <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-card">
+                <div className="mt-6 overflow-hidden rounded-[20px] bg-panel">
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
@@ -441,10 +441,7 @@ export default function CategoryLicensedPage() {
             </h2>
             <LeadFacts text={cl.vsMarketplacesIntro} />
           </Rise>
-          <Rise
-            delay={0.1}
-            className="mt-10 overflow-hidden rounded-2xl border border-border bg-card"
-          >
+          <Rise delay={0.1} className="mt-10 overflow-hidden rounded-[20px] bg-panel">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
@@ -498,27 +495,26 @@ export default function CategoryLicensedPage() {
       </Sheet>
 
       {/* FAQ: mirrored 1:1 by the server-side FAQPage schema; cards born folded, answers stay in the DOM */}
-      <FaqSheet items={faqItems} idPrefix="licensed-faq" tone="muted" next="navy" />
+      <FaqSheet items={faqItems} idPrefix="licensed-faq" tone="muted" next="background" />
 
       {/* CTA: navy band, closes over the related-content band */}
-      <Sheet tone="navy" next="muted" aria-labelledby="licensed-cta-title">
-        <Rise className="container mx-auto max-w-3xl px-4 text-center">
-          <h2 id="licensed-cta-title" className={H2}>
-            {cl.ctaTitle}
-          </h2>
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-primary-foreground/85 text-pretty sm:text-lg dark:text-foreground/85">
-            {cl.ctaDescription}
-          </p>
-          <InteractiveHoverButton
-            tone="light"
-            onClick={handleBookingWhatsApp}
-            className="mt-8 min-h-12 px-8 text-base"
-            data-testid="button-whatsapp-licensed"
-          >
-            {cl.ctaButton}
-          </InteractiveHoverButton>
-        </Rise>
-      </Sheet>
+      <CtaSheet
+        next="muted"
+        titleId="licensed-cta-title"
+        title={cl.ctaTitle}
+        text={cl.ctaDescription}
+        actions={
+          <>
+            <PillButton
+              tone="light"
+              onClick={handleBookingWhatsApp}
+              data-testid="button-whatsapp-licensed"
+            >
+              {cl.ctaButton}
+            </PillButton>
+          </>
+        }
+      />
 
       <RelatedContent currentPage="categoryLicensed" />
     </PageShell>

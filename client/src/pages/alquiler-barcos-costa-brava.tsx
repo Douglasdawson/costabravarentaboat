@@ -1,18 +1,20 @@
+import { useBookingModal } from "@/hooks/bookingModalContext";
 import { useEffect } from "react";
 import { ChevronRight } from "lucide-react";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { PillButton } from "@/components/ui/pill-button";
 import {
   CheckPanel,
+  CtaSheet,
   DefList,
   FaqSheet,
   H2,
   LeadFacts,
-  PILL_LINK,
   PageHero,
+  PageShell,
+  PILL_LINK,
   Rise,
   Sheet,
   StepList,
-  PageShell,
 } from "@/components/page";
 import FleetSection from "@/components/FleetSection";
 import { FoldSheet } from "@/components/FoldStack";
@@ -39,6 +41,7 @@ export default function LocationCostaBravaPage() {
     trackLocationPageView("costa-brava");
   }, []);
   const t = useTranslations();
+  const { openBookingModal } = useBookingModal();
   const seoConfig = getSEOConfig("locationCostaBrava", language);
   const hreflangLinks = generateHreflangLinks("locationCostaBrava");
   const canonical = generateCanonicalUrl("locationCostaBrava", language);
@@ -330,14 +333,13 @@ export default function LocationCostaBravaPage() {
     >
       {/* HERO */}
       <PageHero
-        variant="navy"
-        size="display"
+        variant="panel"
+        actions={<PillButton onClick={() => openBookingModal()}>{t.nav.bookNow}</PillButton>}
         title={cb?.hero.title || "Alquiler de Barcos en la Costa Brava"}
         subtitle={
           cb?.hero.subtitle ||
           "Descubre las mejores calas y playas de la Costa Brava a bordo de nuestros barcos. Salidas desde el Puerto de Blanes, en el corazón de la costa catalana. Desde el 1 de octubre de 2026 alquilas con la Licencia de Navegación (curso de 1 día, sin examen) o sales con patrón."
         }
-        next="muted"
       />
 
       {/* INTRODUCTION */}
@@ -406,7 +408,7 @@ export default function LocationCostaBravaPage() {
             id: "routes",
             title: s?.navigationGuideTitle || "Guia de Navegacion por la Costa Brava",
             content: (
-              <ul className="overflow-hidden rounded-2xl border border-border bg-card">
+              <ul className="overflow-hidden rounded-[20px] bg-panel">
                 {routes.map((route, index) => (
                   <li
                     key={index}
@@ -457,7 +459,7 @@ export default function LocationCostaBravaPage() {
                     {s?.noLicenseDesc || ""}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+                <div className="rounded-[20px] bg-panel p-6 sm:p-8">
                   <h3 className="font-heading text-xl font-semibold tracking-tight text-foreground">
                     {s?.licensedTitle || "Barcos Con Licencia"}
                   </h3>
@@ -489,7 +491,7 @@ export default function LocationCostaBravaPage() {
             id: "ports",
             title: "Puertos de Salida y Destinos",
             content: (
-              <ul className="overflow-hidden rounded-2xl border border-border bg-card">
+              <ul className="overflow-hidden rounded-[20px] bg-panel">
                 {departurePorts.map(port => (
                   <li key={port.name} className="border-b border-border last:border-b-0">
                     <Link
@@ -542,30 +544,31 @@ export default function LocationCostaBravaPage() {
         items={faqDisplayItems}
         idPrefix="cb-faq"
         tone="background"
-        next="navy"
+        next="background"
         title="Preguntas Frecuentes sobre Alquiler de Barcos en la Costa Brava"
       />
 
       {/* CTA */}
-      <Sheet tone="navy" next="muted" aria-labelledby="cb-cta-title">
-        <Rise className="container mx-auto max-w-3xl px-4 text-center">
-          <h2 id="cb-cta-title" className={H2}>
-            {s?.ctaTitle || "Reserva tu Barco en la Costa Brava"}
-          </h2>
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-primary-foreground/85 text-pretty sm:text-lg dark:text-foreground/85">
-            {s?.ctaDescription ||
-              "Elige tu barco, fecha y horario: con el titulín o con patrón. Seguro y equipo de seguridad incluidos. Reserva por WhatsApp: te confirmamos en menos de 2 horas."}
-          </p>
-          <InteractiveHoverButton
-            tone="light"
-            onClick={handleBookingWhatsApp}
-            className="mt-8 min-h-12 px-8 text-base"
-            data-testid="button-book-costa-brava"
-          >
-            {s?.ctaButton || "Reservar por WhatsApp"}
-          </InteractiveHoverButton>
-        </Rise>
-      </Sheet>
+      <CtaSheet
+        next="muted"
+        titleId="cb-cta-title"
+        title={s?.ctaTitle || "Reserva tu Barco en la Costa Brava"}
+        text={
+          s?.ctaDescription ||
+          "Elige tu barco, fecha y horario: con el titulín o con patrón. Seguro y equipo de seguridad incluidos. Reserva por WhatsApp: te confirmamos en menos de 2 horas."
+        }
+        actions={
+          <>
+            <PillButton
+              tone="light"
+              onClick={handleBookingWhatsApp}
+              data-testid="button-book-costa-brava"
+            >
+              {s?.ctaButton || "Reservar por WhatsApp"}
+            </PillButton>
+          </>
+        }
+      />
 
       <RelatedLocationsSection currentLocation="costa-brava" />
 

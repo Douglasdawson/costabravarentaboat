@@ -1,13 +1,15 @@
 import { Star } from "lucide-react";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { PillButton } from "@/components/ui/pill-button";
 import {
+  CtaSheet,
+  PILL_SECONDARY,
   H2,
-  ON_NAVY_SOFT,
   PageHero,
+  PageShell,
+  PILL_ON_NAVY,
   Rise,
   Sheet,
   splitSentences,
-  PageShell,
 } from "@/components/page";
 import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/hooks/use-language";
@@ -164,12 +166,9 @@ export default function TestimoniosPage() {
     >
       <>
         <PageHero
-          variant="navy"
-          size="h1"
-          as="header"
+          variant="panel"
           title={tt?.hero.title ?? "Lo que dicen quienes ya han navegado"}
           subtitle={tt?.hero.subtitle ?? ""}
-          next="background"
         >
           <a
             href={GBP_PROFILE_URL}
@@ -192,7 +191,7 @@ export default function TestimoniosPage() {
         </PageHero>
 
         {/* Real Google reviews */}
-        <Sheet tone="background" next="navy" aria-labelledby="testimonios-intro-title">
+        <Sheet tone="background" next="background" aria-labelledby="testimonios-intro-title">
           <div className="container mx-auto max-w-6xl px-4">
             {/* Intro folded into the reviews sheet: lead, then loose facts with rules */}
             <Rise className="mb-12 max-w-2xl">
@@ -220,7 +219,7 @@ export default function TestimoniosPage() {
                 {reviews.map((review, idx) => (
                   <figure
                     key={`gbp-${idx}-${review.author ?? "anon"}`}
-                    className="flex flex-col rounded-2xl border border-border bg-background p-6"
+                    className="flex flex-col rounded-[20px] bg-panel p-6"
                   >
                     <span className="mb-3 flex items-center gap-0.5">
                       {renderStars(review.rating)}
@@ -251,7 +250,7 @@ export default function TestimoniosPage() {
                 href={GOOGLE_REVIEWS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center rounded-[calc(14.67px*var(--rs,1))] border border-border px-6 text-sm font-medium text-foreground transition-colors hover:border-foreground/40 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 motion-reduce:transition-none"
+                className={PILL_SECONDARY}
               >
                 {`${ratingDisplay} · ${countDisplay} ${t.reviews?.opinions ?? "opiniones"} ${t.reviews?.googleReviews ?? "en Google"}`}
               </a>
@@ -260,34 +259,29 @@ export default function TestimoniosPage() {
         </Sheet>
 
         {/* CTA: closes over the footer colour */}
-        <Sheet tone="navy" next="footer" aria-labelledby="testimonios-cta-title">
-          <Rise className="container mx-auto max-w-3xl px-4 text-center">
-            <h2 id="testimonios-cta-title" className={H2}>
-              {tt?.cta.title ?? ""}
-            </h2>
-            <p
-              className={`mx-auto mt-5 max-w-xl text-base leading-relaxed text-pretty sm:text-lg ${ON_NAVY_SOFT}`}
-            >
-              {tt?.cta.paragraph ?? ""}
-            </p>
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <InteractiveHoverButton
+        <CtaSheet
+          next="footer"
+          titleId="testimonios-cta-title"
+          title={tt?.cta.title ?? ""}
+          text={tt?.cta.paragraph ?? ""}
+          actions={
+            <>
+              <PillButton
                 tone="light"
                 onClick={() => setLocation(localizedPath("home") + "#fleet")}
-                className="min-h-12 px-8 text-base"
               >
                 {tt?.cta.primary ?? ""}
-              </InteractiveHoverButton>
+              </PillButton>
               <button
                 type="button"
                 onClick={() => setLocation(localizedPath("faq"))}
-                className="inline-flex min-h-12 cursor-pointer items-center justify-center rounded-[calc(14.67px*var(--rs,1))] border border-primary-foreground/50 px-6 text-base font-medium text-primary-foreground transition-colors hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none dark:border-foreground/40 dark:text-foreground dark:hover:bg-foreground/10"
+                className={PILL_ON_NAVY}
               >
                 {tt?.cta.secondary ?? ""}
               </button>
-            </div>
-          </Rise>
-        </Sheet>
+            </>
+          }
+        />
       </>
     </PageShell>
   );

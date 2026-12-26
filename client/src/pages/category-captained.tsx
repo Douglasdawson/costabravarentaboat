@@ -1,19 +1,20 @@
 import { ChevronRight } from "lucide-react";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { PillButton } from "@/components/ui/pill-button";
 import RelatedContent from "@/components/RelatedContent";
 import {
   Callout,
   CheckPanel,
+  CtaSheet,
   DefList,
   FaqSheet,
   H2,
   LeadFacts,
+  PageShell,
   PILL_LINK,
   Rise,
   RuledPanel,
   Sheet,
   StepList,
-  PageShell,
 } from "@/components/page";
 import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/hooks/use-language";
@@ -92,7 +93,6 @@ export default function CategoryCaptainedPage() {
         price={heroPrice}
         secondaryCta={{ href: localizedPath("categoryLicensed"), label: cp.heroSecondaryCta }}
         testId="captained"
-        next="background"
       />
 
       {/* PRICING BY SEASON: straight from boatData */}
@@ -105,7 +105,7 @@ export default function CategoryCaptainedPage() {
             <LeadFacts text={cp.pricingIntro} className="mt-5" />
           </Rise>
           <Rise delay={0.1} className="min-w-0">
-            <div className="overflow-hidden rounded-2xl border border-border bg-card">
+            <div className="overflow-hidden rounded-[20px] bg-panel">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm sm:text-base">
                   <thead>
@@ -180,7 +180,7 @@ export default function CategoryCaptainedPage() {
                   className="mt-6"
                   items={whatIsCards.map(card => ({ title: card.title, desc: card.desc }))}
                 />
-                <div className="mt-6 rounded-2xl border border-border bg-background p-5">
+                <div className="mt-6 rounded-[16px] bg-foreground/[0.05] p-5">
                   <h3 className="font-heading text-base font-semibold text-foreground">
                     {cp.synonymsTitle}
                   </h3>
@@ -223,7 +223,7 @@ export default function CategoryCaptainedPage() {
             content: (
               <>
                 <LeadFacts text={cp.boatIntro} />
-                <dl className="mt-6 grid grid-cols-2 overflow-hidden rounded-2xl border border-border bg-background md:grid-cols-4">
+                <dl className="mt-6 grid grid-cols-2 overflow-hidden rounded-[16px] bg-foreground/[0.05] md:grid-cols-4">
                   {specs.map((spec, idx) => (
                     <div
                       key={idx}
@@ -259,7 +259,7 @@ export default function CategoryCaptainedPage() {
               <>
                 <LeadFacts text={cp.vsIntro} />
                 <div className="mt-6 grid gap-4">
-                  <div className="rounded-2xl border-2 border-primary bg-background p-5 sm:p-6">
+                  <div className="rounded-[16px] bg-cielo p-5 sm:p-6">
                     <h3 className="font-heading text-lg font-semibold tracking-tight text-foreground">
                       {cp.vsCaptainedTitle}
                     </h3>
@@ -267,7 +267,7 @@ export default function CategoryCaptainedPage() {
                       {cp.vsCaptainedText}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-border bg-background p-5 sm:p-6">
+                  <div className="rounded-[16px] bg-foreground/[0.05] p-5 sm:p-6">
                     <h3 className="font-heading text-lg font-semibold tracking-tight text-foreground">
                       {cp.vsSelfDriveTitle}
                     </h3>
@@ -328,27 +328,26 @@ export default function CategoryCaptainedPage() {
       </Sheet>
 
       {/* FAQ: mirrored 1:1 by the server-side FAQPage schema; cards born folded, answers stay in the DOM */}
-      <FaqSheet items={faqItems} idPrefix="captained-faq" tone="background" next="navy" />
+      <FaqSheet items={faqItems} idPrefix="captained-faq" tone="background" next="background" />
 
       {/* CTA: navy band, closes over the related-content band */}
-      <Sheet tone="navy" next="muted" aria-labelledby="captained-cta-title">
-        <Rise className="container mx-auto max-w-3xl px-4 text-center">
-          <h2 id="captained-cta-title" className={H2}>
-            {cp.ctaTitle}
-          </h2>
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-primary-foreground/85 text-pretty sm:text-lg dark:text-foreground/85">
-            {cp.ctaDescription}
-          </p>
-          <InteractiveHoverButton
-            tone="light"
-            onClick={handleBookingWhatsApp}
-            className="mt-8 min-h-12 px-8 text-base"
-            data-testid="button-whatsapp-captained"
-          >
-            {cp.ctaButton}
-          </InteractiveHoverButton>
-        </Rise>
-      </Sheet>
+      <CtaSheet
+        next="muted"
+        titleId="captained-cta-title"
+        title={cp.ctaTitle}
+        text={cp.ctaDescription}
+        actions={
+          <>
+            <PillButton
+              tone="light"
+              onClick={handleBookingWhatsApp}
+              data-testid="button-whatsapp-captained"
+            >
+              {cp.ctaButton}
+            </PillButton>
+          </>
+        }
+      />
 
       <RelatedContent currentPage="categoryCaptained" />
     </PageShell>

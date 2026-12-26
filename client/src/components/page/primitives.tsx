@@ -36,17 +36,24 @@ export const TONE_BG: Record<Tone, string> = {
   footer: "bg-foreground dark:bg-[hsl(215_45%_16%)]",
 };
 
-/** Colour (and text colour) of the <section> itself. */
+/**
+ * Colour (and text colour) of the <section> itself. `--panel` is the fill of the panels inside (`bg-panel`): they stand
+ * out from the band by colour, with no hairline around them.
+ */
 export const TONE_SECTION: Record<Tone, string> = {
   background: "bg-background",
-  muted: MUTED_BG,
-  navy: NAVY,
+  muted: cn(MUTED_BG, "[--panel:hsl(var(--background))]"),
+  navy: cn(NAVY, "[--panel:hsl(var(--background))]"),
   footer: "bg-foreground text-background dark:bg-[hsl(215_45%_16%)] dark:text-foreground",
 };
 
 /** Split a paragraph into sentences (first one = lead, the rest = loose facts). */
 export function sentences(text: string | undefined | null): string[] {
-  return (text || "").split(/(?<=[.!?])\s+/).filter(Boolean);
+  // No lookbehind: Safari < 16.4 rejects it and the whole bundle dies.
+  return (text || "")
+    .replace(/([.!?])\s+/g, "$1\u0000")
+    .split("\u0000")
+    .filter(Boolean);
 }
 
 /** `[lead, rest]` form of `sentences`. */

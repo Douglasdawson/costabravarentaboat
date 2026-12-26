@@ -1,10 +1,11 @@
+import { useBookingModal } from "@/hooks/bookingModalContext";
 import React, { useState, useCallback, lazy, Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Clock, Ruler, ArrowRight } from "lucide-react";
 import { SEO } from "@/components/SEO";
 import { LastUpdated } from "@/components/LastUpdated";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
-import { Fold, H2, PageHero, Rise, Sheet, splitSentences, PageShell } from "@/components/page";
+import { PillButton } from "@/components/ui/pill-button";
+import { Fold, H2, PageHero, PageShell, Rise, Sheet, splitSentences } from "@/components/page";
 const RouteMap = lazy(() => import("@/components/RouteMap"));
 import { boatRoutes } from "@shared/routesData";
 import { trackRouteSelected } from "@/utils/analytics";
@@ -85,8 +86,10 @@ const RouteCard = React.memo(function RouteCard({
 
   return (
     <div
-      className={`cursor-pointer rounded-2xl border bg-background p-5 transition-colors motion-reduce:transition-none [@media(hover:hover)]:hover:border-foreground/30 ${
-        isSelected ? "border-primary ring-2 ring-primary" : "border-border"
+      className={`cursor-pointer rounded-[20px] bg-panel p-5 transition-shadow motion-reduce:transition-none sm:p-6 ${
+        isSelected
+          ? "ring-2 ring-cta"
+          : "[@media(hover:hover)]:hover:ring-1 [@media(hover:hover)]:hover:ring-foreground/25"
       }`}
       onClick={handleClick}
     >
@@ -129,9 +132,9 @@ const RouteCard = React.memo(function RouteCard({
       </div>
 
       {isSelected && (
-        <InteractiveHoverButton tone="dark" className="mt-4 w-full" onClick={handleBookClick}>
+        <PillButton tone="dark" className="mt-4 sm:w-full" onClick={handleBookClick}>
           {bookBoatLabel}
-        </InteractiveHoverButton>
+        </PillButton>
       )}
     </div>
   );
@@ -141,6 +144,7 @@ function RoutesPage() {
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
   const { language, localizedPath } = useLanguage();
   const t = useTranslations();
+  const { openBookingModal } = useBookingModal();
 
   const seoConfig = getSEOConfig("routes", language) || {
     title: "Rutas Sugeridas en Barco | Costa Brava Rent a Boat",
@@ -204,16 +208,14 @@ function RoutesPage() {
     >
       <>
         <PageHero
-          variant="navy"
-          size="h1"
-          as="header"
+          variant="panel"
+          actions={<PillButton onClick={() => openBookingModal()}>{t.nav.bookNow}</PillButton>}
           title={t.routes?.title || "Rutas Sugeridas"}
           subtitle={
             t.routes?.subtitle || "Descubre las mejores rutas en barco desde el Puerto de Blanes"
           }
-          next="background"
         >
-          <div className="mt-4 [&_p]:!text-primary-foreground/70 dark:[&_p]:!text-foreground/70">
+          <div className="mt-3 [&_p]:text-sm [&_p]:!text-current [&_p]:opacity-80">
             <LastUpdated date="2026-05-31" />
           </div>
         </PageHero>
@@ -311,7 +313,7 @@ function RoutesPage() {
 
           {/* RELATED: one ruled panel of links, not three identical cards */}
           <Rise className="container mx-auto max-w-4xl px-4">
-            <ul className="overflow-hidden rounded-2xl border border-border bg-background">
+            <ul className="overflow-hidden rounded-[20px] bg-panel">
               {related.map(item => (
                 <li key={item.href} className="border-b border-border last:border-b-0">
                   <a

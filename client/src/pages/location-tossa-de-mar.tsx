@@ -27,7 +27,7 @@ import { openWhatsApp, createBookingMessage } from "@/utils/whatsapp";
 import { useTranslations } from "@/lib/translations";
 import { trackLocationPageView } from "@/utils/analytics";
 import PopularBoatsSection from "@/components/PopularBoatsSection";
-import { FaqSheet, H2, Rise, Sheet, SheetWrap, TONE_BG, PageShell } from "@/components/page";
+import { FaqSheet, H2, PageShell, Rise, Sheet, SheetWrap, TONE_BG } from "@/components/page";
 import { FoldPanel, LocationCta, LocationHero } from "@/components/location/LocationSections";
 import ActivitatumTeaser from "@/components/ActivitatumTeaser";
 
@@ -327,7 +327,7 @@ export default function LocationTossaPage() {
         title="Preguntas frecuentes sobre Tossa de Mar en barco"
         items={processedFaqItems}
         tone="muted"
-        next="navy"
+        next="background"
       />
 
       <LocationCta

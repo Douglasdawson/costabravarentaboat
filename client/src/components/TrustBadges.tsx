@@ -43,7 +43,7 @@ export function TrustBadges({ t }: TrustBadgesProps) {
   // `rounded-full` would read as a lozenge once the text wraps; at this size a
   // large radius keeps the pill feel and survives two lines.
   const base =
-    "flex items-center justify-center gap-1.5 rounded-2xl border border-border bg-muted px-3 py-2 text-center text-xs leading-snug text-muted-foreground";
+    "flex items-center justify-center gap-1.5 rounded-[16px] bg-panel px-3 py-2 text-center text-xs leading-snug text-muted-foreground";
 
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

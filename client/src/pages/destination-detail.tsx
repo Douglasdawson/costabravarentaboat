@@ -6,8 +6,8 @@ import { SEO } from "@/components/SEO";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
-import { H2, Rise, Sheet, PageShell } from "@/components/page";
+import { PillButton } from "@/components/ui/pill-button";
+import { CtaSheet, H2, PageShell, PILL_ON_NAVY, Rise, Sheet } from "@/components/page";
 import { useLanguage } from "@/hooks/use-language";
 import {
   generateHreflangLinks,
@@ -161,7 +161,7 @@ export default function DestinationDetailPage({ slug: slugProp }: { slug?: strin
                 </h1>
 
                 {/* Facts as a ruled strip, not pills. */}
-                <dl className="mt-6 flex flex-wrap divide-x divide-border overflow-hidden rounded-2xl border border-border bg-card text-sm">
+                <dl className="mt-6 flex flex-wrap divide-x divide-border overflow-hidden rounded-[20px] bg-panel text-sm">
                   {destination.distanceFromPort && (
                     <div className="px-4 py-3" data-testid={`badge-distance-${destination.slug}`}>
                       <dd className="font-medium">{destination.distanceFromPort}</dd>
@@ -222,12 +222,12 @@ export default function DestinationDetailPage({ slug: slugProp }: { slug?: strin
           {/* Nearby attractions + gallery */}
           {((destination.nearbyAttractions && destination.nearbyAttractions.length > 0) ||
             (destination.imageGallery && destination.imageGallery.length > 0)) && (
-            <Sheet tone="muted" next="navy" aria-label={destination.name}>
+            <Sheet tone="muted" next="background" aria-label={destination.name}>
               <div className="container mx-auto max-w-4xl space-y-12 px-4">
                 {destination.nearbyAttractions && destination.nearbyAttractions.length > 0 && (
                   <Rise>
                     <h2 className={H2}>Atracciones Cercanas</h2>
-                    <ul className="mt-6 overflow-hidden rounded-2xl border border-border bg-card">
+                    <ul className="mt-6 overflow-hidden rounded-[20px] bg-panel">
                       {destination.nearbyAttractions.map((attraction, index) => (
                         <li
                           key={index}
@@ -265,34 +265,31 @@ export default function DestinationDetailPage({ slug: slugProp }: { slug?: strin
           )}
 
           {/* CTA */}
-          <Sheet tone="navy" next="footer" aria-labelledby="destination-cta-title">
-            <Rise className="container mx-auto max-w-3xl px-4 text-center">
-              <h2 id="destination-cta-title" className={H2}>
-                ¿Listo para explorar {destination.name}?
-              </h2>
-              <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-primary-foreground/85 text-pretty sm:text-lg dark:text-foreground/85">
-                Alquila un barco y descubre este increíble destino de la Costa Brava
-              </p>
-              <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <InteractiveHoverButton
+          <CtaSheet
+            next="footer"
+            titleId="destination-cta-title"
+            title={<>¿Listo para explorar {destination.name}?</>}
+            text={<>Alquila un barco y descubre este increíble destino de la Costa Brava</>}
+            actions={
+              <>
+                <PillButton
                   as={Link}
                   href={localizedPath("home") + "#fleet"}
                   tone="light"
-                  className="min-h-12 w-full px-8 text-base sm:w-auto"
                   data-testid="button-cta-booking"
                 >
                   Ver Barcos Disponibles
-                </InteractiveHoverButton>
+                </PillButton>
                 <Link
                   href={localizedPath("home") + "#contact"}
-                  className="inline-flex min-h-12 w-full items-center justify-center rounded-full border-2 border-primary-foreground/60 px-6 text-base font-medium text-primary-foreground transition-colors hover:bg-primary-foreground/10 motion-reduce:transition-none sm:w-auto dark:border-foreground/50 dark:text-foreground"
+                  className={PILL_ON_NAVY}
                   data-testid="button-cta-contact"
                 >
                   Contactar
                 </Link>
-              </div>
-            </Rise>
-          </Sheet>
+              </>
+            }
+          />
         </article>
       </div>
     </PageShell>

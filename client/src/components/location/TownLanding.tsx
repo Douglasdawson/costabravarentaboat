@@ -208,7 +208,7 @@ export default function TownLanding({
         title={s?.faqTitle}
         items={faqItems}
         tone="muted"
-        next="navy"
+        next="background"
       />
 
       <LocationCta

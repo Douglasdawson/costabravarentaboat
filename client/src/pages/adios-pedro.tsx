@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll } from "motion/react";
 import { Check, Copy } from "lucide-react";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
-import { H2, Sheet, Rise, FaqList, PILL_SECONDARY, PageShell } from "@/components/page";
+import { PillButton } from "@/components/ui/pill-button";
+import { FaqList, H2, PageShell, PILL_SECONDARY, Rise, Sheet } from "@/components/page";
 import { SiInstagram, SiWhatsapp } from "@/components/icons/BrandIcons";
 import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/hooks/use-language";
@@ -320,13 +320,9 @@ export default function AdiosPedroPage() {
                 </p>
               </div>
               <div className="absolute inset-x-4 bottom-4">
-                <InteractiveHoverButton
-                  tone="light"
-                  onClick={scrollToForm}
-                  className="min-h-14 w-full px-8 text-base"
-                >
+                <PillButton tone="light" onClick={scrollToForm} className="sm:w-full">
                   {s.hero.cta}
-                </InteractiveHoverButton>
+                </PillButton>
               </div>
             </div>
           </div>
@@ -350,7 +346,7 @@ export default function AdiosPedroPage() {
             <div
               ref={successRef}
               role="status"
-              className="scroll-mt-24 rounded-2xl border border-border bg-card p-6 text-center sm:p-8"
+              className="scroll-mt-24 rounded-[20px] bg-panel p-6 text-center sm:p-8"
             >
               <h2 className={`${H2} mb-2 text-cta`}>{s.success.title}</h2>
               <p className="text-muted-foreground text-pretty">{s.success.text}</p>

@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { CalendarClock, CalendarDays, Sun, Users, type LucideIcon } from "lucide-react";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { PillButton } from "@/components/ui/pill-button";
 import { MiniCalendar, MiniClipboard } from "@/components/TitulinIllustrations";
 import {
   BOAT_CLUB_FEATURE_KINDS,
@@ -536,9 +536,9 @@ export function PlansComparison({
               text={upfront && tab.upfront ? tab.upfront.line : tab.monthlyLine}
               className={MUTED}
             />
-            <InteractiveHoverButton tone="light" onClick={onCta} className="w-full">
+            <PillButton tone="light" onClick={onCta} className="sm:w-full">
               {cta}
-            </InteractiveHoverButton>
+            </PillButton>
             <p className={`text-center text-xs leading-snug text-pretty ${MUTED}`}>{footnote}</p>
           </div>
         </div>
@@ -568,7 +568,10 @@ export function PlansComparison({
                   <div>
                     <p className="flex flex-wrap items-baseline gap-x-1.5">
                       <span className="font-heading text-[length:calc(36px_-_var(--fs-cut))] font-semibold leading-none tabular-nums tracking-[-0.01em] text-foreground">
-                        <AnimatedPrice text={up && t.upfront ? t.upfront.price : t.price} lang={lang} />
+                        <AnimatedPrice
+                          text={up && t.upfront ? t.upfront.price : t.price}
+                          lang={lang}
+                        />
                       </span>
                       {!up && <span className="text-sm text-muted-foreground">{t.per}</span>}
                     </p>
@@ -588,9 +591,9 @@ export function PlansComparison({
                       </p>
                     )}
                   </div>
-                  <InteractiveHoverButton onClick={onCta} className="mt-auto w-full">
+                  <PillButton onClick={onCta} className="mt-auto sm:w-full">
                     {cta}
-                  </InteractiveHoverButton>
+                  </PillButton>
                 </div>
                 {/* One subgrid row per group so "Ventajas" starts at the same height in every card */}
                 {(["groupOutings", "groupPerks"] as const).map(group => {

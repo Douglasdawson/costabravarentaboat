@@ -1,5 +1,5 @@
 import { Anchor } from "lucide-react";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { PillButton } from "@/components/ui/pill-button";
 import { SiWhatsapp } from "@/components/icons/BrandIcons";
 import RelatedContent from "@/components/RelatedContent";
 import { SEO } from "@/components/SEO";
@@ -13,20 +13,20 @@ import {
 import { openWhatsApp, createBookingMessage } from "@/utils/whatsapp";
 import { useTranslations } from "@/lib/translations";
 import {
+  CheckPanel,
+  CtaSheet,
+  FaqSheet,
+  Feature,
   H2,
   H3,
-  Sheet,
-  Rise,
-  Feature,
-  CheckPanel,
   LinkList,
-  PageHero,
-  CtaSheet,
   NavyButton,
-  FaqSheet,
-  HERO_SECONDARY,
-  PILL_ON_NAVY,
+  PageHero,
   PageShell,
+  PILL_ON_NAVY,
+  PILL_SECONDARY,
+  Rise,
+  Sheet,
 } from "@/components/page";
 import { FoldGroup } from "@/components/FoldGroup";
 
@@ -133,14 +133,10 @@ export default function ActivitySunsetPage() {
         subtitle={s.heroDescription}
         actions={
           <>
-            <InteractiveHoverButton
-              tone="dark"
-              onClick={handleBookingWhatsApp}
-              className="min-h-12 w-full px-8 text-base sm:w-auto"
-            >
+            <PillButton tone="dark" onClick={handleBookingWhatsApp}>
               {s.ctaWhatsApp}
-            </InteractiveHoverButton>
-            <a href={localizedPath("categoryLicensed")} className={HERO_SECONDARY}>
+            </PillButton>
+            <a href={localizedPath("categoryLicensed")} className={PILL_SECONDARY}>
               {s.ctaViewBoats}
             </a>
           </>
@@ -194,7 +190,7 @@ export default function ActivitySunsetPage() {
       <Sheet contained next="muted" containerClassName="max-w-4xl">
         <Rise>
           <h2 className={H2}>{s.sunsetTimesTitle}</h2>
-          <div className="mt-10 overflow-x-auto rounded-2xl border border-border bg-card">
+          <div className="mt-10 overflow-x-auto rounded-[20px] bg-panel">
             <table className="w-full text-left text-sm sm:text-base">
               <thead className="bg-muted/60 text-sm text-muted-foreground">
                 <tr className="border-b border-border">
@@ -236,7 +232,7 @@ export default function ActivitySunsetPage() {
       </Sheet>
 
       {/* Detail, folded: romantic ideas, what to bring, links */}
-      <Sheet contained tone="muted" next="navy" containerClassName="max-w-4xl">
+      <Sheet contained tone="muted" next="background" containerClassName="max-w-4xl">
         <FoldGroup
           idPrefix="sunset-detail"
           items={[

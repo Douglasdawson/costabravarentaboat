@@ -1,6 +1,6 @@
 @font-face {
-  font-family: 'Clash Display';
-  src: url('/fonts/ClashDisplay-Variable.woff2') format('woff2');
+  font-family: "Clash Display";
+  src: url("/fonts/ClashDisplay-Variable.woff2") format("woff2");
   font-weight: 200 700;
   font-display: swap;
   font-style: normal;
@@ -8,8 +8,8 @@
 }
 
 @font-face {
-  font-family: 'Archivo';
-  src: url('/fonts/Archivo-Variable.woff2') format('woff2');
+  font-family: "Archivo";
+  src: url("/fonts/Archivo-Variable.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
   font-style: normal;
@@ -21,30 +21,53 @@
 @tailwind utilities;
 
 /* Hide scrollbar for horizontal scroll containers */
-.scrollbar-hide::-webkit-scrollbar { display: none; }
-.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
 
 /* Prevent horizontal scroll */
-body { overflow-x: hidden; }
+body {
+  overflow-x: hidden;
+}
 /* clip, not hidden: hidden makes #root a scroll container and no `position: sticky` inside it ever sticks.
    The first line is for Safari < 16. */
-#root { overflow-x: hidden; overflow-x: clip; }
+#root {
+  overflow-x: hidden;
+  overflow-x: clip;
+}
 
 /* Nav height token — consumed by sticky offsets so they sit below the floating nav pill (Navigation.tsx).
    Pill is 52px tall: base pt-4 (16) = 68. Sm: pt-5 (20) = 72. Lg: pt-6 (24) = 76. */
-:root { --nav-height: 68px; --fs-cut: 1px; }
+:root {
+  --nav-height: 68px;
+  --fs-cut: 1px;
+}
 /* El CRM (App.tsx, CRMDashboardPage) conserva los tamaños originales: el recorte es solo de las rutas publicas. */
-html.crm { --fs-cut: 0px; }
-@media (min-width: 640px) { :root { --nav-height: 72px; } }
-@media (min-width: 1024px) { :root { --nav-height: 76px; } }
+html.crm {
+  --fs-cut: 0px;
+}
+@media (min-width: 640px) {
+  :root {
+    --nav-height: 72px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --nav-height: 76px;
+  }
+}
 
 /* LIGHT MODE */
 :root {
-  --button-outline: rgba(0,0,0, .10);
-  --badge-outline: rgba(0,0,0, .05);
+  --button-outline: rgba(0, 0, 0, 0.1);
+  --badge-outline: rgba(0, 0, 0, 0.05);
   --opaque-button-border-intensity: -8;
-  --elevate-1: rgba(0,0,0, .03);
-  --elevate-2: rgba(0,0,0, .08);
+  --elevate-1: rgba(0, 0, 0, 0.03);
+  --elevate-2: rgba(0, 0, 0, 0.08);
   --background: 0 0% 100%;
   --foreground: 215 45% 20%;
   --border: 210 14% 91%;
@@ -85,6 +108,8 @@ html.crm { --fs-cut: 0px; }
   --chart-5: 270 60% 55%;
   --cta: 240 53% 11%;
   --cielo: 210 36% 91%;
+  /* Fill of a panel; a muted band turns it white (TONE_SECTION, components/page/primitives.tsx). */
+  --panel: hsl(var(--muted));
   --cta-foreground: 200 20% 98%;
   --nav: 240 53% 11%;
   --whatsapp: 142 70% 49%;
@@ -93,43 +118,58 @@ html.crm { --fs-cut: 0px; }
   --hero-cta-secondary: 210 35% 76%;
   --hero-cta-secondary-hover: 210 30% 70%;
   --dark-surface: 240 53% 11%;
-  --font-sans: 'Archivo', Inter, sans-serif;
-  --font-display: 'Clash Display', 'Archivo', sans-serif;
+  --font-sans: "Archivo", Inter, sans-serif;
+  --font-display: "Clash Display", "Archivo", sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;
-  --radius: .5rem;
+  --radius: 0.5rem;
   --shadow-2xs: 0px 1px 2px 0px hsl(210 15% 25% / 0.05);
   --shadow-xs: 0px 1px 3px 0px hsl(210 15% 25% / 0.08);
   --shadow-sm: 0px 2px 4px 0px hsl(210 15% 25% / 0.06), 0px 1px 2px -1px hsl(210 15% 25% / 0.06);
   --shadow: 0px 4px 6px -1px hsl(210 15% 25% / 0.05), 0px 2px 4px -1px hsl(210 15% 25% / 0.04);
   --shadow-md: 0px 6px 12px -2px hsl(210 15% 25% / 0.05), 0px 2px 4px -1px hsl(210 15% 25% / 0.04);
   --shadow-lg: 0px 10px 15px -3px hsl(210 15% 25% / 0.04), 0px 4px 6px -2px hsl(210 15% 25% / 0.03);
-  --shadow-xl: 0px 20px 25px -5px hsl(210 15% 25% / 0.04), 0px 8px 10px -6px hsl(210 15% 25% / 0.03);
+  --shadow-xl:
+    0px 20px 25px -5px hsl(210 15% 25% / 0.04), 0px 8px 10px -6px hsl(210 15% 25% / 0.03);
   --shadow-2xl: 0px 25px 50px -12px hsl(210 15% 25% / 0.15);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
   --sidebar-primary-border: hsl(var(--sidebar-primary));
-  --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --sidebar-primary-border: hsl(
+    from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
   --sidebar-accent-border: hsl(var(--sidebar-accent));
-  --sidebar-accent-border: hsl(from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --sidebar-accent-border: hsl(
+    from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
   --primary-border: hsl(var(--primary));
-  --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --primary-border: hsl(
+    from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
   --secondary-border: hsl(var(--secondary));
-  --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --secondary-border: hsl(
+    from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
   --muted-border: hsl(var(--muted));
-  --muted-border: hsl(from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --muted-border: hsl(
+    from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
   --accent-border: hsl(var(--accent));
-  --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --accent-border: hsl(
+    from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
   --destructive-border: hsl(var(--destructive));
-  --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --destructive-border: hsl(
+    from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
 }
 
 .dark {
-  --button-outline: rgba(255,255,255, .10);
-  --badge-outline: rgba(255,255,255, .05);
+  --button-outline: rgba(255, 255, 255, 0.1);
+  --badge-outline: rgba(255, 255, 255, 0.05);
   --opaque-button-border-intensity: 9;
-  --elevate-1: rgba(255,255,255, .04);
-  --elevate-2: rgba(255,255,255, .09);
+  --elevate-1: rgba(255, 255, 255, 0.04);
+  --elevate-2: rgba(255, 255, 255, 0.09);
   --background: 215 50% 12%;
   --foreground: 200 15% 92%;
   --border: 215 30% 18%;
@@ -173,7 +213,7 @@ html.crm { --fs-cut: 0px; }
   --cta-foreground: 235 50% 7%;
   --nav: 235 50% 7%;
   --shadow-2xs: 0px 1px 2px 0px hsl(215 50% 8% / 0.15);
-  --shadow-xs: 0px 1px 3px 0px hsl(215 50% 8% / 0.20);
+  --shadow-xs: 0px 1px 3px 0px hsl(215 50% 8% / 0.2);
   --shadow-sm: 0px 2px 4px 0px hsl(215 50% 8% / 0.18), 0px 1px 2px -1px hsl(215 50% 8% / 0.18);
   --shadow: 0px 4px 6px -1px hsl(215 50% 8% / 0.22), 0px 2px 4px -1px hsl(215 50% 8% / 0.18);
   --shadow-md: 0px 6px 12px -2px hsl(215 50% 8% / 0.22), 0px 2px 4px -1px hsl(215 50% 8% / 0.18);
@@ -183,16 +223,26 @@ html.crm { --fs-cut: 0px; }
 }
 
 @layer base {
-  * { @apply border-border; }
+  * {
+    @apply border-border;
+  }
   body {
     @apply font-sans antialiased bg-background text-foreground;
     overflow-x: hidden;
     font-size: calc(1rem - var(--fs-cut));
   }
-  html .prose { font-size: calc(1rem - var(--fs-cut)); }
-  html .prose-lg { font-size: calc(1.125rem - var(--fs-cut)); }
-  a:focus-visible, button:focus-visible, [role="button"]:focus-visible,
-  input:focus-visible, select:focus-visible, textarea:focus-visible {
+  html .prose {
+    font-size: calc(1rem - var(--fs-cut));
+  }
+  html .prose-lg {
+    font-size: calc(1.125rem - var(--fs-cut));
+  }
+  a:focus-visible,
+  button:focus-visible,
+  [role="button"]:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
     outline: 2px solid hsl(var(--cta));
     outline-offset: 2px;
   }
@@ -206,10 +256,18 @@ html.crm { --fs-cut: 0px; }
    *                       Chrome/Edge 117+ (Safari not yet, balance handles it)
    * Both are progressive enhancements — older browsers just ignore them.
    * ──────────────────────────────────────────────────────────────────────── */
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     text-wrap: balance;
   }
-  p, li, figcaption, blockquote {
+  p,
+  li,
+  figcaption,
+  blockquote {
     text-wrap: pretty;
   }
 }
@@ -223,9 +281,17 @@ html.crm { --fs-cut: 0px; }
    superficies sin borde usan el fallback .squircle-b / .squircle-t de abajo.
    Va fuera de @layer: corner-shape no lo toca ninguna utilidad de Tailwind. */
 @supports (corner-shape: squircle) {
-  :root { --rs: 1.5; } /* escala de los radios de tailwind.config.ts: un squircle del mismo radio se ve mas cuadrado */
-  *, ::before, ::after { corner-shape: squircle; }
-  [class*="rounded-full"] { corner-shape: round; }
+  :root {
+    --rs: 1.5;
+  } /* escala de los radios de tailwind.config.ts: un squircle del mismo radio se ve mas cuadrado */
+  *,
+  ::before,
+  ::after {
+    corner-shape: squircle;
+  }
+  [class*="rounded-full"] {
+    corner-shape: round;
+  }
 }
 
 /* Fallback para Safari/Firefox, solo superficies SIN borde ni sombra (clip-path las comeria):
@@ -235,21 +301,31 @@ html.crm { --fs-cut: 0px; }
   .squircle-b {
     --sq: 1rem;
     border-radius: 0; /* el arco circular de rounded-* se comeria la curva continua */
-    clip-path: shape(from 0 0, hline to 100%,
+    clip-path: shape(
+      from 0 0,
+      hline to 100%,
       vline to calc(100% - 1.5 * var(--sq)),
-      curve to calc(100% - 1.5 * var(--sq)) 100% with 100% calc(100% - 0.35 * var(--sq)) / calc(100% - 0.35 * var(--sq)) 100%,
+      curve to calc(100% - 1.5 * var(--sq)) 100% with 100% calc(100% - 0.35 * var(--sq)) /
+        calc(100% - 0.35 * var(--sq)) 100%,
       hline to calc(1.5 * var(--sq)),
-      curve to 0 calc(100% - 1.5 * var(--sq)) with calc(0.35 * var(--sq)) 100% / 0 calc(100% - 0.35 * var(--sq)),
-      close);
+      curve to 0 calc(100% - 1.5 * var(--sq)) with calc(0.35 * var(--sq)) 100% / 0
+        calc(100% - 0.35 * var(--sq)),
+      close
+    );
   }
   .squircle-t {
     --sq: 1rem;
     border-radius: 0;
-    clip-path: shape(from 0 100%, hline to 100%, vline to calc(1.5 * var(--sq)),
-      curve to calc(100% - 1.5 * var(--sq)) 0 with 100% calc(0.35 * var(--sq)) / calc(100% - 0.35 * var(--sq)) 0,
+    clip-path: shape(
+      from 0 100%,
+      hline to 100%,
+      vline to calc(1.5 * var(--sq)),
+      curve to calc(100% - 1.5 * var(--sq)) 0 with 100% calc(0.35 * var(--sq)) /
+        calc(100% - 0.35 * var(--sq)) 0,
       hline to calc(1.5 * var(--sq)),
       curve to 0 calc(1.5 * var(--sq)) with calc(0.35 * var(--sq)) 0 / 0 calc(0.35 * var(--sq)),
-      close);
+      close
+    );
   }
 }
 
@@ -277,7 +353,9 @@ html.crm { --fs-cut: 0px; }
    cualquier px-2 de utilidad gana al selector de elemento. Solo pointer:
    coarse: los selects densos del CRM en escritorio son deliberados. */
 @media (pointer: coarse) {
-  select { min-height: 2.75rem; }
+  select {
+    min-height: 2.75rem;
+  }
   select:not([multiple]):not(.appearance-none) {
     -webkit-appearance: none;
     appearance: none;
@@ -289,8 +367,13 @@ html.crm { --fs-cut: 0px; }
 }
 
 @layer utilities {
-  .h-dvh { height: 100vh; height: 100dvh; }
-  input[type="search"]::-webkit-search-cancel-button { @apply hidden; }
+  .h-dvh {
+    height: 100vh;
+    height: 100dvh;
+  }
+  input[type="search"]::-webkit-search-cancel-button {
+    @apply hidden;
+  }
   [contenteditable][data-placeholder]:empty::before {
     content: attr(data-placeholder);
     color: hsl(var(--muted-foreground));
@@ -298,14 +381,30 @@ html.crm { --fs-cut: 0px; }
   }
 
   /* Hover elevate system (used by shadcn buttons/badges) */
-  .hover-elevate, .hover-elevate-2 { position: relative; z-index: 0; }
-  .hover-elevate::after, .hover-elevate-2::after {
-    content: ""; pointer-events: none; position: absolute; inset: 0px;
-    border-radius: inherit; z-index: 999;
+  .hover-elevate,
+  .hover-elevate-2 {
+    position: relative;
+    z-index: 0;
   }
-  .hover-elevate:hover::after { background-color: var(--elevate-1); }
-  .hover-elevate-2:hover::after { background-color: var(--elevate-2); }
-  .border.hover-elevate::after, .border.hover-elevate-2::after { inset: -1px; }
+  .hover-elevate::after,
+  .hover-elevate-2::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    border-radius: inherit;
+    z-index: 999;
+  }
+  .hover-elevate:hover::after {
+    background-color: var(--elevate-1);
+  }
+  .hover-elevate-2:hover::after {
+    background-color: var(--elevate-2);
+  }
+  .border.hover-elevate::after,
+  .border.hover-elevate-2::after {
+    inset: -1px;
+  }
 
   html {
     scroll-behavior: smooth;
@@ -313,19 +412,35 @@ html.crm { --fs-cut: 0px; }
     text-size-adjust: 100%;
   }
 
-
-  section[id], div[id] { scroll-margin-top: 4rem; }
+  section[id],
+  div[id] {
+    scroll-margin-top: 4rem;
+  }
 
   .btn-elevated {
     box-shadow: 0 4px 14px hsl(var(--foreground) / 0.35);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
     will-change: transform, box-shadow;
   }
-  .btn-elevated:hover { transform: translateY(-2px); box-shadow: 0 6px 20px hsl(var(--foreground) / 0.45); }
-  .btn-elevated:active { transform: translateY(0); box-shadow: 0 2px 8px hsl(var(--foreground) / 0.3); }
-  .dark .btn-elevated { box-shadow: 0 4px 14px hsl(var(--foreground) / 0.15); }
-  .dark .btn-elevated:hover { box-shadow: 0 6px 20px hsl(var(--foreground) / 0.2); }
-  .dark .btn-elevated:active { box-shadow: 0 2px 8px hsl(var(--foreground) / 0.1); }
+  .btn-elevated:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px hsl(var(--foreground) / 0.45);
+  }
+  .btn-elevated:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px hsl(var(--foreground) / 0.3);
+  }
+  .dark .btn-elevated {
+    box-shadow: 0 4px 14px hsl(var(--foreground) / 0.15);
+  }
+  .dark .btn-elevated:hover {
+    box-shadow: 0 6px 20px hsl(var(--foreground) / 0.2);
+  }
+  .dark .btn-elevated:active {
+    box-shadow: 0 2px 8px hsl(var(--foreground) / 0.1);
+  }
 
   /* Savings pulse: opacity-based overlay instead of background-color animation (GPU-composited) */
   .animate-savings-pulse {
@@ -344,12 +459,19 @@ html.crm { --fs-cut: 0px; }
     will-change: opacity;
   }
   @keyframes savings-pulse {
-    0%, 100% { opacity: 0; }
-    50% { opacity: 0.3; }
+    0%,
+    100% {
+      opacity: 0;
+    }
+    50% {
+      opacity: 0.3;
+    }
   }
 
   /* Step indicator pulse: GPU-composited ring using pseudo-element */
-  .step-pulse { position: relative; }
+  .step-pulse {
+    position: relative;
+  }
   .step-pulse::after {
     content: "";
     position: absolute;
@@ -361,12 +483,21 @@ html.crm { --fs-cut: 0px; }
     will-change: transform, opacity;
   }
   @keyframes pulse-subtle {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.4); opacity: 0; }
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.4);
+      opacity: 0;
+    }
   }
 
   /* Compositable CTA pulse: uses transform+opacity (GPU) instead of box-shadow (CPU) */
-  .cta-pulse { position: relative; }
+  .cta-pulse {
+    position: relative;
+  }
   .cta-pulse::after {
     content: "";
     position: absolute;
@@ -377,48 +508,136 @@ html.crm { --fs-cut: 0px; }
     pointer-events: none;
   }
   /* Same pulse with a white ring, for CTAs that sit on top of a photo (navy ring disappears on dark water). */
-  .cta-pulse-light::after { border-color: rgb(255 255 255 / 0.9); }
+  .cta-pulse-light::after {
+    border-color: rgb(255 255 255 / 0.9);
+  }
 
   /* Booking modal entrance. shadcn's default slides it in from the top-left corner; this one fades and rises
      at every size (the modal is a floating card, not a sheet). Opacity-only under reduced motion. */
-  .booking-modal[data-state="open"] { animation: booking-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both !important; }
-  .booking-modal[data-state="closed"] { animation: booking-out 160ms ease-in both !important; }
-  @keyframes booking-in { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes booking-out { from { opacity: 1; } to { opacity: 0; } }
+  .booking-modal[data-state="open"] {
+    animation: booking-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both !important;
+  }
+  .booking-modal[data-state="closed"] {
+    animation: booking-out 160ms ease-in both !important;
+  }
+  @keyframes booking-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes booking-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
-    @keyframes booking-in { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0 0; } }
-    @keyframes booking-out { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 8px; } }
+    @keyframes booking-in {
+      from {
+        opacity: 0;
+        translate: 0 16px;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+    @keyframes booking-out {
+      from {
+        opacity: 1;
+        translate: 0 0;
+      }
+      to {
+        opacity: 0;
+        translate: 0 8px;
+      }
+    }
   }
 
   @keyframes cta-ring {
-    0% { transform: scale(1); opacity: 1; }
-    70% { transform: scale(1.15); opacity: 0; }
-    100% { transform: scale(1.15); opacity: 0; }
+    0% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    70% {
+      transform: scale(1.15);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1.15);
+      opacity: 0;
+    }
   }
 
   /* Boat Club promo modal entrance (GPU-composited: transform + opacity) */
   @keyframes bcm-card-in {
-    from { opacity: 0; transform: translateY(18px) scale(0.97); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    from {
+      opacity: 0;
+      transform: translateY(18px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
   }
   @keyframes bcm-rise-in {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
-  @keyframes bcm-scrim-in { from { opacity: 0; } to { opacity: 1; } }
-  .bcm-card { animation: bcm-card-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; will-change: transform, opacity; }
-  .bcm-rise { opacity: 0; animation: bcm-rise-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-  .bcm-scrim { animation: bcm-scrim-in 0.45s ease both; }
+  @keyframes bcm-scrim-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .bcm-card {
+    animation: bcm-card-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    will-change: transform, opacity;
+  }
+  .bcm-rise {
+    opacity: 0;
+    animation: bcm-rise-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .bcm-scrim {
+    animation: bcm-scrim-in 0.45s ease both;
+  }
   @media (prefers-reduced-motion: reduce) {
-    .bcm-card, .bcm-rise, .bcm-scrim { animation: none; opacity: 1; transform: none; }
+    .bcm-card,
+    .bcm-rise,
+    .bcm-scrim {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
   }
 
-  .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
-  .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
-  .mb-safe { margin-bottom: env(safe-area-inset-bottom, 0px); }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .mb-safe {
+    margin-bottom: env(safe-area-inset-bottom, 0px);
+  }
 
   .social-proof-transition {
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform, opacity;
   }
 
@@ -434,7 +653,9 @@ html.crm { --fs-cut: 0px; }
 
   /* CTA button hover lift (composited: translateY + scale) */
   .cta-hover-lift {
-    transition: transform 0.2s ease, opacity 0.2s ease;
+    transition:
+      transform 0.2s ease,
+      opacity 0.2s ease;
   }
   .cta-hover-lift:hover {
     transform: translateY(-1px) scale(1.03);
@@ -453,8 +674,13 @@ html.crm { --fs-cut: 0px; }
 
   /* Urgency/scarcity dot gentle pulse */
   @keyframes urgency-dot-pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.4;
+    }
   }
   .urgency-dot-pulse {
     animation: urgency-dot-pulse 2s ease-in-out infinite;
@@ -462,8 +688,14 @@ html.crm { --fs-cut: 0px; }
 
   /* Booking confirmation modal entrance */
   @keyframes confirm-slide-up {
-    from { transform: translateY(16px) scale(0.97); opacity: 0; }
-    to { transform: translateY(0) scale(1); opacity: 1; }
+    from {
+      transform: translateY(16px) scale(0.97);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
   }
   .confirm-enter {
     animation: confirm-slide-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -471,8 +703,12 @@ html.crm { --fs-cut: 0px; }
 
   /* Chart/table fade-in on swap */
   @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
   .animate-fade-in {
     animation: fadeIn 150ms ease-out;
@@ -480,8 +716,14 @@ html.crm { --fs-cut: 0px; }
 
   /* Clip-path image reveal: cinematic bottom-to-top unveil */
   @keyframes clipReveal {
-    from { clip-path: inset(0 0 100% 0); opacity: 0; }
-    to   { clip-path: inset(0 0 0 0);    opacity: 1; }
+    from {
+      clip-path: inset(0 0 100% 0);
+      opacity: 0;
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+      opacity: 1;
+    }
   }
   .boat-image-reveal {
     clip-path: inset(0 0 100% 0);
@@ -499,46 +741,108 @@ html.crm { --fs-cut: 0px; }
 
 /* iOS Safari: prevent auto-zoom on input focus (requires font-size >= 16px) */
 @supports (-webkit-touch-callout: none) {
-  input, select, textarea { font-size: 16px !important; }
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 /* Fallback: show content when JS is disabled or slow to load */
 @media (scripting: none) {
-  [class*="opacity-0"] { opacity: 1 !important; }
-  [class*="translate-y-"] { transform: none !important; }
-  [class*="blur-"] { filter: none !important; }
-  .boat-image-reveal { clip-path: none !important; opacity: 1 !important; animation: none !important; }
+  [class*="opacity-0"] {
+    opacity: 1 !important;
+  }
+  [class*="translate-y-"] {
+    transform: none !important;
+  }
+  [class*="blur-"] {
+    filter: none !important;
+  }
+  .boat-image-reveal {
+    clip-path: none !important;
+    opacity: 1 !important;
+    animation: none !important;
+  }
 }
 
 /* Touch devices: prevent sticky hover on scale transforms */
 @media (hover: none) {
-  .hover\:scale-110:hover { transform: none !important; }
-  .hover\:scale-105:hover { transform: none !important; }
-  .boat-card-tilt:hover { transform: none !important; }
-  .cta-hover-lift:hover { transform: none !important; }
-  .btn-elevated:hover { transform: none !important; }
+  .hover\:scale-110:hover {
+    transform: none !important;
+  }
+  .hover\:scale-105:hover {
+    transform: none !important;
+  }
+  .boat-card-tilt:hover {
+    transform: none !important;
+  }
+  .cta-hover-lift:hover {
+    transform: none !important;
+  }
+  .btn-elevated:hover {
+    transform: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .animate-bounce, .animate-pulse, .animate-spin,
-  .urgency-dot-pulse, .confirm-enter, .cta-pulse::after { animation: none !important; }
-  .boat-card-tilt, .cta-hover-lift, .details-link-arrow { transition: none !important; }
-  html { scroll-behavior: auto !important; }
-  .social-proof-transition { transition: none !important; }
+  .animate-bounce,
+  .animate-pulse,
+  .animate-spin,
+  .urgency-dot-pulse,
+  .confirm-enter,
+  .cta-pulse::after {
+    animation: none !important;
+  }
+  .boat-card-tilt,
+  .cta-hover-lift,
+  .details-link-arrow {
+    transition: none !important;
+  }
+  html {
+    scroll-behavior: auto !important;
+  }
+  .social-proof-transition {
+    transition: none !important;
+  }
 }
 
 @media print {
-  nav, footer, .fixed, .sticky, button, .no-print { display: none !important; }
-  body { background: white !important; color: black !important; font-size: 12pt; }
-  img { max-width: 100% !important; page-break-inside: avoid; }
-  h1, h2, h3 { page-break-after: avoid; }
-  a[href]:after { content: " (" attr(href) ")"; font-size: 0.8em; color: #666; }
+  nav,
+  footer,
+  .fixed,
+  .sticky,
+  button,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+    font-size: 12pt;
+  }
+  img {
+    max-width: 100% !important;
+    page-break-inside: avoid;
+  }
+  h1,
+  h2,
+  h3 {
+    page-break-after: avoid;
+  }
+  a[href]:after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: #666;
+  }
 }
 
 /* Veil of the framed hero (PageHero variant="framed"), tied to its copy: portrait only, it always covers the last line.
@@ -550,6 +854,9 @@ html.crm { --fs-cut: 0px; }
   inset: -12px -12px -110px;
   background: linear-gradient(hsl(var(--cielo)), hsl(var(--cielo) / 0.85) 70%, transparent);
 }
-@media (orientation: landscape) and (min-width: 1024px), (orientation: landscape) and (max-height: 500px) {
-  .velo-heroe::before { content: none; }
+@media (orientation: landscape) and (min-width: 1024px),
+  (orientation: landscape) and (max-height: 500px) {
+  .velo-heroe::before {
+    content: none;
+  }
 }

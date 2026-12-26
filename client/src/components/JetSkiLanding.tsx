@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
-import { H2, Sheet, Rise, LeadText, CheckPanel, PageHero, FaqSheet } from "@/components/page";
+import { PillButton } from "@/components/ui/pill-button";
+import { CheckPanel, FaqSheet, H2, LeadText, PageHero, Rise, Sheet } from "@/components/page";
 import { FoldGroup } from "@/components/FoldGroup";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
@@ -146,17 +146,13 @@ export default function JetSkiLanding({ productId, pageKey, copyKey }: JetSkiLan
           title={c?.hero?.title || product.name}
           subtitle={c?.hero?.subtitle || product.subtitle}
           actions={
-            <div className="flex flex-col items-center gap-6">
-              <span className="font-heading text-3xl font-semibold tracking-tight text-white [text-shadow:0_2px_16px_hsl(215_45%_12%/0.55)] sm:text-4xl">
+            <div className="flex w-full flex-col items-center gap-4 partido:items-start">
+              <span className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl">
                 {g?.fromLabel || "desde"} {minPrice}€
               </span>
-              <InteractiveHoverButton
-                tone="dark"
-                onClick={() => setOpen(true)}
-                className="min-h-12 w-full px-9 text-base sm:w-auto"
-              >
+              <PillButton tone="dark" onClick={() => setOpen(true)}>
                 {g?.ctaRequest || "Solicitar"}
-              </InteractiveHoverButton>
+              </PillButton>
             </div>
           }
           facts={c?.chips}
@@ -196,7 +192,7 @@ export default function JetSkiLanding({ productId, pageKey, copyKey }: JetSkiLan
         <Sheet contained tone="muted" next="background" containerClassName="max-w-3xl">
           <Rise>
             <h2 className={H2}>{g?.slotsTitle || "Franjas y precios"}</h2>
-            <ul className="mt-10 overflow-hidden rounded-2xl border border-border bg-card">
+            <ul className="mt-10 overflow-hidden rounded-[20px] bg-panel">
               {product.slots.map(slot => (
                 <li
                   key={slot.id}
@@ -220,13 +216,9 @@ export default function JetSkiLanding({ productId, pageKey, copyKey }: JetSkiLan
               {g?.specCapacity ?? product.specifications.capacity} · {t.boats.withoutLicense}
             </p>
             <div className="mt-8">
-              <InteractiveHoverButton
-                tone="dark"
-                onClick={() => setOpen(true)}
-                className="min-h-12 px-8 text-base"
-              >
+              <PillButton tone="dark" onClick={() => setOpen(true)}>
                 {g?.ctaRequest || "Solicitar"}
-              </InteractiveHoverButton>
+              </PillButton>
               <p className="mt-2 text-xs text-muted-foreground">{g?.reassurance}</p>
               <a
                 href={GBP_PROFILE_URL}

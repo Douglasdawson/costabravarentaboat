@@ -9,8 +9,8 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
-import { Sheet, ON_NAVY_SOFT } from "@/components/page";
+import { PillButton } from "@/components/ui/pill-button";
+import { ON_NAVY_SOFT, Sheet } from "@/components/page";
 import { useTranslations } from "@/lib/translations";
 import { useLanguage } from "@/hooks/use-language";
 import { escolaNauticaHandoff } from "@shared/escolaNauticaLinks";
@@ -149,20 +149,21 @@ export default function TitulinSection() {
       >
         {s.title}
       </h2>
-      <p className={`mx-auto mt-5 max-w-xl text-base text-pretty sm:text-lg lg:max-w-3xl ${ON_NAVY_SOFT}`}>
+      <p
+        className={`mx-auto mt-5 max-w-xl text-base text-pretty sm:text-lg lg:max-w-3xl ${ON_NAVY_SOFT}`}
+      >
         {s.subtitle}
       </p>
 
       <div className="mt-9 flex justify-center">
-        <InteractiveHoverButton
+        <PillButton
           tone="light"
           as={Link}
           href={localizedPath("navigationLicense")}
-          className="min-h-12 px-7 text-base"
           data-testid="button-titulin-page"
         >
           {s.ctaPrimary}
-        </InteractiveHoverButton>
+        </PillButton>
       </div>
 
       {/* The school stays one quiet line: its copy is future tense and policed by

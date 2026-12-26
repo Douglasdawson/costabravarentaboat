@@ -1,5 +1,5 @@
 import { Anchor } from "lucide-react";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { PillButton } from "@/components/ui/pill-button";
 import { SiWhatsapp } from "@/components/icons/BrandIcons";
 import RelatedContent from "@/components/RelatedContent";
 import { SEO } from "@/components/SEO";
@@ -14,21 +14,21 @@ import { openWhatsApp, createBookingMessage } from "@/utils/whatsapp";
 import { useTranslations } from "@/lib/translations";
 import { translateBoatText } from "@shared/boatTextTranslations";
 import {
+  CheckPanel,
+  CtaSheet,
+  FaqSheet,
+  Feature,
   H2,
   H3,
-  Sheet,
-  Rise,
-  Feature,
   LeadText,
-  CheckPanel,
   LinkList,
-  PageHero,
-  CtaSheet,
   NavyButton,
-  FaqSheet,
-  HERO_SECONDARY,
-  PILL_ON_NAVY,
+  PageHero,
   PageShell,
+  PILL_ON_NAVY,
+  PILL_SECONDARY,
+  Rise,
+  Sheet,
 } from "@/components/page";
 import { FoldGroup } from "@/components/FoldGroup";
 
@@ -143,14 +143,10 @@ export default function ActivitySnorkelPage() {
         subtitle={s?.heroDescription}
         actions={
           <>
-            <InteractiveHoverButton
-              tone="dark"
-              onClick={handleBookingWhatsApp}
-              className="min-h-12 w-full px-8 text-base sm:w-auto"
-            >
+            <PillButton tone="dark" onClick={handleBookingWhatsApp}>
               {s?.ctaWhatsApp ?? "Reservar por WhatsApp"}
-            </InteractiveHoverButton>
-            <a href={localizedPath("categoryLicensed")} className={HERO_SECONDARY}>
+            </PillButton>
+            <a href={localizedPath("categoryLicensed")} className={PILL_SECONDARY}>
               {s?.ctaViewBoats ?? "Ver barcos disponibles"}
             </a>
           </>
@@ -210,10 +206,7 @@ export default function ActivitySnorkelPage() {
           <h2 className={H2}>{s?.boatsTitle}</h2>
           <div className="mt-10 grid gap-6 md:grid-cols-2">
             {recommendedBoats.map(boat => (
-              <article
-                key={boat.name}
-                className="overflow-hidden rounded-2xl border border-border bg-card"
-              >
+              <article key={boat.name} className="overflow-hidden rounded-[20px] bg-panel">
                 <div className="flex items-baseline justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
                   <h3 className={H3}>{translateBoatText(boat.name, language)}</h3>
                   <span className="shrink-0 font-heading text-base font-semibold tabular-nums text-foreground">
@@ -233,7 +226,7 @@ export default function ActivitySnorkelPage() {
       </Sheet>
 
       {/* Detail, folded: route, equipment, links */}
-      <Sheet contained tone="muted" next="navy" containerClassName="max-w-4xl">
+      <Sheet contained tone="muted" next="background" containerClassName="max-w-4xl">
         <FoldGroup
           idPrefix="snorkel-detail"
           items={[

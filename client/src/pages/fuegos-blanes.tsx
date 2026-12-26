@@ -1,15 +1,15 @@
 import { CalendarCheck } from "lucide-react";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { PillButton } from "@/components/ui/pill-button";
 import {
-  H2,
-  Sheet,
-  Rise,
-  Feature,
-  LeadText,
   CheckPanel,
-  PageHero,
   FaqSheet,
+  Feature,
+  H2,
+  LeadText,
+  PageHero,
   PageShell,
+  Rise,
+  Sheet,
 } from "@/components/page";
 import { SiWhatsapp } from "@/components/icons/BrandIcons";
 import { SEO } from "@/components/SEO";
@@ -124,7 +124,6 @@ export default function FuegosBlanesPage() {
     >
       <PageHero
         variant="photo"
-        minHeight="sm:min-h-[100svh]"
         mediaClassName="[&_img]:object-[center_62%]"
         media={
           <img
@@ -139,17 +138,11 @@ export default function FuegosBlanesPage() {
         title={s?.hero?.title}
         subtitle={s?.hero?.subtitle}
         actions={
-          <div className="flex flex-col items-center">
-            <InteractiveHoverButton
-              tone="dark"
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener"
-              className="min-h-12 w-full px-8 text-base sm:w-auto"
-            >
+          <div className="flex w-full flex-col items-center partido:items-start sm:w-auto">
+            <PillButton tone="dark" href={whatsappUrl} target="_blank" rel="noopener">
               {s?.cta}
-            </InteractiveHoverButton>
-            <p className="mt-2 text-xs text-white/70">{s?.ctaNote}</p>
+            </PillButton>
+            <p className="mt-2.5 text-sm opacity-80">{s?.ctaNote}</p>
           </div>
         }
         facts={[s?.hero?.eyebrow, ...(s?.chips || [])]}
@@ -200,7 +193,7 @@ export default function FuegosBlanesPage() {
       <Sheet contained tone="muted" next="background" containerClassName="max-w-3xl">
         <Rise>
           <h2 className={H2}>{s?.programTitle}</h2>
-          <ul className="mt-10 overflow-hidden rounded-2xl border border-border bg-card">
+          <ul className="mt-10 overflow-hidden rounded-[20px] bg-panel">
             {(s?.program || []).map(p => (
               <li
                 key={p.day}
@@ -212,15 +205,9 @@ export default function FuegosBlanesPage() {
             ))}
           </ul>
           <div className="mt-8">
-            <InteractiveHoverButton
-              tone="dark"
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener"
-              className="min-h-12 px-8 text-base"
-            >
+            <PillButton tone="dark" href={whatsappUrl} target="_blank" rel="noopener">
               {s?.cta}
-            </InteractiveHoverButton>
+            </PillButton>
             <p className="mt-2 text-xs text-muted-foreground">{s?.ctaNote}</p>
           </div>
         </Rise>

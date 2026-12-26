@@ -1,17 +1,38 @@
-import { Suspense, lazy, useMemo } from "react";
-import Navigation from "@/components/Navigation";
+import NotFound from "@/pages/not-found";
+import { useMemo } from "react";
 import { SEO } from "@/components/SEO";
 import { LastUpdated } from "@/components/LastUpdated";
-import { FaqList } from "@/components/page";
+import {
+  CtaSheet,
+  DefList,
+  FactPanel,
+  FaqSheet,
+  H2,
+  LeadFacts,
+  NavyButton,
+  PageHero,
+  PageShell,
+  Rise,
+  Sheet,
+} from "@/components/page";
+import { PillButton } from "@/components/ui/pill-button";
+import { useBookingModal } from "@/hooks/bookingModalContext";
 import { useLanguage } from "@/hooks/use-language";
 import { useTranslations } from "@/lib/translations";
 import { generateBreadcrumbSchema, BASE_DOMAIN } from "@/utils/seo-config";
 import { HREFLANG_CODES, SUPPORTED_LANGUAGES } from "@shared/seoConstants";
 import { resolveMatrixCombo, matrixPath } from "@shared/occasionMatrixPage";
 import type { MatrixCombo } from "@shared/occasionMatrix";
+import type { OccasionId } from "@shared/occasions";
 import { translateBoatText } from "@shared/boatTextTranslations";
 
-const Footer = lazy(() => import("@/components/Footer"));
+/** Same photo as the occasion's own page. */
+const HERO_PHOTO: Record<OccasionId, string> = {
+  snorkel: "/images/blog/snorkel-mar.webp",
+  families: "/images/blog/familias-barco.webp",
+  sunset: "/images/blog/atardecer-mar.webp",
+  fishing: "/images/blog/puerto-barcos.webp",
+};
 
 interface OccasionMatrixPageProps {
   combo: MatrixCombo;
@@ -20,6 +41,7 @@ interface OccasionMatrixPageProps {
 export default function OccasionMatrixPage({ combo }: OccasionMatrixPageProps) {
   const { language, localizedPath } = useLanguage();
   const t = useTranslations();
+  const { openBookingModal } = useBookingModal();
   const data = resolveMatrixCombo(combo);
   const copy = data ? t.occasionMatrix?.pages?.[data.comboId] : undefined;
 
@@ -58,115 +80,96 @@ export default function OccasionMatrixPage({ combo }: OccasionMatrixPageProps) {
   }, [copy, combo.occasion.id, combo.locationKey, language, t.breadcrumbs.home]);
 
   if (!data || !copy) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Navigation />
-        <main id="main-content" className="pt-24 pb-16 max-w-3xl mx-auto px-4 text-center">
-          <p className="text-muted-foreground">404</p>
-        </main>
-      </div>
-    );
+    return <NotFound />;
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <SEO
-        title={copy.seoTitle}
-        description={copy.seoDescription}
-        canonical={canonical}
-        hreflang={hreflang}
-        jsonLd={jsonLd}
+    <PageShell
+      seo={
+        <SEO
+          title={copy.seoTitle}
+          description={copy.seoDescription}
+          canonical={canonical}
+          hreflang={hreflang}
+          jsonLd={jsonLd}
+        />
+      }
+      sticky="booking"
+    >
+      <PageHero
+        variant="photo"
+        media={
+          <img
+            src={HERO_PHOTO[combo.occasion.id]}
+            alt=""
+            width={1920}
+            height={600}
+            decoding="async"
+            draggable={false}
+          />
+        }
+        title={copy.h1}
+        subtitle={copy.intro}
+        actions={<PillButton onClick={() => openBookingModal()}>{t.nav.bookNow}</PillButton>}
       />
-      <Navigation />
 
-      <main id="main-content" className="pt-24 pb-16">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Header */}
-          <div className="mb-10">
-            <h1 className="font-heading text-h1 font-semibold text-foreground tracking-tight mb-4">
-              {copy.h1}
-            </h1>
-            <p className="text-muted-foreground text-base sm:text-lg leading-relaxed">
-              {copy.intro}
+      <Sheet contained next="muted">
+        <Rise>
+          <h2 className={H2}>{copy.spotsTitle}</h2>
+        </Rise>
+        <Rise delay={0.1} className="mt-8">
+          <DefList items={copy.spots.map(s => ({ title: s.name, desc: s.description }))} />
+        </Rise>
+      </Sheet>
+
+      <Sheet contained tone="muted" next="background">
+        <div className="grid gap-8 lg:grid-cols-[5fr_7fr] lg:gap-16">
+          <Rise>
+            <h2 className={H2}>{copy.boatsTitle}</h2>
+            <p className="mt-4 text-pretty leading-relaxed text-muted-foreground sm:text-lg">
+              {copy.boatsIntro}
             </p>
-            <LastUpdated date="2026-05-31" className="mt-3" />
-          </div>
-
-          {/* Spots */}
-          <section className="mb-12">
-            <h2 className="font-heading text-h2 font-semibold text-foreground mb-5 ">
-              {copy.spotsTitle}
-            </h2>
-            <dl className="space-y-5">
-              {copy.spots.map(s => (
-                <div key={s.name} className="pl-4 border-l-2 border-primary/20">
-                  <dt className="font-heading font-semibold text-foreground text-lg mb-1">
-                    {s.name}
-                  </dt>
-                  <dd className="text-muted-foreground leading-relaxed">{s.description}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-
-          {/* Boats */}
-          <section className="mb-12">
-            <h2 className="font-heading text-h2 font-semibold text-foreground mb-3 ">
-              {copy.boatsTitle}
-            </h2>
-            <p className="text-muted-foreground leading-relaxed mb-5">{copy.boatsIntro}</p>
-            <ul className="grid sm:grid-cols-2 gap-3">
-              {data.boats.map(b => (
-                <li key={b.id} className="flex items-center gap-3 p-4 rounded-xl bg-muted/40">
-                  <div>
-                    <p className="font-medium text-foreground">
-                      {translateBoatText(b.name, language)}
-                    </p>
-                    <p className="text-sm text-muted-foreground">{b.capacity}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          {/* Practical */}
-          <section className="mb-12">
-            <h2 className="font-heading text-h2 font-semibold text-foreground mb-3 ">
-              {copy.practicalTitle}
-            </h2>
-            <p className="text-muted-foreground leading-relaxed">{copy.practicalBody}</p>
-          </section>
-
-          {/* FAQ */}
-          <section className="mb-12">
-            <h2 className="font-heading text-h2 font-semibold text-foreground mb-5">
-              {copy.faqTitle}
-            </h2>
-            <FaqList
-              idPrefix="matrix-faq"
-              items={copy.faq.map(f => ({ question: f.q, answer: f.a }))}
+          </Rise>
+          <Rise delay={0.1}>
+            <FactPanel
+              items={data.boats.map(b => ({
+                title: translateBoatText(b.name, language),
+                desc: b.capacity,
+                href: localizedPath("boatDetail", b.id),
+              }))}
             />
-          </section>
-
-          {/* CTA */}
-          <div className="text-center bg-muted/30 rounded-2xl p-8 sm:p-12">
-            <h2 className="font-heading text-h2 font-semibold text-foreground mb-3">
-              {copy.ctaTitle}
-            </h2>
-            <p className="text-muted-foreground mb-6 max-w-md mx-auto">{copy.ctaText}</p>
-            <a
-              href={localizedPath("booking")}
-              className="bg-cta hover:bg-cta/90 text-cta-foreground px-8 py-3 rounded-[calc(14.67px*var(--rs,1))] font-medium inline-block"
-            >
-              {t.routes?.bookBoat ?? "Reservar barco"}
-            </a>
-          </div>
+          </Rise>
         </div>
-      </main>
+      </Sheet>
 
-      <Suspense fallback={null}>
-        <Footer />
-      </Suspense>
-    </div>
+      <Sheet contained next="background">
+        <div className="grid gap-8 lg:grid-cols-[5fr_7fr] lg:gap-16">
+          <Rise>
+            <h2 className={H2}>{copy.practicalTitle}</h2>
+          </Rise>
+          <Rise delay={0.1}>
+            <LeadFacts text={copy.practicalBody} />
+            <LastUpdated date="2026-05-31" className="mt-5" />
+          </Rise>
+        </div>
+      </Sheet>
+
+      <FaqSheet
+        idPrefix="matrix-faq"
+        title={copy.faqTitle}
+        items={copy.faq.map(f => ({ question: f.q, answer: f.a }))}
+      />
+
+      <CtaSheet
+        next="footer"
+        title={copy.ctaTitle}
+        text={copy.ctaText}
+        actions={
+          <NavyButton onClick={() => openBookingModal()}>
+            {t.routes?.bookBoat ?? "Reservar barco"}
+          </NavyButton>
+        }
+      />
+    </PageShell>
   );
 }

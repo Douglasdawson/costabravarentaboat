@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { SEO } from "@/components/SEO";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
-import { Fold, H2, ON_NAVY_SOFT, PageHero, Rise, Sheet, PageShell } from "@/components/page";
+import { PillButton } from "@/components/ui/pill-button";
+import { CtaSheet, Fold, PageHero, PageShell, PILL_ON_NAVY, Sheet } from "@/components/page";
 import { useLanguage } from "@/hooks/use-language";
 import { useTranslations } from "@/lib/translations";
 import { generateCanonicalUrl } from "@/utils/seo-config";
@@ -110,7 +110,7 @@ export default function GlosarioPage() {
   );
 
   const renderTerms = (list: typeof terms) => (
-    <dl className="overflow-hidden rounded-2xl border border-border bg-card">
+    <dl className="overflow-hidden rounded-[20px] bg-panel">
       {list.map((entry, i) => (
         <div
           key={`${slugify(entry.term)}-${i}`}
@@ -151,20 +151,13 @@ export default function GlosarioPage() {
       progress={false}
     >
       <>
-        <PageHero
-          variant="navy"
-          size="h1"
-          as="header"
-          title={g?.h1 ?? "Glosario Náutico"}
-          subtitle={introText}
-          next="background"
-        >
-          <div className="mt-4 [&_p]:!text-primary-foreground/70 dark:[&_p]:!text-foreground/70">
+        <PageHero variant="panel" title={g?.h1 ?? "Glosario Náutico"} subtitle={introText}>
+          <div className="mt-3 [&_p]:text-sm [&_p]:!text-current [&_p]:opacity-80">
             <LastUpdated date="2026-05-31" />
           </div>
         </PageHero>
 
-        <Sheet tone="background" next="navy">
+        <Sheet tone="background" next="background">
           <div className="container mx-auto max-w-4xl px-4">
             <div className="space-y-3">
               {groups.map(({ category, terms: catTerms }) => (
@@ -195,33 +188,24 @@ export default function GlosarioPage() {
         </Sheet>
 
         {/* CTA: closes over the footer colour */}
-        <Sheet tone="navy" next="footer" className="">
-          <Rise className="container mx-auto max-w-3xl px-4 text-center">
-            <h2 className={H2}>{g?.ctaTitle ?? "¿Listo para alquilar tu barco?"}</h2>
-            <p
-              className={`mx-auto mt-5 max-w-md text-base leading-relaxed text-pretty sm:text-lg ${ON_NAVY_SOFT}`}
-            >
-              {g?.ctaDesc ??
-                "Ahora que dominas la terminología, elige tu barco sin licencia o con licencia para explorar la Costa Brava."}
-            </p>
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <InteractiveHoverButton
-                tone="light"
-                as={Link}
-                href={`/${language}`}
-                className="min-h-12 px-8 text-base"
-              >
+        <CtaSheet
+          next="footer"
+          title={g?.ctaTitle ?? "¿Listo para alquilar tu barco?"}
+          text={
+            g?.ctaDesc ??
+            "Ahora que dominas la terminología, elige tu barco sin licencia o con licencia para explorar la Costa Brava."
+          }
+          actions={
+            <>
+              <PillButton tone="light" as={Link} href={`/${language}`}>
                 {g?.ctaFleet ?? "Ver la flota"}
-              </InteractiveHoverButton>
-              <Link
-                href={`/${language}/faq`}
-                className="inline-flex min-h-12 items-center justify-center rounded-full border border-primary-foreground/50 px-6 text-base font-medium text-primary-foreground transition-colors hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none dark:border-foreground/40 dark:text-foreground dark:hover:bg-foreground/10"
-              >
+              </PillButton>
+              <Link href={`/${language}/faq`} className={PILL_ON_NAVY}>
                 {g?.ctaFaq ?? "Preguntas frecuentes"}
               </Link>
-            </div>
-          </Rise>
-        </Sheet>
+            </>
+          }
+        />
       </>
     </PageShell>
   );

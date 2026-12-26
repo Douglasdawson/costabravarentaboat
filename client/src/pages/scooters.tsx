@@ -1,6 +1,6 @@
 import { ExternalLink, CalendarCheck } from "lucide-react";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
-import { H2, Sheet, Rise, Feature, LeadText, PageHero, FaqSheet } from "@/components/page";
+import { PillButton } from "@/components/ui/pill-button";
+import { FaqSheet, Feature, H2, LeadText, PageHero, Rise, Sheet } from "@/components/page";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import { SEO } from "@/components/SEO";
@@ -107,17 +107,11 @@ export default function ScootersPage() {
           title={s?.hero?.title}
           subtitle={s?.hero?.subtitle}
           actions={
-            <div className="flex flex-col items-center">
-              <InteractiveHoverButton
-                tone="dark"
-                href={coastRentUrl}
-                target="_blank"
-                rel="noopener"
-                className="min-h-12 w-full px-8 text-base sm:w-auto"
-              >
+            <div className="flex w-full flex-col items-center partido:items-start sm:w-auto">
+              <PillButton tone="dark" href={coastRentUrl} target="_blank" rel="noopener">
                 {s?.cta}
-              </InteractiveHoverButton>
-              <p className="mt-2 text-xs text-white/70">{s?.ctaNote}</p>
+              </PillButton>
+              <p className="mt-2.5 text-sm opacity-80">{s?.ctaNote}</p>
             </div>
           }
           facts={s?.chips}
@@ -141,15 +135,9 @@ export default function ScootersPage() {
               ))}
             </div>
             <div className="mt-10">
-              <InteractiveHoverButton
-                tone="dark"
-                href={coastRentUrl}
-                target="_blank"
-                rel="noopener"
-                className="min-h-12 px-8 text-base"
-              >
+              <PillButton tone="dark" href={coastRentUrl} target="_blank" rel="noopener">
                 {s?.cta}
-              </InteractiveHoverButton>
+              </PillButton>
               <p className="mt-2 text-xs text-muted-foreground">{s?.ctaNote}</p>
             </div>
           </Rise>
@@ -168,22 +156,22 @@ export default function ScootersPage() {
               />
             </Rise>
           </div>
-          <Rise className="mx-auto mt-12 max-w-3xl rounded-2xl border border-border bg-card p-6 sm:p-8">
+          <Rise className="mx-auto mt-12 max-w-3xl rounded-[20px] bg-panel p-6 sm:p-8">
             <h2 className="font-heading text-xl font-semibold tracking-tight text-balance sm:text-2xl">
               {s?.operatedByTitle}
             </h2>
             <p className="mt-3 text-base leading-relaxed text-muted-foreground text-pretty">
               {s?.operatedByText}
             </p>
-            <InteractiveHoverButton
+            <PillButton
               tone="dark"
               href={coastRentUrl}
               target="_blank"
               rel="noopener"
-              className="mt-6 min-h-12 px-7 text-base"
+              className="mt-6"
             >
               coastrent.es
-            </InteractiveHoverButton>
+            </PillButton>
           </Rise>
         </Sheet>
 

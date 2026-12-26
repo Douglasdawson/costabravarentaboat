@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { ArrowRight, Star, type LucideIcon } from "lucide-react";
 import { HeroImage } from "@/components/HeroImage";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { PillButton } from "@/components/ui/pill-button";
 import { CtaSheet, Fold, NavyButton, PageHero, type Tone } from "@/components/page";
 import { cn } from "@/lib/utils";
 import {
@@ -20,7 +20,6 @@ export function LocationHero({
   facts,
   bookLabel,
   onBook,
-  next = "background",
 }: {
   basePath?: string;
   imageAlt?: string;
@@ -29,37 +28,27 @@ export function LocationHero({
   facts: Array<string | undefined>;
   bookLabel: string;
   onBook: () => void;
-  next?: Tone;
 }) {
   return (
     <PageHero
       variant="photo"
-      layout="center"
-      mediaMode="bare"
-      factsVariant="rule"
       media={basePath ? <HeroImage basePath={basePath} alt={imageAlt ?? title ?? ""} /> : undefined}
       title={title}
       subtitle={subtitle}
       facts={facts}
-      next={next}
       actions={
         <>
-          <InteractiveHoverButton
-            tone="dark"
-            onClick={onBook}
-            className="min-h-12 w-full px-8 text-base dark:text-background sm:w-auto"
-            data-testid="button-location-hero-book"
-          >
+          <PillButton tone="dark" onClick={onBook} data-testid="button-location-hero-book">
             {bookLabel}
-          </InteractiveHoverButton>
+          </PillButton>
           <a
             href={GBP_PROFILE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 text-base font-medium text-white underline-offset-4 [text-shadow:0_1px_12px_rgba(0,0,0,0.5)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/40"
+            className="inline-flex min-h-11 items-center gap-2 text-base font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta"
             data-testid="link-location-hero-rating"
           >
-            <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
+            <Star className="h-4 w-4 fill-current" aria-hidden="true" />
             {BUSINESS_RATING_STR}/5 · {BUSINESS_REVIEW_COUNT_STR}+ · Google
           </a>
         </>
@@ -147,7 +136,7 @@ export function FoldPanel({
   const [open, setOpen] = useState<number | null>(null);
   const rows = items.filter(i => i.title);
   return (
-    <div className={cn("overflow-hidden rounded-2xl border border-border bg-card", className)}>
+    <div className={cn("overflow-hidden rounded-[20px] bg-panel", className)}>
       {rows.map((item, i) => {
         const Icon = item.icon;
         return (
@@ -240,7 +229,7 @@ export function LinkRows({
   className?: string;
 }) {
   return (
-    <ul className={cn("overflow-hidden rounded-2xl border border-border bg-card", className)}>
+    <ul className={cn("overflow-hidden rounded-[20px] bg-panel", className)}>
       {items
         .filter(i => i.title)
         .map(item => (

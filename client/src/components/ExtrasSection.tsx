@@ -71,7 +71,7 @@ export default function ExtrasSection() {
             {/* Individual extras: a price list, one row per extra, price flush right. */}
             <ul
               role="list"
-              className="flex flex-col rounded-2xl border border-border bg-card px-5 sm:px-7 lg:col-span-5"
+              className="flex flex-col rounded-[20px] bg-panel px-5 sm:px-7 lg:col-span-5"
             >
               {EXTRAS.map(extra => {
                 const Icon = ICONS[extra.icon] ?? Star;
@@ -135,10 +135,7 @@ export default function ExtrasSection() {
               )}
 
               {others.map(pack => (
-                <article
-                  key={pack.id}
-                  className="mt-4 rounded-2xl border border-border bg-card p-5 sm:px-8 sm:py-6"
-                >
+                <article key={pack.id} className="mt-4 rounded-[20px] bg-panel p-5 sm:px-8 sm:py-6">
                   <div className="flex items-baseline justify-between gap-4">
                     <h4 className="font-heading text-lg font-semibold tracking-tight text-foreground">
                       {packName(pack.name)}

@@ -1,3 +1,4 @@
+import { PillButton } from "@/components/ui/pill-button";
 import { useEffect } from "react";
 import { Link } from "wouter";
 import { SEO } from "@/components/SEO";
@@ -9,12 +10,11 @@ import {
   FaqList,
   FaqSheet,
   H2,
-  NavyButton,
   ON_NAVY_SOFT,
-  PANEL_ON_NAVY,
-  PILL_LINK,
   PageHero,
   PageShell,
+  PANEL_ON_NAVY,
+  PILL_LINK,
   Rise,
   RuledPanel,
   Sheet,
@@ -96,18 +96,11 @@ export default function EscuelaNauticaBlanesPage() {
       }
     >
       {/* HERO: the status first (it is the first thing the subtitle says), one action, the licence's limits */}
-      <PageHero
-        variant="navy"
-        size="h1"
-        title={c.hero.title}
-        subtitle={c.hero.subtitle}
-        facts={c.facts}
-        next="background"
-      >
+      <PageHero variant="panel" title={c.hero.title} subtitle={c.hero.subtitle} facts={c.facts}>
         <div className="mt-8 flex justify-center">
-          <NavyButton href={`#${SCHOOL_HUB_WAITLIST_ANCHOR}`} data-testid="cta-hero-school">
+          <PillButton href={`#${SCHOOL_HUB_WAITLIST_ANCHOR}`} data-testid="cta-hero-school">
             {c.hero.cta}
-          </NavyButton>
+          </PillButton>
         </div>
       </PageHero>
 
@@ -158,7 +151,7 @@ export default function EscuelaNauticaBlanesPage() {
             </a>
           </Rise>
           <Rise className="space-y-6">
-            <div className="overflow-hidden rounded-2xl border border-border bg-card">
+            <div className="overflow-hidden rounded-[20px] bg-panel">
               <table className="w-full" aria-labelledby="school-prices-title">
                 <thead>
                   <tr className="border-b border-border align-bottom text-sm text-muted-foreground">

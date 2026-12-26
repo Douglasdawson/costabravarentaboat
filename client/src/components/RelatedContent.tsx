@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import { TONE_SECTION } from "@/components/page/primitives";
 import { useLanguage } from "@/hooks/use-language";
 import { useTranslations } from "@/lib/translations";
 import { ArrowRight } from "lucide-react";
@@ -591,24 +593,21 @@ export default function RelatedContent({ currentPage, variant = "cards" }: Relat
   // Cards variant: one quiet band, a hairline list of links (title always visible, the description
   // from tablet up). Every link of the old card grid is still here.
   return (
-    <section aria-label={sectionTitle} className="bg-muted/30 py-10 sm:py-14">
-      <div className="container mx-auto max-w-5xl px-4">
-        <h2 className="text-center font-heading text-2xl font-semibold tracking-tight text-foreground text-balance sm:text-3xl">
+    <section aria-label={sectionTitle} className={cn(TONE_SECTION.muted, "py-12 sm:py-16")}>
+      <div className="container mx-auto max-w-6xl px-4">
+        <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground text-balance sm:text-3xl">
           {sectionTitle}
         </h2>
-        <ul className="mt-6 grid divide-y divide-border border-y border-border sm:mt-8 md:grid-cols-2 md:gap-x-12 md:divide-y-0">
+        <ul className="mt-6 grid gap-[8px] sm:mt-8 sm:gap-[10px] md:grid-cols-2">
           {itemDefs.map((item, index) => {
             const copy = rcItems?.[index];
             const title = copy?.title ?? item.title;
             const description = copy?.description ?? item.description;
             return (
-              <li
-                key={index}
-                className="md:border-b md:border-border md:[&:nth-last-child(-n+2)]:border-b-0"
-              >
+              <li key={index}>
                 <a
                   href={localizedPath(item.pageKey, item.param)}
-                  className="group flex min-h-11 items-center justify-between gap-4 py-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 motion-reduce:transition-none"
+                  className="group flex h-full min-h-[64px] items-center justify-between gap-4 rounded-[20px] bg-panel px-5 py-3.5 transition-colors [@media(hover:hover)]:hover:bg-cielo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 motion-reduce:transition-none"
                 >
                   <span className="min-w-0">
                     <span className="block font-semibold leading-snug text-foreground text-pretty [@media(hover:hover)]:group-hover:text-primary dark:[@media(hover:hover)]:group-hover:text-chart-1">

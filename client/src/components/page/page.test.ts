@@ -33,7 +33,6 @@ const EXPECTED = [
   "RuledPanel",
   "LeadFacts",
   "LeadText",
-  "FactStrip",
   "FactPanel",
   "DefList",
   "StepList",

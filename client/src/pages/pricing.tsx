@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { PillButton } from "@/components/ui/pill-button";
 import { FoldSheet } from "@/components/FoldStack";
-import { CheckPanel, FaqSheet, H2, PILL_ON_NAVY, PageHero, Rise, Sheet } from "@/components/page";
+import { CheckPanel, CtaSheet, FaqSheet, PageHero, PILL_ON_NAVY, Sheet } from "@/components/page";
 import {
   Table,
   TableBody,
@@ -216,32 +216,26 @@ export default function PricingPage() {
       <ReadingProgressBar />
 
       {/* HERO */}
-      <PageHero
-        variant="navy"
-        size="display"
-        title={pp.heroTitle}
-        subtitle={pp.heroSubtitle}
-        next="background"
-      >
-        <p className="mx-auto mt-6 max-w-xl text-sm leading-relaxed text-primary-foreground/80 dark:text-foreground/80">
+      <PageHero variant="panel" title={pp.heroTitle} subtitle={pp.heroSubtitle}>
+        <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed">
           {pp.portAccessible}{" "}
           <a
             href={localizedPath("locationMalgrat")}
-            className="underline underline-offset-4 hover:text-primary-foreground dark:hover:text-foreground"
+            className="underline underline-offset-4 hover:no-underline"
           >
             Malgrat de Mar
           </a>{" "}
           (10 min),{" "}
           <a
             href={localizedPath("locationSantaSusanna")}
-            className="underline underline-offset-4 hover:text-primary-foreground dark:hover:text-foreground"
+            className="underline underline-offset-4 hover:no-underline"
           >
             Santa Susanna
           </a>{" "}
           (15 min),{" "}
           <a
             href={localizedPath("locationCalella")}
-            className="underline underline-offset-4 hover:text-primary-foreground dark:hover:text-foreground"
+            className="underline underline-offset-4 hover:no-underline"
           >
             Calella
           </a>{" "}
@@ -249,7 +243,7 @@ export default function PricingPage() {
         </p>
         <LastUpdated
           date="2026-09-03"
-          className="mt-3 text-center text-primary-foreground/70 dark:text-foreground/70"
+          className="mt-2 text-center text-sm !text-current opacity-80"
         />
       </PageHero>
 
@@ -281,7 +275,7 @@ export default function PricingPage() {
           ) : (
             <>
               {/* Desktop table view */}
-              <div className="hidden overflow-hidden rounded-2xl border border-border bg-card lg:block">
+              <div className="hidden overflow-hidden rounded-[20px] bg-panel lg:block">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -386,7 +380,7 @@ export default function PricingPage() {
               <div className="lg:hidden space-y-4">
                 {activeBoats.map(boat => {
                   return (
-                    <div key={boat.id} className="rounded-2xl border border-border bg-card p-5">
+                    <div key={boat.id} className="rounded-[20px] bg-panel p-5">
                       <div className="flex items-start gap-3 mb-3">
                         <a href={localizedPath("boatDetail", boat.id)} className="flex-shrink-0">
                           <img
@@ -504,7 +498,7 @@ export default function PricingPage() {
             id: "important",
             title: pp.info.importantTitle,
             content: (
-              <ul className="overflow-hidden rounded-2xl border border-border bg-card">
+              <ul className="overflow-hidden rounded-[20px] bg-panel">
                 {[
                   pp.info.minPerHour,
                   pp.info.deposit,
@@ -527,7 +521,7 @@ export default function PricingPage() {
       <FaqSheet
         idPrefix="pricing-faq"
         tone="background"
-        next="navy"
+        next="background"
         title={pp.faqTitle}
         items={[
           { question: pp.faq.q1, answer: noLicAnswer },
@@ -538,50 +532,47 @@ export default function PricingPage() {
       />
 
       {/* CTA: closes over the footer colour */}
-      <Sheet tone="navy" next="footer" aria-labelledby="pricing-cta-title">
-        <Rise className="container mx-auto max-w-3xl px-4 text-center">
-          <h2 id="pricing-cta-title" className={H2}>
-            {pp.cta.title}
-          </h2>
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-primary-foreground/85 text-pretty sm:text-lg dark:text-foreground/85">
-            {pp.cta.subtitle}
-          </p>
-          <InteractiveHoverButton
-            tone="light"
-            onClick={() => openBookingModal()}
-            className="mt-8 min-h-12 px-8 text-base"
+      <CtaSheet
+        next="footer"
+        titleId="pricing-cta-title"
+        title={pp.cta.title}
+        text={pp.cta.subtitle}
+        actions={
+          <>
+            <PillButton tone="light" onClick={() => openBookingModal()}>
+              {pp.cta.button}
+            </PillButton>
+          </>
+        }
+      >
+        {/* Category links: price pages should route authority to both categories */}
+        <div className="flex flex-col gap-[10px]">
+          {/* Licence-free rental ends 2026-10-01 (RD 1188/2025): no link after that. */}
+          {isLicenseFreeEraActive() && (
+            <a
+              href={localizedPath("categoryLicenseFree")}
+              className={PILL_ON_NAVY}
+              data-testid="pricing-link-license-free"
+            >
+              {t.breadcrumbs.categoryLicenseFree}
+            </a>
+          )}
+          <a
+            href={localizedPath("categoryLicensed")}
+            className={PILL_ON_NAVY}
+            data-testid="pricing-link-licensed"
           >
-            {pp.cta.button}
-          </InteractiveHoverButton>
-          {/* Category links: price pages should route authority to both categories */}
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            {/* Licence-free rental ends 2026-10-01 (RD 1188/2025): no link after that. */}
-            {isLicenseFreeEraActive() && (
-              <a
-                href={localizedPath("categoryLicenseFree")}
-                className={PILL_ON_NAVY}
-                data-testid="pricing-link-license-free"
-              >
-                {t.breadcrumbs.categoryLicenseFree}
-              </a>
-            )}
-            <a
-              href={localizedPath("categoryLicensed")}
-              className={PILL_ON_NAVY}
-              data-testid="pricing-link-licensed"
-            >
-              {t.categoryLicensed!.crossLinkFromFree}
-            </a>
-            <a
-              href={localizedPath("categoryCaptained")}
-              className={PILL_ON_NAVY}
-              data-testid="pricing-link-captained"
-            >
-              {t.captainedPage!.crossLinkLabel}
-            </a>
-          </div>
-        </Rise>
-      </Sheet>
+            {t.categoryLicensed!.crossLinkFromFree}
+          </a>
+          <a
+            href={localizedPath("categoryCaptained")}
+            className={PILL_ON_NAVY}
+            data-testid="pricing-link-captained"
+          >
+            {t.captainedPage!.crossLinkLabel}
+          </a>
+        </div>
+      </CtaSheet>
       <div className="bg-foreground dark:bg-[hsl(215_45%_16%)]">
         <BookingStickyBar />
       </div>

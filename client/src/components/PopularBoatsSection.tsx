@@ -102,7 +102,7 @@ export default function PopularBoatsSection({
                 <a
                   key={boat.id}
                   href={localizedPath("boatDetail", boat.id)}
-                  className="flex items-center gap-4 overflow-hidden rounded-2xl border bg-background p-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta sm:block sm:p-0 [@media(hover:hover)]:hover:border-foreground/30"
+                  className="flex items-center gap-4 overflow-hidden rounded-[20px] bg-panel p-3 transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta sm:block sm:p-0 [@media(hover:hover)]:hover:ring-1 [@media(hover:hover)]:hover:ring-foreground/25"
                   data-testid={`link-popular-boat-${boat.id}`}
                 >
                   <img

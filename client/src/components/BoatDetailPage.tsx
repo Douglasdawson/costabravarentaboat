@@ -76,8 +76,8 @@ import { isJetSkiProduct } from "@shared/jetskiProducts";
 import { boatFaqPricing, boatIncludedItems } from "@shared/boatPageMeta";
 import { buildBoatFaqItems, buildBoatFaqTitle, type BoatFaqText } from "@shared/boatFaqBuilder";
 import { Breadcrumbs } from "./Breadcrumbs";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
-import { FaqSheet, H2, LeadFacts, MUTED_BG, SHEET, TONE_BG } from "@/components/page";
+import { PillButton } from "@/components/ui/pill-button";
+import { FaqSheet, H2, LeadFacts, MUTED_BG, PageHero, SHEET, TONE_BG } from "@/components/page";
 import { useTranslations } from "@/lib/translations";
 import BoatPricingSection from "./BoatPricingSection";
 import BoatGuarantees from "./BoatGuarantees";
@@ -450,6 +450,9 @@ export default function BoatDetailPage({ boatId = "solar-450", onBack }: BoatDet
     "@graph": [enhancedProductSchema, breadcrumbSchema, boatFaqSchema],
   };
 
+  const heroSubtitle = translateBoatText(boatData.subtitle || "", language);
+  const licenseLabel = requiresLicense ? t.boats.withLicense : t.boats.withoutLicense;
+
   return (
     <div className="min-h-screen bg-background">
       <SEO
@@ -465,94 +468,60 @@ export default function BoatDetailPage({ boatId = "solar-450", onBack }: BoatDet
       <Navigation />
       <ReadingProgressBar />
       <main id="main-content">
-        {/* Spacer for fixed navbar */}
-        <div className="pt-20 sm:pt-24" />
-
-        {/* Mini-hero: photo sheet, its rounded corners reveal the page colour */}
-        <div className={TONE_BG.background}>
-          <div className={`relative h-64 sm:h-80 overflow-hidden ${SHEET}`}>
+        <PageHero
+          variant="photo"
+          compact
+          media={
             <img
               src={getBoatImage(displayImages[0])}
               alt={getBoatAltText(boatName)}
-              className="absolute inset-0 w-full h-full object-cover"
               width={1200}
               height={800}
               loading="eager"
-              // react-dom 18.3 doesn't map camelCase `fetchPriority` (it drops the
-              // prop and warns); pass the real lowercase attribute so the browser
-              // actually applies the LCP priority hint. Cast satisfies tsc until React 19.
+              // react-dom 18.3 drops the camelCase prop: the browser needs the lowercase attribute.
               {...({
                 fetchpriority: "high",
               } as unknown as React.ImgHTMLAttributes<HTMLImageElement>)}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 via-foreground/50 to-foreground/20" />
-
-            {/* Back button overlay */}
-            {onBack && (
-              <button
-                onClick={onBack}
-                className="absolute top-4 left-4 flex items-center gap-1.5 text-white/90 hover:text-white text-sm font-medium bg-foreground/30 hover:bg-foreground/50 rounded-full px-3 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-foreground"
-                data-testid="button-back"
+          }
+          title={boatName}
+          subtitle={[
+            t.boatDetail.locationSuffix,
+            heroSubtitle,
+            !heroSubtitle.toLowerCase().includes(licenseLabel.toLowerCase()) && licenseLabel,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+          actions={
+            <>
+              {dynamicLowest.price > 0 && (
+                <p className="flex items-baseline gap-1.5 sm:mr-3">
+                  {!dynamicLowest.isForDate && <span className="text-[15px]">{t.boats.from}</span>}
+                  <span className="font-heading text-[32px] font-semibold leading-none tabular-nums">
+                    {dynamicLowest.price}€
+                  </span>
+                </p>
+              )}
+              <PillButton
+                onClick={() => handleReservation()}
+                data-testid="button-price-pill-reserve"
               >
-                <ArrowLeft className="w-4 h-4" />
-                {t.boatDetail.backToFleet}
-              </button>
-            )}
-
-            {/* Hero content — bottom aligned */}
-            <div className="absolute bottom-0 left-0 right-0 px-4 sm:px-8 pb-5 sm:pb-7">
-              <h1 className="font-heading font-semibold tracking-tight text-white text-h1 leading-tight mb-1 text-balance [text-shadow:0_1px_2px_rgba(0,0,0,0.35),0_4px_24px_rgba(0,0,0,0.4)]">
-                {boatName}
-                <span className="hidden sm:inline font-normal text-white/70 text-lg sm:text-xl md:text-2xl mx-2">
-                  ·
-                </span>
-                <span className="block sm:inline font-normal text-white/80 text-lg sm:text-xl md:text-2xl">
-                  {t.boatDetail.locationSuffix}
-                </span>
-              </h1>
-              <div className="flex flex-wrap items-center gap-3 mt-2">
-                {(() => {
-                  const subtitle = translateBoatText(boatData.subtitle || "", language);
-                  const licenseLabel = requiresLicense
-                    ? t.boats.withLicense
-                    : t.boats.withoutLicense;
-                  const showLicense = !subtitle.toLowerCase().includes(licenseLabel.toLowerCase());
-                  return (
-                    <p className="text-white/85 text-sm sm:text-base">
-                      {subtitle}
-                      {showLicense && (
-                        <>
-                          <span className="mx-2 text-white/50" aria-hidden="true">
-                            ·
-                          </span>
-                          {licenseLabel}
-                        </>
-                      )}
-                    </p>
-                  );
-                })()}
-                {dynamicLowest.price > 0 && (
-                  <p className="flex items-baseline gap-1.5 text-white">
-                    {!dynamicLowest.isForDate && (
-                      <span className="text-white/80 text-xs">{t.boats.from}</span>
-                    )}
-                    <span className="font-heading text-xl font-semibold tabular-nums">
-                      {dynamicLowest.price}€
-                    </span>
-                  </p>
-                )}
-                <InteractiveHoverButton
-                  tone="light"
-                  onClick={() => handleReservation()}
-                  className="min-h-11 px-6 text-sm"
-                  data-testid="button-price-pill-reserve"
+                {t.hero.bookNow}
+              </PillButton>
+              {onBack && (
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta"
+                  data-testid="button-back"
                 >
-                  {t.hero.bookNow}
-                </InteractiveHoverButton>
-              </div>
-            </div>
-          </div>
-        </div>
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  {t.boatDetail.backToFleet}
+                </button>
+              )}
+            </>
+          }
+        />
 
         {/* Trust + risk reversal strip — above the fold on every viewport.
           Ruled strip: rating, fuel/insurance (license-aware), weather
@@ -577,14 +546,13 @@ export default function BoatDetailPage({ boatId = "solar-450", onBack }: BoatDet
           <LiveInterestIndicator boatId={boatId} />
         </div>
 
-
         <div className={relatedBoats.length > 0 ? TONE_BG.muted : TONE_BG.background}>
           <div className={`${SHEET} bg-background`}>
             <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-10 sm:pb-14">
               {/* Image and Description Grid */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 mb-6 sm:mb-8">
                 {/* Left Column - Image Gallery Carousel */}
-                <div className="bg-background rounded-2xl overflow-hidden border border-card-border">
+                <div className="bg-panel rounded-[20px] overflow-hidden">
                   <div
                     className="relative group"
                     onTouchStart={e => {
@@ -719,7 +687,7 @@ export default function BoatDetailPage({ boatId = "solar-450", onBack }: BoatDet
                 </div>
 
                 {/* Right Column - Description */}
-                <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+                <div className="rounded-[20px] bg-panel p-6 sm:p-8">
                   <h2 className="font-heading text-xl font-semibold tracking-tight sm:text-2xl">
                     {t.boatDetail.description}
                   </h2>
@@ -771,7 +739,7 @@ export default function BoatDetailPage({ boatId = "solar-450", onBack }: BoatDet
               />
 
               {/* Tabbed detail sections */}
-              <div className="mb-2 overflow-hidden rounded-2xl border border-border bg-card">
+              <div className="mb-2 overflow-hidden rounded-[20px] bg-panel">
                 <Tabs defaultValue="caracteristicas">
                   <div className="relative border-b border-border">
                     <div className="px-4 pt-4 overflow-x-auto">
@@ -951,7 +919,7 @@ export default function BoatDetailPage({ boatId = "solar-450", onBack }: BoatDet
                   >
                     <ul
                       role="list"
-                      className="flex flex-col divide-y divide-border rounded-2xl border border-border overflow-hidden"
+                      className="flex flex-col divide-y divide-border rounded-[20px] bg-foreground/[0.04] overflow-hidden"
                     >
                       {boatData.extras?.map((extra, index) => {
                         const IconComponent = EXTRA_ICONS[extra.icon] || Star;
@@ -976,7 +944,7 @@ export default function BoatDetailPage({ boatId = "solar-450", onBack }: BoatDet
                     value="info"
                     className="mt-0 p-4 sm:p-6 data-[state=active]:animate-in data-[state=active]:fade-in data-[state=active]:duration-200"
                   >
-                    <ul className="mb-4 overflow-hidden rounded-2xl border border-border text-sm text-foreground/80 [&>li]:border-b [&>li]:border-border [&>li]:px-4 [&>li]:py-3 [&>li:last-child]:border-b-0">
+                    <ul className="mb-4 overflow-hidden rounded-[16px] bg-foreground/[0.04] text-sm text-foreground/80 [&>li]:border-b [&>li]:border-border [&>li]:px-4 [&>li]:py-3 [&>li:last-child]:border-b-0">
                       <li>
                         <strong className="font-semibold">{t.boatDetail.essentialDoc}</strong>
                         {requiresLicense ? t.boatDetail.essentialDocLicense : ""}
@@ -1019,7 +987,7 @@ export default function BoatDetailPage({ boatId = "solar-450", onBack }: BoatDet
                       </p>
                     </div>
 
-                    <div className="mt-4 rounded-2xl border border-border p-4">
+                    <div className="mt-4 rounded-[16px] bg-foreground/[0.04] p-4">
                       <p className="text-foreground text-sm">
                         <strong>{t.boatDetail.conditions}</strong>{" "}
                         <button

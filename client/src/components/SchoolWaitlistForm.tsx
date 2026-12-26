@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { SiWhatsapp } from "@/components/icons/BrandIcons";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { PillButton } from "@/components/ui/pill-button";
 import { getAttribution } from "@/utils/attribution";
 import type { SchoolHubCopy } from "@shared/escolaNauticaHub";
 import type { SchoolHubLang } from "@shared/i18n-routes";
@@ -344,15 +344,15 @@ export function SchoolWaitlistForm({
         )}
       </div>
 
-      <InteractiveHoverButton
+      <PillButton
         tone="dark"
         type="submit"
         disabled={status === "submitting"}
-        className="min-h-12 w-full px-8 text-base"
+        className="sm:w-full"
         data-testid="school-waitlist-submit"
       >
         {status === "submitting" ? copy.submitting : copy.submit}
-      </InteractiveHoverButton>
+      </PillButton>
     </form>
   );
 }

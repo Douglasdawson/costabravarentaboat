@@ -219,7 +219,9 @@ export default function FAQPage() {
     if (searching) return;
     const mark = () => {
       // Just under the bar and the index, where a jump leaves the title.
-      const seen = CATEGORIES.filter(c => (document.getElementById(c.id)?.getBoundingClientRect().top ?? Infinity) < 190);
+      const seen = CATEGORIES.filter(
+        c => (document.getElementById(c.id)?.getBoundingClientRect().top ?? Infinity) < 190
+      );
       setCurrent((seen[seen.length - 1] ?? CATEGORIES[0]).id);
     };
     mark();
@@ -261,13 +263,21 @@ export default function FAQPage() {
       >
         <p className="whitespace-pre-line">{sub(text.answer)}</p>
         {GUARANTEE_FAQ_VALUES.has(value) && (
-          <a href={localizedPath("garantias")} data-testid={`faq-garantias-link-${value}`} className={guaranteeLink}>
+          <a
+            href={localizedPath("garantias")}
+            data-testid={`faq-garantias-link-${value}`}
+            className={guaranteeLink}
+          >
             {t.garantiasPage.navLabel}
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
         )}
         {LICENSED_FAQ_VALUES.has(value) && (
-          <a href={localizedPath("categoryLicensed")} data-testid={`faq-licensed-link-${value}`} className={guaranteeLink}>
+          <a
+            href={localizedPath("categoryLicensed")}
+            data-testid={`faq-licensed-link-${value}`}
+            className={guaranteeLink}
+          >
             {t.categoryLicensed!.faqCrossLinkLabel}
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
@@ -293,7 +303,11 @@ export default function FAQPage() {
     >
       <>
         <PageHero variant="panel" title={t.faqPreview!.title} subtitle={t.faqPreview!.subtitle}>
-          <form role="search" onSubmit={e => e.preventDefault()} className="relative mx-auto mt-6 max-w-[560px] sm:mt-8">
+          <form
+            role="search"
+            onSubmit={e => e.preventDefault()}
+            className="relative mx-auto mt-6 max-w-[560px] sm:mt-8"
+          >
             <Search
               className="pointer-events-none absolute left-[20px] top-1/2 h-[20px] w-[20px] -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
@@ -330,7 +344,7 @@ export default function FAQPage() {
         </PageHero>
 
         <Sheet tone="background" next="footer" pad="none">
-          <div className="mx-auto max-w-[1424px] px-4 pb-14 pt-4 [--fold-line:transparent] [--fold:hsl(var(--muted))] sm:pb-20 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-12 lg:pt-12">
+          <div className="mx-auto max-w-[1424px] px-4 pb-14 pt-4 sm:pb-20 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-12 lg:pt-12">
             <nav
               aria-label={t.faqPreview!.title}
               className="sticky top-[calc(var(--nav-height)+16px)] z-30 lg:top-[calc(var(--nav-height)+32px)] lg:self-start"
@@ -364,7 +378,10 @@ export default function FAQPage() {
             </nav>
 
             <div className="mt-9 min-w-0 lg:mt-0">
-              <p role="status" className={searching ? "mb-4 text-pretty text-lg font-medium" : "sr-only"}>
+              <p
+                role="status"
+                className={searching ? "mb-4 text-pretty text-lg font-medium" : "sr-only"}
+              >
                 {!found
                   ? ""
                   : found.length === 0
@@ -374,7 +391,9 @@ export default function FAQPage() {
                       : fp.searchCount.replace("{n}", String(found.length))}
               </p>
               {found ? (
-                <div className="flex min-h-[40svh] flex-col gap-[8px] sm:gap-[10px]">{found.map(renderItem)}</div>
+                <div className="flex min-h-[40svh] flex-col gap-[8px] sm:gap-[10px]">
+                  {found.map(renderItem)}
+                </div>
               ) : (
                 <div className="space-y-12 sm:space-y-16">
                   {CATEGORIES.map(c => (
@@ -390,7 +409,9 @@ export default function FAQPage() {
                       >
                         {fp.categories[c.id] ?? c.id}
                       </h2>
-                      <div className="mt-5 flex flex-col gap-[8px] sm:gap-[10px]">{c.items.map(renderItem)}</div>
+                      <div className="mt-5 flex flex-col gap-[8px] sm:gap-[10px]">
+                        {c.items.map(renderItem)}
+                      </div>
                     </section>
                   ))}
                 </div>
@@ -402,29 +423,43 @@ export default function FAQPage() {
             <div className="mx-auto flex max-w-[1392px] flex-col gap-7 rounded-[24px] bg-cta p-6 text-primary-foreground dark:text-background sm:p-10 lg:flex-row lg:items-center lg:justify-between lg:p-12">
               <div className="max-w-xl">
                 <h2 className={H2}>{fp.contactTitle}</h2>
-                <p className="mt-3 text-pretty leading-relaxed opacity-85 dark:opacity-100">{fp.contactDesc}</p>
+                <p className="mt-3 text-pretty leading-relaxed opacity-85 dark:opacity-100">
+                  {fp.contactDesc}
+                </p>
               </div>
               <div className="grid w-full shrink-0 gap-[10px] sm:max-w-[360px]">
                 <button
                   type="button"
                   onClick={askByWhatsApp}
                   data-testid="button-whatsapp-questions"
-                  className={cn(PILL_CTA, "bg-white text-[hsl(215_45%_20%)] shadow-hundida focus-visible:outline-white dark:text-[hsl(215_45%_20%)]")}
+                  className={cn(
+                    PILL_CTA,
+                    "bg-white text-[hsl(215_45%_20%)] shadow-hundida focus-visible:outline-white dark:text-[hsl(215_45%_20%)]"
+                  )}
                 >
                   <span className="flex items-center gap-3">
                     <SiWhatsapp className="h-5 w-5 shrink-0" aria-hidden="true" />
                     {fp.contactWhatsApp}
                   </span>
-                  <ArrowRight className={cn("h-[20px] w-[20px] shrink-0", PILL_ARROW)} aria-hidden="true" />
+                  <ArrowRight
+                    className={cn("h-[20px] w-[20px] shrink-0", PILL_ARROW)}
+                    aria-hidden="true"
+                  />
                 </button>
                 <button
                   type="button"
                   onClick={() => openBookingModal()}
                   data-testid="button-direct-booking"
-                  className={cn(PILL_CTA, "border border-current bg-transparent focus-visible:outline-current")}
+                  className={cn(
+                    PILL_CTA,
+                    "border border-current bg-transparent focus-visible:outline-current"
+                  )}
                 >
                   {fp.contactBooking}
-                  <ArrowRight className={cn("h-[20px] w-[20px] shrink-0", PILL_ARROW)} aria-hidden="true" />
+                  <ArrowRight
+                    className={cn("h-[20px] w-[20px] shrink-0", PILL_ARROW)}
+                    aria-hidden="true"
+                  />
                 </button>
               </div>
             </div>

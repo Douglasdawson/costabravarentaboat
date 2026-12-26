@@ -1,3 +1,4 @@
+import { TONE_SECTION } from "@/components/page/primitives";
 import { ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 import { useLanguage } from "@/hooks/use-language";
@@ -76,7 +77,9 @@ function Column({
         {title}
       </h2>
       {intro && <p className="mt-2 text-sm text-muted-foreground text-pretty">{intro}</p>}
-      <ul className="mt-4 divide-y divide-border border-y border-border">{children}</ul>
+      <ul className="mt-4 divide-y divide-border overflow-hidden rounded-[20px] bg-panel px-5">
+        {children}
+      </ul>
     </div>
   );
 }
@@ -101,7 +104,7 @@ export default function RelatedLocationsSection({ currentLocation }: RelatedLoca
   ).length;
 
   return (
-    <section className="bg-muted py-12 sm:py-16">
+    <section className={`${TONE_SECTION.muted} py-12 sm:py-16`}>
       <div className="container mx-auto max-w-6xl px-4">
         <div
           className={`grid gap-10 lg:gap-12 ${columns === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}
@@ -120,7 +123,7 @@ export default function RelatedLocationsSection({ currentLocation }: RelatedLoca
                     >
                       <span className="min-w-0">
                         <span className={NAME}>{info.name}</span>
-                        <span className="mt-0.5 hidden text-sm leading-snug text-muted-foreground text-pretty sm:block">
+                        <span className="mt-0.5 hidden text-sm leading-snug text-muted-foreground text-pretty sm:block lg:hidden">
                           {info.description}
                         </span>
                       </span>
@@ -172,11 +175,11 @@ export default function RelatedLocationsSection({ currentLocation }: RelatedLoca
                     >
                       <span className="min-w-0">
                         <span className={NAME}>{info.name}</span>
-                        <span className="mt-0.5 hidden text-sm leading-snug text-muted-foreground text-pretty sm:block">
+                        <span className="mt-0.5 hidden text-sm leading-snug text-muted-foreground text-pretty sm:block lg:hidden">
                           {info.description}
                         </span>
                         {info.features?.length > 0 && (
-                          <span className="mt-0.5 hidden text-sm leading-snug text-muted-foreground sm:block">
+                          <span className="mt-0.5 hidden text-sm leading-snug text-muted-foreground sm:block lg:hidden">
                             {info.features.join(" · ")}
                           </span>
                         )}

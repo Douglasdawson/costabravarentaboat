@@ -21,7 +21,7 @@ import { useTranslations } from "@/lib/translations";
 import { trackLocationPageView } from "@/utils/analytics";
 import ActivitatumTeaser from "@/components/ActivitatumTeaser";
 import { HeroImage } from "@/components/HeroImage";
-import { FaqSheet, H2, Rise, Sheet, SheetWrap, TONE_BG, PageShell } from "@/components/page";
+import { FaqSheet, H2, PageShell, Rise, Sheet, SheetWrap, TONE_BG } from "@/components/page";
 import { FoldPanel, LocationCta, LocationHero } from "@/components/location/LocationSections";
 
 // ---------------------------------------------------------------------------
@@ -308,7 +308,12 @@ export default function LocationTemplate({ config, extraCards, afterFaq }: Locat
         </SheetWrap>
       )}
 
-      <FaqSheet idPrefix="loc-faq" title={config.faqTitle} items={processedFaqItems} next="navy" />
+      <FaqSheet
+        idPrefix="loc-faq"
+        title={config.faqTitle}
+        items={processedFaqItems}
+        next="background"
+      />
 
       {s && (
         <LocationCta

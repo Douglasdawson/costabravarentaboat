@@ -28,7 +28,7 @@ import { openWhatsApp, createBookingMessage } from "@/utils/whatsapp";
 import { useTranslations } from "@/lib/translations";
 import { trackLocationPageView } from "@/utils/analytics";
 import PopularBoatsSection from "@/components/PopularBoatsSection";
-import { FaqSheet, H2, Rise, Sheet, SheetWrap, TONE_BG, PageShell } from "@/components/page";
+import { FaqSheet, H2, PageShell, Rise, Sheet, SheetWrap, TONE_BG } from "@/components/page";
 import { FoldPanel, LocationCta, LocationHero } from "@/components/location/LocationSections";
 import ActivitatumTeaser from "@/components/ActivitatumTeaser";
 import CoastrentOfficeNote from "@/components/CoastrentOfficeNote";
@@ -152,7 +152,6 @@ export default function LocationLloretPage() {
         ]}
         bookLabel={t.nav.bookNow}
         onBook={() => openBookingModal()}
-        next="muted"
       />
 
       {/* 7-calas timeline (the page's SEO spine) — handled by the reusable
@@ -266,7 +265,7 @@ export default function LocationLloretPage() {
         idPrefix="lloret-faq"
         title="Preguntas frecuentes sobre Lloret de Mar en barco"
         items={processedFaqItems}
-        next="navy"
+        next="background"
       />
 
       <LocationCta

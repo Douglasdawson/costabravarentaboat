@@ -1,297 +1,148 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FRAMED } from "@shared/framedHero";
-import { FactStrip } from "./blocks";
-import { NAVY, ON_NAVY_SOFT, SHEET, Sheet, TONE_BG, type Tone } from "./primitives";
 
 /**
- * One hero for every page. Five variants:
- * - photo: full-bleed image sheet with white text (activity pages, town landings, category pages)
- * - navy: text-only hero on a navy sheet (pricing, content pages, legal pages)
- * - plain: same as navy but on the light page background
- * - framed: tinted card under the navbar, copy and actions on the tint and the photo inside the card (the hero of the
- *   school's web). Portrait: copy on top, actions at the foot. Landscape desktop: copy left, photo right.
- * - panel: the tinted card of `framed` without photo and only as tall as its text; `children` (a search box) under it
- *
- * Divergences kept as explicit props so no page changes when it moves here:
- * - photo `layout`: "center" (h1 centred, 100svh on mobile), "bottom" (h1 anchored bottom-left) or "top" (the home hero:
- *   copy centred at the top, full-height photo, light home scrim, buttons in one centred row)
- * - photo `mediaMode`: "layer" (wrapped in an absolute -z-10 layer with a mount zoom, for <img>/<picture>)
- *   vs "bare" (the media paints itself, e.g. <HeroImage>, no mount animation)
- * - photo `minHeight`: desktop min height (80svh activity pages, 72svh town landings, 36rem categories)
- * - scrim: `center` keeps the strong scrim (70/45/65) because its copy sits in the middle of the photo; the home's
- *   light scrim (50/5/55) only works there because the copy is split top/bottom. Measured (95th percentile luminance
- *   under the text, 8 photo heroes, 390 and 1440): the light scrim drops the h1 to 1.7-2.5:1. `bottom` has its copy at the
- *   foot and measured 4.7:1 or more with 65/15/40, so it gets the lighter one.
- * - navy/plain `size`: "display" (text-display h1, pt-32/sm:pt-40, max-w-3xl) vs "h1" (text-h1 tracking-tight,
- *   pt-28/sm:pt-36, max-w-4xl, optional left alignment)
+ * One hero for every page: a tinted card under the navbar.
+ * - photo: copy, button and facts on the plain tint, photo in its own half (below in portrait, right in landscape). No
+ *   text over the photo, so any photo works and nothing needs a scrim.
+ * - panel: the same card without photo, only as tall as its text
+ * - framed: the home and the licence page. The photo fills the card and the actions sit at its foot, over the photo.
  */
 
-const TEXT_SHADOW_H1 = "[text-shadow:0_1px_2px_rgba(0,0,0,0.35),0_4px_24px_rgba(0,0,0,0.4)]";
-
-/**
- * Photo-hero headline: same size as `text-display` up to ~540px (32px, so no title gets a new line break
- * on phones), growing to 68px on desktop. `break-words` keeps a long German or Russian word inside the box.
- * Measured on every photo hero in es/de/ru/nl/fr: no mid-word breaks at 390 or 1440.
- */
+/** Headline of `photo` and `panel`. `break-words` keeps a long German or Russian word inside the card. */
 const HERO_H1 =
-  "font-heading text-[length:calc(clamp(2rem,5.2vw_+_0.5rem,4.25rem)_-_var(--fs-cut))] font-semibold leading-[1.05] tracking-[-0.025em] text-balance break-words";
-
-/** Same scale and shadow as the home hero (components/Hero.tsx), for layout="top". */
-const HERO_H1_TOP =
-  "mb-5 font-heading font-semibold leading-[1.05] tracking-[-0.025em] text-balance break-words text-[length:calc(clamp(2.25rem,5.2vw_+_0.5rem,4.25rem)_-_var(--fs-cut))] md:text-[length:calc(clamp(1.75rem,3.9vw,3rem)_-_var(--fs-cut))] [text-shadow:0_2px_28px_rgba(0,0,0,0.38)]";
+  "font-heading text-balance break-words font-semibold tracking-[-0.025em] text-[length:clamp(30px,8.6vw,40px)] sm:text-[48px] leading-[1.05]";
 
 export type PageHeroProps = {
-  variant?: "photo" | "navy" | "plain" | "framed" | "panel";
+  variant?: "photo" | "panel" | "framed";
   title: ReactNode;
   titleId?: string;
-  /** Extra classes for the photo-hero h1 (e.g. a phone font size so a nowrap phrase fits). */
   titleClassName?: string;
-  /** Extra classes for the photo-hero scrim (e.g. `max-sm:hidden` when the page paints its own veil). */
-  scrimClassName?: string;
   subtitle?: ReactNode;
-  /** Extra classes for the navy/plain subtitle (e.g. `lg:max-w-none lg:whitespace-nowrap` to keep it on one line). */
-  subtitleClassName?: string;
-  /** navy/plain: <picture>/<img> painted behind the text, under a dark scrim. */
-  backdrop?: ReactNode;
-  actions?: ReactNode;
-  facts?: Array<string | undefined>;
-  /** Colour of the band that follows: the sheet's rounded corners reveal it. */
-  next?: Tone;
-  /** Rendered after the subtitle (navy/plain) or before the h1 (photo). */
-  extra?: ReactNode;
-  /** Rendered after the subtitle (navy/plain) or after the fact strip (photo). */
-  children?: ReactNode;
-
-  /* photo */
-  /** <img>, <picture> or <HeroImage>. No media on a photo hero falls back to a navy sheet. */
+  /** <img>, <picture> or <HeroImage>. A photo hero without media falls back to `panel`. */
   media?: ReactNode;
-  mediaMode?: "layer" | "bare";
   mediaClassName?: string;
-  layout?: "center" | "bottom" | "top";
-  minHeight?: string;
-  factsVariant?: "photo" | "rule";
-
-  /* navy / plain */
-  size?: "display" | "h1";
-  align?: "center" | "left";
-  as?: "section" | "header";
+  /** framed: extra classes for the veil. */
+  scrimClassName?: string;
+  /** One button and, at most, a quiet second one. The text colour is the page's: they sit on the tint. */
+  actions?: ReactNode;
+  /** Short facts under the button, each with a check. */
+  facts?: Array<string | undefined>;
+  /** photo: only as tall as its copy, for pages whose content must show on the first screen (a boat and its calendar). */
+  compact?: boolean;
+  /** Rendered last, on the tint. */
+  children?: ReactNode;
 };
+
+function Facts({ items, className }: { items: Array<string | undefined>; className?: string }) {
+  const list = items.filter((i): i is string => Boolean(i));
+  if (!list.length) return null;
+  return (
+    <ul className={cn("mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[15px] leading-snug", className)}>
+      {list.map(item => (
+        <li key={item} className="flex items-start gap-2 text-left">
+          <Check className="mt-[2px] h-4 w-4 shrink-0" aria-hidden="true" />
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function PhotoView({
   title,
   titleId,
   titleClassName,
-  scrimClassName,
   subtitle,
+  media,
+  mediaClassName,
   actions,
   facts,
-  next = "background",
-  extra,
-  media,
-  mediaMode = "layer",
-  mediaClassName,
-  layout = "center",
-  minHeight,
-  factsVariant = "photo",
+  compact = false,
   children,
 }: PageHeroProps) {
-  const layer = mediaMode === "layer";
-  const bottom = layout === "bottom";
-  const top = layout === "top";
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  const hasMedia = media != null;
-  const minH =
-    minHeight ?? (bottom ? "sm:min-h-[36rem]" : top ? "sm:min-h-[100svh]" : "sm:min-h-[80svh]");
-
   return (
-    <div className={TONE_BG[next]}>
-      <section
+    <header className={FRAMED.section}>
+      <div
         className={cn(
-          "relative isolate flex min-h-[100svh] overflow-hidden",
-          SHEET,
-          bottom
-            ? "w-full flex-col justify-end pt-28"
-            : top
-              ? "w-full flex-col items-center pb-10 pt-28 sm:pb-14 lg:pt-[clamp(9rem,20vh,14rem)]"
-              : "items-center pb-16 pt-28",
-          !hasMedia && NAVY,
-          minH
+          "mx-auto flex max-w-[1392px] flex-col overflow-hidden rounded-[24px] bg-cielo text-primary dark:text-foreground partido:grid partido:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]",
+          compact
+            ? "partido:min-h-[380px] bajo:!min-h-0"
+            : "min-h-[calc(100svh-100px-var(--cookie-h,0px))] partido:min-h-[max(520px,min(720px,calc(100svh-116px-var(--cookie-h,0px))))] bajo:!min-h-[calc(100svh-88px)]"
         )}
       >
-        {hasMedia && layer && (
-          <div
-            className={cn(
-              "absolute inset-0 -z-10 will-change-transform transition-transform duration-[1200ms] ease-out motion-reduce:transition-none [&_picture]:block [&_picture]:h-full [&_picture]:w-full [&_img]:h-full [&_img]:w-full [&_img]:object-cover",
-              mounted ? "scale-100" : "scale-[1.06]",
-              mediaClassName
-            )}
-          >
-            {media}
-          </div>
-        )}
-        {hasMedia && !layer && media}
-        {hasMedia && (
-          <div
-            className={cn(
-              "absolute inset-0",
-              layer && "-z-10",
-              scrimClassName,
-              bottom
-                ? "bg-gradient-to-t from-black/65 via-black/15 via-[80%] to-black/40"
-                : top
-                  ? "bg-gradient-to-b from-black/50 via-black/5 to-black/55"
-                  : "bg-gradient-to-b from-black/70 via-black/45 to-black/65"
-            )}
-          />
-        )}
-
-        <div
-          className={cn(
-            "mx-auto w-full px-4 sm:px-6",
-            bottom
-              ? "relative z-10 max-w-6xl pb-8 sm:pb-14 lg:px-8"
-              : cn(
-                  "text-center text-white",
-                  top ? "flex max-w-5xl flex-col items-center px-5 sm:px-8" : "max-w-3xl",
-                  layer
-                    ? cn(
-                        "transition-transform duration-700 ease-out motion-reduce:transition-none",
-                        mounted ? "translate-y-0" : "translate-y-4"
-                      )
-                    : "relative z-10"
-                )
-          )}
-        >
-          {extra}
+        <div className="flex flex-col items-center justify-center px-[16px] pb-6 pt-7 text-center sm:px-10 sm:pb-10 sm:pt-12 partido:items-start partido:!p-[clamp(32px,4.4vw,64px)] partido:text-left bajo:!p-[20px]">
           <h1
             id={titleId}
             className={cn(
-              top ? HERO_H1_TOP : cn(HERO_H1, bottom ? "max-w-3xl text-white" : "", TEXT_SHADOW_H1),
+              HERO_H1,
+              "max-w-[16em] partido:!text-[length:clamp(34px,3.7vw,56px)] bajo:!text-[26px]",
               titleClassName
             )}
           >
             {title}
           </h1>
           {subtitle && (
-            <p
-              className={
-                bottom
-                  ? "mt-4 max-w-xl text-pretty text-base text-white/90 [text-shadow:0_1px_10px_rgba(0,0,0,0.45)] sm:text-lg"
-                  : top
-                    ? "max-w-3xl text-lg font-normal leading-snug text-white/95 text-balance max-sm:text-[length:calc(clamp(14px,4.2vw,18px)_-_var(--fs-cut))] sm:text-xl [text-shadow:0_1px_16px_rgba(0,0,0,0.4)]"
-                    : "mx-auto mt-5 max-w-xl text-lg text-white/90 text-pretty [text-shadow:0_1px_10px_hsl(215_45%_12%/0.45)]"
-              }
-            >
+            <p className="mt-3 max-w-[34em] text-pretty text-[16px] leading-snug sm:mt-4 sm:text-lg partido:!text-[length:clamp(17px,1.35vw,20px)] bajo:!mt-2 bajo:!text-[15px]">
               {subtitle}
             </p>
           )}
           {actions && (
-            <div
-              className={
-                bottom
-                  ? "mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"
-                  : top
-                    ? "mt-6 flex flex-wrap items-center justify-center gap-2 sm:mt-8 sm:gap-3"
-                    : "mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"
-              }
-            >
+            <div className="mt-5 flex w-full flex-col items-center gap-3 partido:items-start sm:mt-7 sm:flex-row sm:flex-wrap sm:justify-center partido:!justify-start bajo:!mt-4">
               {actions}
             </div>
           )}
-          {facts && <FactStrip items={facts} variant={factsVariant} />}
+          {facts && <Facts items={facts} className="justify-center partido:justify-start" />}
           {children}
         </div>
-      </section>
-    </div>
-  );
-}
-
-function TextView({
-  variant,
-  title,
-  titleId,
-  subtitle,
-  subtitleClassName,
-  backdrop,
-  facts,
-  next = "background",
-  children,
-  size = "display",
-  align = "center",
-  as = "section",
-}: PageHeroProps) {
-  const plain = variant === "plain";
-  const display = size === "display";
-  const center = display || align === "center";
-  return (
-    <Sheet
-      tone={plain ? "background" : "navy"}
-      next={next}
-      pad={display ? "none" : "lg"}
-      as={as}
-      className={cn(
-        display
-          ? "flex min-h-[100svh] flex-col justify-center pb-14 pt-32 sm:block sm:min-h-0 sm:pb-20 sm:pt-40"
-          : "flex min-h-[100svh] flex-col justify-center pb-14 pt-28 sm:block sm:min-h-0 sm:pb-20 sm:pt-36",
-        backdrop && "relative isolate overflow-hidden"
-      )}
-    >
-      {backdrop && (
-        <div className="absolute inset-0 -z-10 [&_img]:h-full [&_img]:w-full [&_img]:object-cover">
-          {backdrop}
-          <div className="absolute inset-0 bg-gradient-to-b from-[hsl(215_45%_12%/0.6)] via-[hsl(215_45%_12%/0.4)] to-[hsl(215_45%_12%/0.6)]" />
-        </div>
-      )}
-      <div
-        className={cn(
-          "container mx-auto w-full px-4",
-          display ? "max-w-3xl" : "max-w-4xl",
-          center ? "text-center" : "text-left"
-        )}
-      >
-        <h1
-          id={titleId}
+        <div
           className={cn(
-            "font-heading font-semibold text-balance",
-            display ? "text-display" : "text-h1 tracking-tight"
+            "relative min-h-[220px] flex-1 overflow-hidden [&_img]:absolute [&_img]:inset-0 [&_img]:h-full [&_img]:w-full [&_img]:object-cover",
+            mediaClassName
           )}
         >
-          {title}
-        </h1>
-        {subtitle && (
-          <p
-            className={cn(
-              "text-pretty",
-              plain ? "text-muted-foreground" : ON_NAVY_SOFT,
-              display
-                ? "mx-auto mt-5 max-w-xl text-lg"
-                : cn("mt-4 max-w-2xl text-base sm:text-lg", center && "mx-auto"),
-              subtitleClassName
-            )}
-          >
-            {subtitle}
-          </p>
-        )}
-        {children}
-        {facts && <FactStrip items={facts} variant={plain ? "plain" : "navy"} />}
+          {media}
+        </div>
       </div>
-    </Sheet>
+    </header>
   );
 }
 
-function PanelView({ title, titleId, subtitle, children }: PageHeroProps) {
+function PanelView({
+  title,
+  titleId,
+  titleClassName,
+  subtitle,
+  actions,
+  facts,
+  children,
+}: PageHeroProps) {
   return (
     <header className={FRAMED.section}>
       <div className="mx-auto max-w-[1392px] rounded-[24px] bg-cielo px-[16px] py-9 text-center text-primary dark:text-foreground sm:px-8 sm:py-14 lg:py-16 bajo:!py-6">
         <h1
           id={titleId}
-          className="text-balance font-heading text-[34px] font-semibold leading-[1.05] tracking-[-0.025em] sm:text-[48px] lg:text-[56px] bajo:!text-[30px]"
+          className={cn(
+            HERO_H1,
+            "mx-auto max-w-[18em] lg:text-[56px] bajo:!text-[30px]",
+            titleClassName
+          )}
         >
           {title}
         </h1>
-        {subtitle && <p className="mt-3 text-pretty leading-snug sm:text-lg">{subtitle}</p>}
+        {subtitle && (
+          <p className="mx-auto mt-3 max-w-[42em] text-pretty leading-snug sm:mt-4 sm:text-lg">
+            {subtitle}
+          </p>
+        )}
+        {actions && (
+          <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:mt-8 sm:flex-row sm:flex-wrap">
+            {actions}
+          </div>
+        )}
+        {facts && <Facts items={facts} className="justify-center" />}
         {children}
       </div>
     </header>
@@ -309,9 +160,7 @@ function FramedView({
   actions,
 }: PageHeroProps) {
   // Already painted by the server (#hero-shell): do not replay the entrance over the same photo and headline.
-  const [mounted, setMounted] = useState(
-    () => document.documentElement.dataset.heroShell === "1"
-  );
+  const [mounted, setMounted] = useState(() => document.documentElement.dataset.heroShell === "1");
   useEffect(() => setMounted(true), []);
   const enter = cn(
     "transition-transform duration-700 ease-out-expo motion-reduce:transition-none",
@@ -362,11 +211,7 @@ export function HeroBadge({ figure, lines }: { figure: ReactNode; lines: readonl
 }
 
 export function PageHero(props: PageHeroProps) {
-  if (props.variant === "panel") return <PanelView {...props} />;
   if (props.variant === "framed") return <FramedView {...props} />;
-  return props.variant === "navy" || props.variant === "plain" ? (
-    <TextView {...props} />
-  ) : (
-    <PhotoView {...props} />
-  );
+  if (props.variant === "photo" && props.media) return <PhotoView {...props} />;
+  return <PanelView {...props} />;
 }

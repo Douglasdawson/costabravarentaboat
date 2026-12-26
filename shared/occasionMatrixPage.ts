@@ -13,6 +13,7 @@
 // page are already indexable in that language. This guarantees the matrix can
 // never open a locale before its two parent pages carry native content.
 
+import { isLicenseFreeEraActive } from "./constants";
 import type { Duration } from "./pricing";
 import type { LangCode } from "./seoConstants";
 import { getSlugForPage, resolveSlug, type PageKey } from "./i18n-routes";
@@ -148,7 +149,11 @@ export function resolveMatrixCombo(combo: MatrixCombo): MatrixPageData | null {
     occasion,
     locationKey: combo.locationKey,
     occasionRouteKey: occasion.routeKey,
-    boats: reachableUnlicensed ? getOccasionBoats(occasion.id) : resolveBoatIds(LICENSED_RANGE_BOAT_IDS),
+    // Licence-free rental ended on 2026-10-01 (RD 1188/2025): those hulls are no longer offered anywhere.
+    boats:
+      reachableUnlicensed && isLicenseFreeEraActive()
+        ? getOccasionBoats(occasion.id)
+        : resolveBoatIds(LICENSED_RANGE_BOAT_IDS),
     reachableUnlicensed,
     durations: occasion.recommendedDurations,
   };

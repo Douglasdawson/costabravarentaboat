@@ -4,8 +4,8 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import { SEO } from "@/components/SEO";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
-import { Sheet, PageHero, Rise, H2, ON_NAVY_SOFT, PageShell } from "@/components/page";
+import { PillButton } from "@/components/ui/pill-button";
+import { CtaSheet, H2, PageHero, PageShell, PILL_ON_NAVY, Rise, Sheet } from "@/components/page";
 import { cn } from "@/lib/utils";
 import {
   Clock,
@@ -484,22 +484,18 @@ function BlogConversionBanner({ slug }: { slug: string }) {
   const bd = t.blogDetail!;
 
   return (
-    <Sheet tone="navy" next="footer" data-testid="blog-conversion-banner">
-      <Rise className="container mx-auto max-w-4xl px-4 text-center">
-        <h2 className={H2}>{bd.ctaTitle || "Listo para tu aventura?"}</h2>
-        <p
-          className={cn(
-            "mx-auto mt-5 max-w-2xl text-base leading-relaxed text-pretty sm:text-lg",
-            ON_NAVY_SOFT
-          )}
-        >
-          {bd.ctaSubtitle ||
-            "Alquila una lancha con el titulín o sal con patrón desde el Puerto de Blanes"}
-        </p>
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <InteractiveHoverButton
+    <CtaSheet
+      next="footer"
+      testId="blog-conversion-banner"
+      title={bd.ctaTitle || "Listo para tu aventura?"}
+      text={
+        bd.ctaSubtitle ||
+        "Alquila una lancha con el titulín o sal con patrón desde el Puerto de Blanes"
+      }
+      actions={
+        <>
+          <PillButton
             tone="light"
-            className="min-h-12 px-8 text-base"
             onClick={() => {
               trackBlogCtaClick(slug, "conversion_banner_book");
               openBookingModal();
@@ -507,7 +503,7 @@ function BlogConversionBanner({ slug }: { slug: string }) {
             data-testid="button-blog-cta-book"
           >
             {bd.ctaBookNow || "Reservar ahora"}
-          </InteractiveHoverButton>
+          </PillButton>
           <a
             href="https://wa.me/34611500372"
             target="_blank"
@@ -516,7 +512,7 @@ function BlogConversionBanner({ slug }: { slug: string }) {
               trackWhatsAppClick("blog_conversion_banner");
               trackBlogCtaClick(slug, "conversion_banner_whatsapp");
             }}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-primary-foreground/50 px-6 text-base font-medium text-primary-foreground transition-colors hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 motion-reduce:transition-none dark:border-foreground/40 dark:text-foreground dark:hover:bg-foreground/10"
+            className={PILL_ON_NAVY}
             data-testid="button-blog-cta-whatsapp"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -524,9 +520,9 @@ function BlogConversionBanner({ slug }: { slug: string }) {
             </svg>
             {bd.ctaWhatsApp || "Preguntar por WhatsApp"}
           </a>
-        </div>
-      </Rise>
-    </Sheet>
+        </>
+      }
+    />
   );
 }
 
@@ -562,7 +558,9 @@ export default function BlogDetailPage({ slug: slugProp }: { slug?: string }) {
       a: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => {
         // Same normaliser as the SSR body: legacy /barco/x, /barcos and /es/barcos land on real pages in this language.
         const rawUrl = href || "";
-        const url = rawUrl.startsWith("/") ? (normalizeBlogHref(rawUrl, language) ?? rawUrl) : rawUrl;
+        const url = rawUrl.startsWith("/")
+          ? (normalizeBlogHref(rawUrl, language) ?? rawUrl)
+          : rawUrl;
         const isInternal = url.startsWith("/") || url.startsWith("#");
         if (isInternal) {
           const trackedUrl = addUtmToInternalUrl(url);
@@ -619,7 +617,7 @@ export default function BlogDetailPage({ slug: slugProp }: { slug?: string }) {
       },
       // U6: Improved markdown table styles
       table: ({ children, ...props }: React.TableHTMLAttributes<HTMLTableElement>) => (
-        <div className="my-6 overflow-x-auto rounded-2xl border border-border">
+        <div className="my-6 overflow-x-auto rounded-[20px] bg-panel">
           <table className="w-full text-sm" {...props}>
             {children}
           </table>
@@ -857,23 +855,16 @@ export default function BlogDetailPage({ slug: slugProp }: { slug?: string }) {
     return (
       <PageShell progress={false} className="flex flex-col">
         <>
-          <PageHero
-            variant="navy"
-            size="h1"
-            as="header"
-            title={bd.notFoundTitle}
-            subtitle={bd.notFoundDescription}
-            next="background"
-          >
+          <PageHero variant="panel" title={bd.notFoundTitle} subtitle={bd.notFoundDescription}>
             <div className="mt-8 flex justify-center">
-              <InteractiveHoverButton
+              <PillButton
                 as={Link}
                 href={localizedPath("blog")}
-                tone="light"
+                tone="dark"
                 data-testid="button-back-blog"
               >
                 {bd.backToBlog}
-              </InteractiveHoverButton>
+              </PillButton>
             </div>
           </PageHero>
         </>
@@ -999,7 +990,6 @@ export default function BlogDetailPage({ slug: slugProp }: { slug?: string }) {
                   language={language}
                 />
 
-
                 {/* Mobile TOC (collapsible, shown above content) */}
                 <TableOfContents items={tocItems} title={bd.tableOfContents} variant="mobile" />
 
@@ -1043,7 +1033,7 @@ export default function BlogDetailPage({ slug: slugProp }: { slug?: string }) {
               {(prevPost || nextPost) && (
                 <nav
                   className={cn(
-                    "grid divide-x divide-border overflow-hidden rounded-2xl border border-border bg-background",
+                    "grid divide-x divide-border overflow-hidden rounded-[20px] bg-panel",
                     prevPost && nextPost ? "grid-cols-2" : "grid-cols-1"
                   )}
                   aria-label="Article navigation"
@@ -1171,7 +1161,7 @@ export default function BlogDetailPage({ slug: slugProp }: { slug?: string }) {
         )}
 
         {/* Related destinations: one row of links */}
-        <Sheet tone="background" next="navy" className="py-10 sm:py-14">
+        <Sheet tone="background" next="background" className="py-10 sm:py-14">
           <div className="container mx-auto max-w-4xl px-4">
             <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">
               {t.blogDetail?.relatedDestinationsTitle ?? "Destinos relacionados"}

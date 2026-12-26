@@ -75,7 +75,7 @@ export default function RangeFromBlanesSection({ variant = "home" }: RangeFromBl
         </Rise>
         <Rise delay={0.1} className="space-y-4">
           <h3 className="sr-only">{r?.sinLicenciaTitle}</h3>
-          <ol className="overflow-hidden rounded-2xl border border-border bg-card">
+          <ol className="overflow-hidden rounded-[20px] bg-panel">
             {SIN_LICENCIA_CALAS.map(c => (
               <li
                 key={c.n}

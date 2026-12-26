@@ -1,14 +1,14 @@
 import { ExternalLink } from "lucide-react";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { PillButton } from "@/components/ui/pill-button";
 import {
+  FaqSheet,
   H2,
   H3,
-  Sheet,
-  Rise,
   LeadText,
   PageHero,
-  FaqSheet,
   PILL_SECONDARY,
+  Rise,
+  Sheet,
 } from "@/components/page";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
@@ -108,17 +108,11 @@ export default function ActivitiesPage() {
           title={s?.hero?.title}
           subtitle={s?.hero?.subtitle}
           actions={
-            <div className="flex flex-col items-center">
-              <InteractiveHoverButton
-                tone="dark"
-                href={blanesUrl}
-                target="_blank"
-                rel="noopener"
-                className="min-h-12 w-full whitespace-nowrap px-8 text-base sm:w-auto"
-              >
+            <div className="flex w-full flex-col items-center partido:items-start sm:w-auto">
+              <PillButton tone="dark" href={blanesUrl} target="_blank" rel="noopener">
                 {s?.cta}
-              </InteractiveHoverButton>
-              <p className="mt-2 text-xs text-white/70">{s?.ctaNote}</p>
+              </PillButton>
+              <p className="mt-2.5 text-sm opacity-80">{s?.ctaNote}</p>
             </div>
           }
           facts={s?.chips}
@@ -142,7 +136,7 @@ export default function ActivitiesPage() {
               </p>
             </Rise>
             <Rise delay={0.1}>
-              <ul className="overflow-hidden rounded-2xl border border-border bg-card">
+              <ul className="overflow-hidden rounded-[20px] bg-panel">
                 {afterBoat.map(key => {
                   const copy = pickCopy(key);
                   if (!copy) return null;
@@ -188,7 +182,7 @@ export default function ActivitiesPage() {
               if (!copy) return null;
               return (
                 <Rise key={key} className="flex">
-                  <article className="flex w-full flex-col justify-between gap-5 rounded-2xl border border-border bg-card p-5 sm:gap-6 sm:p-8">
+                  <article className="flex w-full flex-col justify-between gap-5 rounded-[20px] bg-panel p-5 sm:gap-6 sm:p-8">
                     <div>
                       <h3 className="font-heading text-xl font-semibold tracking-tight text-balance sm:text-2xl">
                         {copy.name}
@@ -227,21 +221,15 @@ export default function ActivitiesPage() {
               </p>
             </Rise>
           )}
-          <Rise className="mx-auto mt-12 max-w-3xl rounded-2xl border border-border bg-card p-6 sm:p-8">
+          <Rise className="mx-auto mt-12 max-w-3xl rounded-[20px] bg-panel p-6 sm:p-8">
             <h2 className={`${H3} text-xl sm:text-2xl`}>{s?.operatedByTitle}</h2>
             <p className="mt-3 text-base leading-relaxed text-muted-foreground text-pretty">
               {s?.operatedByText}
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <InteractiveHoverButton
-                tone="dark"
-                href={blanesUrl}
-                target="_blank"
-                rel="noopener"
-                className="min-h-12 px-7 text-base"
-              >
+              <PillButton tone="dark" href={blanesUrl} target="_blank" rel="noopener">
                 {s?.cta}
-              </InteractiveHoverButton>
+              </PillButton>
               <a href={lloretUrl} target="_blank" rel="noopener" className={PILL_SECONDARY}>
                 {s?.ctaSecondary}
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />

@@ -40,12 +40,7 @@ export function Fold({
       data-testid={testId}
       className={cn(
         "transition-colors duration-200 motion-reduce:transition-none",
-        flat
-          ? "border-b border-border last:border-b-0"
-          : cn(
-              // FaqSheet sets both variables so its cards stand out from the sheet by colour, with no hairline.
-              "rounded-[20px] border border-[color:var(--fold-line,hsl(var(--border)))] bg-[var(--fold,hsl(var(--card)))]"
-            )
+        flat ? "border-b border-border last:border-b-0" : "rounded-[20px] bg-panel"
       )}
     >
       <Heading>
@@ -246,12 +241,7 @@ export function FaqSheet({
       className={sheetClassName}
       aria-labelledby={`${idPrefix}-title`}
     >
-      <div
-        className={cn(
-          "grid grid-cols-1 gap-7 [--fold-line:transparent] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-4",
-          tone === "muted" ? "[--fold:hsl(var(--background))]" : "[--fold:hsl(var(--muted))]"
-        )}
-      >
+      <div className="grid grid-cols-1 gap-7 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-4">
         <div className="flex flex-col justify-between gap-10 lg:sticky lg:top-[calc(var(--nav-height,5rem)+1rem)] lg:min-h-[min(27rem,calc(100svh-7rem))] lg:self-start lg:rounded-[24px] lg:bg-cta lg:p-8 lg:text-primary-foreground lg:dark:text-background">
           <div>
             <h2 id={`${idPrefix}-title`} className={H2}>

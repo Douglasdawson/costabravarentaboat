@@ -13,8 +13,8 @@ import { generateHreflangLinks, generateCanonicalUrl, getSEOConfig } from "@/uti
 import { generateBreadcrumbSchema } from "@/utils/seo-schemas";
 import { COVERAGE_PRICES_FALLBACK, type CoveragePrices } from "@shared/pricing";
 import { MobileStickyBar } from "@/components/MobileStickyBar";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
-import { H2, PageHero, Rise, Sheet, TONE_BG } from "@/components/page";
+import { PillButton } from "@/components/ui/pill-button";
+import { CtaSheet, H2, PageHero, Rise, Sheet, TONE_BG } from "@/components/page";
 
 const NAVY_CTA =
   "inline-flex items-center justify-center gap-2 rounded-full bg-cta text-cta-foreground hover:bg-cta/90 font-semibold btn-elevated transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2";
@@ -108,7 +108,7 @@ export default function GarantiasPage() {
           variant="photo"
           title={g.heroTitle}
           subtitle={g.heroSubtitle}
-          next="background"
+          actions={<PillButton onClick={() => openBookingModal()}>{g.ctaLabel}</PillButton>}
           media={
             <img
               src={HERO_IMAGE}
@@ -137,7 +137,7 @@ export default function GarantiasPage() {
               price is stated once, in the record header. */}
             <div className="mt-8">
               <RecordBlockTitle>{g.weatherTitle}</RecordBlockTitle>
-              <div className="mt-4 grid grid-cols-1 overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-2 sm:grid-rows-[auto_1fr]">
+              <div className="mt-4 grid grid-cols-1 overflow-hidden rounded-[20px] bg-panel sm:grid-cols-2 sm:grid-rows-[auto_1fr]">
                 <div className="border-b border-border p-4 sm:row-span-2 sm:grid sm:grid-rows-subgrid sm:border-b-0 sm:p-6">
                   <p className="font-mono text-[length:calc(11px_-_var(--fs-cut))] font-bold uppercase tracking-wider text-muted-foreground">
                     {g.withoutLabel}
@@ -244,7 +244,7 @@ export default function GarantiasPage() {
         <Sheet
           pad="none"
           tone="background"
-          next="navy"
+          next="background"
           className="py-10 sm:py-12"
           aria-label={g.navLabel}
         >
@@ -273,20 +273,18 @@ export default function GarantiasPage() {
         </Sheet>
 
         {/* CLOSE: the decision belongs in the booking flow, so send them there. */}
-        <Sheet tone="navy" next="footer" aria-labelledby="garantias-cta-title">
-          <Rise className="container mx-auto max-w-3xl px-4 text-center">
-            <h2 id="garantias-cta-title" className={H2}>
-              {g.ctaTitle}
-            </h2>
-            <InteractiveHoverButton
-              tone="light"
-              onClick={() => openBookingModal()}
-              className="mt-8 min-h-12 px-8 text-base"
-            >
-              {g.ctaLabel}
-            </InteractiveHoverButton>
-          </Rise>
-        </Sheet>
+        <CtaSheet
+          next="footer"
+          titleId="garantias-cta-title"
+          title={g.ctaTitle}
+          actions={
+            <>
+              <PillButton tone="light" onClick={() => openBookingModal()}>
+                {g.ctaLabel}
+              </PillButton>
+            </>
+          }
+        />
 
         <div className={TONE_BG.footer}>
           {/* Sticky CTA on phones: the page is long enough that the close scrolls away. */}

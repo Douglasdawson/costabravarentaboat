@@ -2,7 +2,7 @@ import { type ReactNode } from "react";
 import { Link } from "wouter";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Check, type LucideIcon } from "lucide-react";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { PillButton } from "@/components/ui/pill-button";
 import { cn } from "@/lib/utils";
 import {
   H2,
@@ -23,28 +23,19 @@ import {
 
 /* ------------------------------------------------------------------ pills / buttons */
 
-/** Row of outline pills for internal links (children are <a> / <Link> built with PILL_LINK). */
+/** Internal link as a small pill (children are <a> / <Link>). */
 export const PILL_LINK =
-  "inline-flex min-h-11 items-center gap-1.5 rounded-[calc(14.67px*var(--rs,1))] border border-border px-5 text-sm font-medium text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 motion-reduce:transition-none [@media(hover:hover)]:hover:border-foreground/40 [@media(hover:hover)]:hover:bg-muted";
-/** Secondary pill on a photo (white outline). */
-export const HERO_SECONDARY =
-  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[calc(14.67px*var(--rs,1))] border-2 border-white/70 bg-white/10 px-6 text-base font-medium text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/50 motion-reduce:transition-none sm:w-auto";
-/** Secondary pill on the light page. */
+  "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-panel px-5 text-sm font-medium text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 motion-reduce:transition-none [@media(hover:hover)]:hover:bg-cielo";
+/** Second action next to a navy PillButton, on the page or on the tinted hero. */
 export const PILL_SECONDARY =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-[calc(14.67px*var(--rs,1))] border border-border px-6 text-base font-medium text-foreground transition-colors hover:border-foreground/40 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 motion-reduce:transition-none";
-/** Secondary pill on a navy band. */
+  "inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full border border-foreground/30 px-6 text-center text-base font-medium leading-tight transition-colors max-sm:max-w-[440px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 motion-reduce:transition-none sm:w-auto [@media(hover:hover)]:hover:bg-foreground/[0.06]";
+/** Second action inside the navy closing card. */
 export const PILL_ON_NAVY =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-[calc(14.67px*var(--rs,1))] border border-primary-foreground/40 px-6 text-base font-medium text-primary-foreground transition-colors hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary motion-reduce:transition-none dark:text-foreground";
+  "inline-flex min-h-[52px] cursor-pointer items-center justify-center gap-2 rounded-full border border-white/40 px-6 text-center text-base font-medium leading-tight transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none [@media(hover:hover)]:hover:bg-white/10";
 
-/** Light-on-navy primary button (button or link). */
-export function NavyButton(props: React.ComponentProps<typeof InteractiveHoverButton>) {
-  return (
-    <InteractiveHoverButton
-      tone="light"
-      {...props}
-      className={cn("min-h-12 px-8 text-base", props.className)}
-    />
-  );
+/** White pill on navy (button or link). */
+export function NavyButton(props: React.ComponentProps<typeof PillButton>) {
+  return <PillButton tone="light" {...props} />;
 }
 
 /* ------------------------------------------------------------------ panels */
@@ -66,10 +57,7 @@ export function CheckPanel({
 }) {
   const start = align === "start";
   return (
-    <ul
-      data-testid={testId}
-      className={cn("overflow-hidden rounded-2xl border border-border bg-card", className)}
-    >
+    <ul data-testid={testId} className={cn("overflow-hidden rounded-[20px] bg-panel", className)}>
       {items.map((item, i) => (
         <li
           key={i}
@@ -99,7 +87,7 @@ export function CheckPanel({
 /** Ruled panel of plain rows (no check). */
 export function RuledPanel({ items, className }: { items: ReactNode[]; className?: string }) {
   return (
-    <ul className={cn("overflow-hidden rounded-2xl border border-border bg-card", className)}>
+    <ul className={cn("overflow-hidden rounded-[20px] bg-panel", className)}>
       {items.map((item, i) => (
         <li
           key={i}
@@ -121,7 +109,7 @@ export function DefList({
   className?: string;
 }) {
   return (
-    <dl className={cn("overflow-hidden rounded-2xl border border-border bg-card", className)}>
+    <dl className={cn("overflow-hidden rounded-[20px] bg-panel", className)}>
       {items.map((item, i) => (
         <div
           key={i}
@@ -148,7 +136,7 @@ export function StepList({
   className?: string;
 }) {
   return (
-    <ol className={cn("overflow-hidden rounded-2xl border border-border bg-card", className)}>
+    <ol className={cn("overflow-hidden rounded-[20px] bg-panel", className)}>
       {steps.map((step, i) => (
         <li
           key={i}
@@ -185,7 +173,7 @@ export function Callout({ children, className }: { children: ReactNode; classNam
   return (
     <p
       className={cn(
-        "rounded-2xl border border-primary/20 bg-primary/5 p-5 text-base font-medium leading-relaxed text-foreground text-pretty",
+        "rounded-[20px] bg-cielo p-5 text-base font-medium leading-relaxed text-foreground text-pretty",
         className
       )}
     >
@@ -328,55 +316,6 @@ export function Feature({
   );
 }
 
-/**
- * One strip of facts (not loose pills). Variants:
- * - photo / rule: on a photo, a single row of text separated by hairlines (no box, no fill: the
- *   hero scrim carries the contrast). `rule` is kept as an alias for the town landings.
- * - navy: ruled grid on a navy band
- * - plain: ruled grid on the light page
- */
-export type FactStripVariant = "photo" | "rule" | "navy" | "plain";
-
-const PHOTO_UL =
-  "mx-auto mt-10 flex max-w-2xl flex-col divide-y divide-white/30 text-sm text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.45)] sm:flex-row sm:divide-x sm:divide-y-0";
-const PHOTO_LI =
-  "flex flex-1 items-center justify-center px-4 py-3 text-center leading-snug text-balance";
-
-const STRIP_UL: Record<FactStripVariant, string> = {
-  photo: PHOTO_UL,
-  rule: PHOTO_UL,
-  navy: "mx-auto mt-9 grid max-w-2xl overflow-hidden rounded-2xl border border-primary-foreground/25 text-sm sm:grid-flow-col sm:auto-cols-fr dark:border-foreground/20",
-  plain:
-    "mx-auto mt-9 grid max-w-2xl overflow-hidden rounded-2xl border border-border text-sm sm:grid-flow-col sm:auto-cols-fr",
-};
-const STRIP_LI: Record<FactStripVariant, string> = {
-  photo: PHOTO_LI,
-  rule: PHOTO_LI,
-  navy: "flex items-center justify-center border-primary-foreground/25 px-4 py-3.5 text-center leading-snug text-balance dark:border-foreground/20 [&:not(:first-child)]:border-t sm:[&:not(:first-child)]:border-l sm:[&:not(:first-child)]:border-t-0",
-  plain:
-    "flex items-center justify-center border-border px-4 py-3.5 text-center leading-snug text-balance [&:not(:first-child)]:border-t sm:[&:not(:first-child)]:border-l sm:[&:not(:first-child)]:border-t-0",
-};
-
-export function FactStrip({
-  items,
-  variant = "photo",
-}: {
-  items: Array<string | undefined>;
-  variant?: FactStripVariant;
-}) {
-  const list = items.filter((i): i is string => Boolean(i));
-  if (list.length === 0) return null;
-  return (
-    <ul className={STRIP_UL[variant]}>
-      {list.map(item => (
-        <li key={item} className={STRIP_LI[variant]}>
-          {item}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 /* ------------------------------------------------------------------ fact panel / links */
 
 export interface FactItem {
@@ -469,7 +408,7 @@ function FactRow({ item }: { item: FactItem }) {
     <Link
       href={item.href}
       data-testid={item.testId}
-      className="group/row grid min-h-11 gap-1.5 px-5 py-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cta motion-reduce:transition-none sm:grid-cols-[minmax(0,13rem)_1fr] sm:gap-8 sm:px-6 [@media(hover:hover)]:hover:bg-muted/50"
+      className="group/row grid min-h-11 gap-1.5 px-5 py-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cta motion-reduce:transition-none sm:grid-cols-[minmax(0,13rem)_1fr] sm:gap-8 sm:px-6 [@media(hover:hover)]:hover:bg-foreground/[0.04]"
     >
       {body}
     </Link>
@@ -489,7 +428,7 @@ export function FactPanel({ items, className }: { items: FactItem[]; className?:
       initial={reduce ? false : "hidden"}
       whileInView="show"
       viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-      className={cn("overflow-hidden rounded-2xl border border-border bg-card", className)}
+      className={cn("overflow-hidden rounded-[20px] bg-panel", className)}
     >
       {items.map((item, i) => (
         <motion.li
@@ -560,12 +499,12 @@ export function LinkList({
       )}
       <ul
         className={cn(
-          "grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3",
+          "grid gap-px overflow-hidden rounded-[20px] bg-border sm:grid-cols-2 lg:grid-cols-3",
           title && "mt-5"
         )}
       >
         {links.map((l, i) => (
-          <li key={i} className="bg-card">
+          <li key={i} className="bg-panel">
             <a
               href={l.href}
               className="group flex min-h-12 items-center justify-between gap-3 px-5 py-3.5 text-base text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cta motion-reduce:transition-none [@media(hover:hover)]:hover:bg-muted"
@@ -637,7 +576,7 @@ export function PhotoBand({
           <img
             src={src}
             alt={alt}
-            className="h-[32vh] min-h-[220px] max-h-[380px] w-full rounded-2xl object-cover"
+            className="h-[32vh] min-h-[220px] max-h-[380px] w-full rounded-[20px] object-cover"
             loading="lazy"
             decoding="async"
             width={1920}
@@ -669,7 +608,7 @@ export function Lead({ text, className }: { text?: string; className?: string })
 /** Photo with a gentle hover zoom, rounded like the cards (4:3, 4:5 on desktop). */
 export function Photo({ src, alt, className }: { src: string; alt: string; className?: string }) {
   return (
-    <div className={cn("group/photo overflow-hidden rounded-2xl", className)}>
+    <div className={cn("group/photo overflow-hidden rounded-[20px]", className)}>
       <img
         src={src}
         alt={alt}

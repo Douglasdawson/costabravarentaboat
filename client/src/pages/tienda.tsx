@@ -35,15 +35,11 @@ import { apiRequest } from "@/lib/queryClient";
 import { generateHreflangLinks, generateCanonicalUrl, BASE_DOMAIN } from "@/utils/seo-config";
 import { generateBreadcrumbSchema, generateFAQSchema } from "@/utils/seo-schemas";
 import { MobileStickyBar } from "@/components/MobileStickyBar";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
 import {
+  CtaSheet,
   Fold,
-  Rise,
-  Sheet as ContentSheet,
-  H2,
   MUTED_BG,
-  NAVY_BG,
-  ON_NAVY_SOFT,
+  NavyButton,
   SHEET,
 } from "@/components/page";
 
@@ -635,13 +631,13 @@ export default function TiendaPage() {
         </div>
 
         {/* FAQ: born folded, answers stay in the DOM (and in the JSON-LD) */}
-        <div className={NAVY_BG}>
+        <div className="bg-background">
           <section className={`${SHEET} ${MUTED_BG} px-5 py-12 sm:px-8 sm:py-16 lg:py-20`}>
             <div className="mx-auto max-w-3xl">
               <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground">
                 {s.faqTitle}
               </h2>
-              <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-background">
+              <div className="mt-8 overflow-hidden rounded-[20px] bg-panel">
                 {s.faq.map((f, i) => (
                   <Fold
                     key={f.q}
@@ -662,22 +658,16 @@ export default function TiendaPage() {
         {/* CROSS-SELL, closing over the footer: the merch buyer is a warm boat
           lead and the page never said so. The illustration is literally one
           of the boats. */}
-        <ContentSheet tone="navy" next="footer">
-          <Rise className="mx-auto flex max-w-5xl flex-col gap-8 px-5 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-[46ch]">
-              <h2 className={H2}>{s.boatCta.title}</h2>
-              <p className={`mt-4 text-lg leading-relaxed ${ON_NAVY_SOFT}`}>{s.boatCta.text}</p>
-            </div>
-            <InteractiveHoverButton
-              as={Link}
-              href={localizedPath("pricing")}
-              tone="light"
-              className="min-h-12 flex-shrink-0 px-8 text-base"
-            >
+        <CtaSheet
+          next="footer"
+          title={s.boatCta.title}
+          text={s.boatCta.text}
+          actions={
+            <NavyButton as={Link} href={localizedPath("pricing")}>
               {s.boatCta.cta}
-            </InteractiveHoverButton>
-          </Rise>
-        </ContentSheet>
+            </NavyButton>
+          }
+        />
 
         {/* Cart: header icon and every add open this sheet (right drawer on
           desktop, bottom on mobile). */}
