@@ -19,7 +19,7 @@ function getMadridTime(date: Date): { hours: number; minutes: number } {
 }
 
 /** Madrid-local calendar date (YYYY-MM-DD) + wall-clock hours/minutes for an instant. */
-function getMadridDateTime(date: Date): { dateStr: string; hours: number; minutes: number } {
+export function getMadridDateTime(date: Date): { dateStr: string; hours: number; minutes: number } {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Madrid",
     year: "numeric", month: "2-digit", day: "2-digit",

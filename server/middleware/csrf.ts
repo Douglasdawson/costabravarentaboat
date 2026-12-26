@@ -23,8 +23,8 @@ export function csrfProtection(req: Request, res: Response, next: NextFunction):
   if (req.path.startsWith("/api/crm/senal-link")) {
     return next();
   }
-  // Same contract for the sister school pushing alumni codes (x-api-key = CRM_API_KEY).
-  if (req.path === "/api/crm/alumni-code") {
+  // Same contract for the sister school pushing alumni codes and using the account bridge (x-api-key = CRM_API_KEY).
+  if (req.path === "/api/crm/alumni-code" || req.path.startsWith("/api/crm/cuenta/")) {
     return next();
   }
 

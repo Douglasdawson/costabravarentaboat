@@ -27,6 +27,7 @@ import { stopScheduler } from "./services/schedulerService";
 import { startSeoWorker, stopSeoWorker } from "./seo/worker";
 import { emailQueue, whatsappQueue } from "./lib/retryQueue";
 import { pool } from "./db";
+import { isSchoolAccountCall } from "./routes/school-account";
 
 // Enable HTTP keep-alive globally for external API connections (Stripe, Twilio, OpenAI, etc.)
 // Reduces TLS handshake overhead on repeated requests to the same hosts
@@ -155,7 +156,7 @@ const generalLimiter = rateLimit({
   max: 100,
   standardHeaders: true,
   legacyHeaders: false,
-  skip: () => isDev,
+  skip: (req) => isDev || isSchoolAccountCall(req),
   message: { message: "Demasiadas peticiones. Intenta de nuevo en unos minutos." },
 });
 

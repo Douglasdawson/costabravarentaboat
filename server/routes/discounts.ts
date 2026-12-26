@@ -1,11 +1,12 @@
 import type { Express } from "express";
 import rateLimit from "express-rate-limit";
 import { storage } from "../storage";
+import crypto from "crypto";
 import { requireAdminSession, requireTabAccess } from "./auth";
 import { z } from "zod";
-import crypto from "crypto";
 import { logger } from "../lib/logger";
 import { validatePromoCode } from "../lib/discountValidation";
+import { apiKeyMatches } from "../lib/apiKey";
 
 const validateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
@@ -44,13 +45,6 @@ const alumniLimiter = rateLimit({
   legacyHeaders: false,
   message: { message: "Demasiados intentos. Intenta de nuevo en unos minutos." },
 });
-
-function apiKeyMatches(provided: unknown, configured: string | undefined): boolean {
-  if (!configured || typeof provided !== "string") return false;
-  const a = crypto.createHash("sha256").update(provided).digest();
-  const b = crypto.createHash("sha256").update(configured).digest();
-  return crypto.timingSafeEqual(a, b);
-}
 
 const createDiscountSchema = z.object({
   code: z.string().min(2, "El codigo debe tener al menos 2 caracteres").max(30)

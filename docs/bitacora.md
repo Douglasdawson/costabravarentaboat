@@ -96,3 +96,14 @@ Sustituye, en lo que toca a la escuela, a la decision del 2026-12-07 (el Boat Cl
 - La teoria es presencial; se quito «a bordo», que la escuela no dice.
 - No se copio nada que la escuela marque «Por confirmar» o «Proximamente» (Boat Club, menu, bono regalo, cambio de fecha).
 - La escuela se gestiona desde su propio panel; el modulo de escuela de NauticFlow sigue apagado y el Trimarchi 57S se bloquea a mano al crear un curso.
+
+## Los barcos, tambien desde la cuenta de la escuela (2026-12-25)
+
+Ivan pidio que quien tenga cuenta en escolanauticablanes.com vea los dias libres y pida barcos desde alli. No se comparte base de datos: esta web sigue siendo duena del calendario, los precios y las peticiones, y la escuela pregunta en directo (`server/routes/school-account.ts`).
+
+- Barcos: los tres con licencia y la excursion privada. Las motos no: su calendario no pasa por el CRM y saldria siempre libre.
+- El titulo se declara, no se comprueba: con licencia espanola entra como valido, «titulo de otro pais» entra como `unknown` y lo mira el equipo.
+- 30 minutos entre alquileres del mismo barco (`MARGIN`), antes y despues. El calendario publico de esta web no lleva ese margen.
+- Sin Meta ni GA4 para estas peticiones: en la escuela no se pide ese consentimiento.
+- El limite general por IP (100 cada 15 min) no se aplica a llamadas con la clave: toda la escuela sale por una sola IP.
+- Pendiente (fase 2): que `/mi-cuenta` y `/cuenta` sean la misma cuenta por fuera, con salto en los dos sentidos.
