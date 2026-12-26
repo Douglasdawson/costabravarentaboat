@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { FRAMED } from "@shared/framedHero";
 import { FactStrip } from "./blocks";
 import { NAVY, ON_NAVY_SOFT, SHEET, Sheet, TONE_BG, type Tone } from "./primitives";
 
@@ -279,54 +280,38 @@ function TextView({
   );
 }
 
-function FramedView({ title, titleId, titleClassName, subtitle, media, actions }: PageHeroProps) {
-  const [mounted, setMounted] = useState(false);
+function FramedView({
+  title,
+  titleId,
+  titleClassName,
+  subtitle,
+  media,
+  mediaClassName,
+  scrimClassName,
+  actions,
+}: PageHeroProps) {
+  // Already painted by the server (#hero-shell): do not replay the entrance over the same photo and headline.
+  const [mounted, setMounted] = useState(
+    () => document.documentElement.dataset.heroShell === "1"
+  );
   useEffect(() => setMounted(true), []);
   const enter = cn(
     "transition-transform duration-700 ease-out-expo motion-reduce:transition-none",
     mounted ? "translate-y-0" : "translate-y-6"
   );
   return (
-    <section
-      data-framed-hero=""
-      className="bg-background px-[16px] pt-[calc(max(16px,env(safe-area-inset-top))+68px)] sm:pt-[88px] lg:pt-[92px] bajo:!pt-[76px]"
-    >
-      <div className="relative isolate mx-auto flex min-h-[calc(100svh-100px-var(--cookie-h,0px))] w-full max-w-[1392px] flex-col items-center overflow-hidden rounded-[24px] bg-cielo p-[12px] text-primary dark:text-foreground transition-[min-height] duration-500 ease-out-expo motion-reduce:transition-none partido:min-h-[max(560px,min(860px,calc(100svh-116px-var(--cookie-h,0px))))] partido:items-start partido:p-[clamp(32px,4.4vw,64px)] bajo:!min-h-[calc(100svh-88px)] bajo:!p-[20px]">
-        <div className="absolute inset-0 -z-10 partido:left-[36%]">
-          <div
-            className={cn(
-              "absolute inset-0 transition-transform [transition-duration:1200ms] ease-out motion-reduce:transition-none [&_img]:absolute [&_img]:inset-x-0 [&_img]:-top-[9%] [&_img]:h-full [&_img]:w-full [&_img]:object-cover [&_img]:object-[50%_75%] partido:origin-left partido:[&_img]:top-0 partido:[&_img]:object-[50%_64%]",
-              mounted ? "scale-100" : "scale-[1.06]"
-            )}
-          >
-            {media}
-          </div>
+    <section data-framed-hero="" className={FRAMED.section}>
+      <div className={FRAMED.card}>
+        <div className={cn(FRAMED.media, mediaClassName)}>
+          <div className={cn(FRAMED.zoom, mounted ? "scale-100" : "scale-[1.06]")}>{media}</div>
           {/* Melts the photo into the tint: at the foot in portrait, on its left side in two columns. */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-[32svh] bg-gradient-to-t from-cielo from-35% to-transparent partido:inset-y-0 partido:-left-[2px] partido:right-auto partido:h-full partido:w-[62%] partido:bg-gradient-to-r partido:from-[1%] partido:via-cielo/85 partido:via-40%"
-          />
+          <div aria-hidden="true" className={cn(FRAMED.scrim, scrimClassName)} />
         </div>
-        <div
-          className={cn(
-            "velo-heroe relative flex w-full flex-col items-center pt-[clamp(6px,calc(4svh_-_12px),20px)] text-center partido:items-start partido:pt-0 partido:text-left",
-            enter
-          )}
-        >
-          <h1
-            id={titleId}
-            className={cn(
-              "mb-[clamp(12px,calc(100svh_-_536px),20px)] font-heading font-semibold leading-[1.05] tracking-[-0.025em] text-balance partido:mb-[24px] bajo:!mb-[8px]",
-              titleClassName
-            )}
-          >
+        <div className={cn(FRAMED.copy, enter)}>
+          <h1 id={titleId} className={cn(FRAMED.h1, titleClassName)}>
             {title}
           </h1>
-          {subtitle && (
-            <p className="max-w-[26em] text-balance text-[length:calc(clamp(14px,4.2vw,20px)_-_1px)] leading-snug partido:max-w-[20em] partido:text-[length:clamp(18px,1.5vw,22px)] bajo:!text-[15px]">
-              {subtitle}
-            </p>
-          )}
+          {subtitle && <p className={FRAMED.subtitle}>{subtitle}</p>}
         </div>
         {actions && (
           <div

@@ -7,6 +7,8 @@ import { seoMeta } from "../shared/schema";
 import { eq, and } from "drizzle-orm";
 import { SUPPORTED_LANGUAGES, HREFLANG_CODES, type LangCode } from "../shared/seoConstants";
 import { isValidLang, resolveSlug, getSlugForPage, getLocalizedPath, switchLanguagePath, isForeignLanguageSlug, isDynamicContentPath, isAppPagePath, DYNAMIC_PAGE_KEYS, DETAIL_ONLY_PAGE_KEYS, SCHOOL_HUB_META_KEY, getSchoolHubPath, isSchoolHubSlug, isSchoolHubLang, type PageKey } from "../shared/i18n-routes";
+import { twMerge } from "tailwind-merge";
+import { FRAMED, HOME_HERO, homeTitleEm, keepBoatClub } from "../shared/framedHero";
 import { logger } from "./lib/logger";
 import { boatRoutes } from "../shared/routesData";
 import { aboutCopy, aboutCopyPostEra } from "../client/src/data/aboutCopy";
@@ -2115,24 +2117,20 @@ interface HeroShellCopy {
 }
 
 /**
- * Home only: the first paint, before React. A visual twin of client/src/components/Hero.tsx (same Tailwind
- * classes, which the blocking stylesheet already carries) with the photo, headline and subtitle, so the LCP
- * lands as soon as the CSS and the preloaded photo do instead of waiting for the JS bundle. aria-hidden: the
- * semantic copy for crawlers and assistive tech is #seo-fallback. React's first commit clears #root, so the
- * swap needs no JS of its own; keep the markup in step with Hero.tsx.
+ * Home only: the first paint, before React. A visual twin of client/src/components/Hero.tsx (same classes, from
+ * shared/framedHero.ts) with the frame, photo, headline and subtitle, so the LCP lands as soon as the CSS and the
+ * preloaded photo do instead of waiting for the JS bundle. aria-hidden: the semantic copy for crawlers and assistive
+ * tech is #seo-fallback. React's first commit clears #root, so the swap needs no JS of its own.
  */
 function buildHomeHeroShell(h: HeroShellCopy | undefined): string {
   if (!h?.title) return "";
-  const lines = (v: string) => esc(v).split("\n").map((l) => `<span class="block whitespace-nowrap">${l}</span>`).join("");
-  const title = h.titleShort
-    ? `<span class="whitespace-pre-line sm:hidden">${esc(h.titleShort)}</span><span class="max-sm:hidden">${esc(h.title)}</span>`
-    : esc(h.title);
-  const sub = h.subtitleLine1
-    ? h.subtitleShort
-      ? `<span class="sm:hidden">${lines(h.subtitleShort)}</span><span class="max-sm:hidden">${esc(h.subtitleLine1)}</span>`
-      : esc(h.subtitleLine1)
-    : "";
-  return `<div id="hero-shell" aria-hidden="true" class="bg-background"><div class="relative h-dvh overflow-hidden rounded-b-2xl squircle-b"><picture><source media="(min-width: 768px)" type="image/avif" srcset="/images/hero/hero-dive-desktop.avif"><source media="(max-width: 767px)" type="image/avif" srcset="/images/hero/hero-dive-mobile.avif"><source media="(min-width: 768px)" type="image/webp" srcset="/images/hero/hero-dive-desktop.webp"><source media="(max-width: 767px)" type="image/webp" srcset="/images/hero/hero-dive-mobile.webp"><img src="/images/hero/hero-dive-mobile.webp" alt="" class="absolute inset-0 w-full h-full object-cover saturate-[1.05]" width="1920" height="1080" sizes="100vw" fetchpriority="high"></picture><div class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/5 to-black/55"></div><div class="relative z-10 mx-auto flex h-full w-full max-w-screen-2xl flex-col justify-between px-5 pb-10 pt-28 text-center sm:px-8 sm:pb-14 lg:px-16 lg:pt-[clamp(9rem,20vh,14rem)]"><div class="mx-auto flex max-w-5xl flex-col items-center"><div class="mb-5 font-heading font-semibold leading-[1.05] tracking-[-0.025em] text-primary-foreground text-balance [text-shadow:0_2px_28px_rgba(0,0,0,0.38)] hyphens-manual break-words text-[length:calc(clamp(2.25rem,5.2vw_+_0.5rem,4.25rem)_-_var(--fs-cut))] md:whitespace-pre-line md:text-[length:calc(clamp(1.75rem,3.9vw,3rem)_-_var(--fs-cut))]">${title}</div><p class="max-w-3xl text-lg font-normal leading-snug text-primary-foreground/95 text-balance max-sm:text-[length:calc(clamp(14px,4.2vw,18px)_-_var(--fs-cut))] sm:text-xl [text-shadow:0_1px_16px_rgba(0,0,0,0.4)]">${sub}</p></div></div></div></div>`;
+  const cls = (...c: string[]) => twMerge(c.join(" "));
+  const pair = (short: string | undefined, full: string) =>
+    short
+      ? `<span class="whitespace-pre sm:hidden">${esc(short)}</span><span class="max-sm:hidden">${esc(keepBoatClub(full))}</span>`
+      : esc(keepBoatClub(full));
+  const sub = h.subtitleLine1 ? `<p class="${FRAMED.subtitle}">${pair(h.subtitleShort, h.subtitleLine1)}</p>` : "";
+  return `<div id="hero-shell" aria-hidden="true" style="--h1-em:${homeTitleEm(h.titleShort)}"><div class="${FRAMED.section}"><div class="${FRAMED.card}"><div class="${cls(FRAMED.media, HOME_HERO.media)}"><div class="${FRAMED.zoom}"><picture><source media="(min-width: 768px)" type="image/avif" srcset="/images/hero/hero-dive-desktop.avif"><source media="(max-width: 767px)" type="image/avif" srcset="/images/hero/hero-dive-mobile.avif"><source media="(min-width: 768px)" type="image/webp" srcset="/images/hero/hero-dive-desktop.webp"><source media="(max-width: 767px)" type="image/webp" srcset="/images/hero/hero-dive-mobile.webp"><img src="/images/hero/hero-dive-mobile.webp" alt="" class="${HOME_HERO.img}" width="1920" height="1372" fetchpriority="high"></picture></div><div class="${cls(FRAMED.scrim, HOME_HERO.scrim)}"></div></div><div class="${FRAMED.copy}"><div class="${cls(FRAMED.h1, HOME_HERO.h1)}">${pair(h.titleShort, h.title)}</div>${sub}</div></div></div></div>`;
 }
 
 // Build AggregateRating schema from cached Google Business Profile stats.

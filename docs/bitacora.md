@@ -135,3 +135,7 @@ Ivan pidio que `/licencia-navegacion-titulin` y la portada de la escuela fueran 
 ## Barra de la escuela y aviso de cookies nuevos en toda la web (26-dic-2026)
 
 Ivan pidio traer la barra de `escolanauticablanes`. Se importo el diseno y el comportamiento; logo, enlaces, «Reservar», carrito, sesion, modo oscuro y ocho idiomas son los de aqui. «Reservar» no se esconde en el heroe (alli «Avisame» si): es la accion principal del negocio. Se borro el plegado a logo + boton, que llevaba tiempo apagado. En el aviso de cookies «Aceptar» era mas ancho y mas alto que «Solo esenciales»; ahora son iguales, lo que puede bajar el porcentaje de aceptacion y, con el, los datos de GA4.
+
+## El heroe de la portada, como el de la escuela (26-dic-2026)
+
+Ivan pidio en la home el heroe de `escolanauticablanes`: foto enmarcada en `bg-cielo`, texto navy, dos pastillas y un boton. Foto y textos son los de siempre (h1 intacto). Las pastillas: la nota de Google en vivo (`useBusinessStats`, nunca tecleada) y el enlace a la licencia, que era el segundo boton. El primer pintado del servidor se comparo con el de React en seis tamanos: misma caja, foto y titular.
