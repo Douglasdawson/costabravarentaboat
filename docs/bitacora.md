@@ -107,3 +107,9 @@ Ivan pidio que quien tenga cuenta en escolanauticablanes.com vea los dias libres
 - Sin Meta ni GA4 para estas peticiones: en la escuela no se pide ese consentimiento.
 - El limite general por IP (100 cada 15 min) no se aplica a llamadas con la clave: toda la escuela sale por una sola IP.
 - Pendiente (fase 2): que `/mi-cuenta` y `/cuenta` sean la misma cuenta por fuera, con salto en los dos sentidos.
+
+## Disponibilidad desde NauticFlow y MCP publico de solo lectura (2026-12-26)
+
+El calendario publico y el MCP leian `rentals_real` por `CRMDAMAR_DATABASE_URL`, una copia de Neon parada en el 13-nov-2026: los alquileres creados despues en NauticFlow habrian salido como huecos libres. Ahora `server/lib/crmDamarAvailability.ts` lee la API publica de NauticFlow (`/api/public/{catalogo,calendario,disponibilidad}`, sin clave ni datos de clientes). Si el CRM falla, sirve la ultima respuesta buena; sin ninguna, la web sigue con sus propias reservas y el MCP dice que no ha podido comprobarlo, nunca "libre". `CRMDAMAR_DATABASE_URL` sigue usandose en la senal, la fidelidad, las estadisticas y la tienda.
+
+MCP publico (`server/mcp/public/`): 9 herramientas, todas de solo lectura y con titulo y anotaciones (lo exigen los directorios de ChatGPT y Claude). `request_booking_hold`, que bloqueaba 30 min y mandaba a un 404, se sustituyo por `get_booking_link` (formulario relleno, con `utm_medium=mcp`). `get_faq` lee la misma FAQ que la pagina.

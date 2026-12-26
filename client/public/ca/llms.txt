@@ -99,7 +99,7 @@ L'únic número operatiu és **+34 611 500 372**. El número **+34 683 17 21 54*
 
 ## Recursos llegibles per màquina
 
-- **Servidor MCP (sense auth, JSON-RPC sobre HTTP)**: [/api/mcp/public](https://www.costabravarentaboat.com/api/mcp/public) — eines: `search_boats`, `check_availability`, `get_pricing_calendar`, `list_routes`, `get_faq`, `search_knowledge`, `get_business_info`, `request_booking_hold`. Afegeix-lo a Claude Desktop / Cursor / Continue com a servidor MCP HTTP.
+- **Servidor MCP (sense auth, JSON-RPC sobre HTTP)**: [/api/mcp/public](https://www.costabravarentaboat.com/api/mcp/public) — eines: `search_boats`, `check_availability`, `get_pricing_calendar`, `list_routes`, `get_faq`, `search_knowledge`, `get_business_info`, `get_booking_link`. Afegeix-lo a Claude Desktop / Cursor / Continue com a servidor MCP HTTP.
 - **Especificació OpenAPI 3.1**: [/openapi.json](https://www.costabravarentaboat.com/openapi.json) — superfície REST completa per generar SDKs i descobriment per part d'agents
 - **Manifest de l'agent** (capacitats): [/.well-known/agent.json](https://www.costabravarentaboat.com/.well-known/agent.json)
 - JSON-LD LocalBusiness amb valoració, flota i destinacions en directe: [/api/ai-context](https://www.costabravarentaboat.com/api/ai-context)

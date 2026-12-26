@@ -6,7 +6,7 @@ import { logger } from "../lib/logger";
 import { OPERATING_START_HOUR, OPERATING_END_HOUR, TURNAROUND_MINUTES, SEASON_START_MONTH, SEASON_END_MONTH } from "@shared/constants";
 
 /** Extract hours and minutes in Europe/Madrid timezone */
-function getMadridTime(date: Date): { hours: number; minutes: number } {
+export function getMadridTime(date: Date): { hours: number; minutes: number } {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "Europe/Madrid",
     hour: "numeric",

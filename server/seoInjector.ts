@@ -64,6 +64,21 @@ const I18N_BY_LANG: Record<LangCode, typeof i18nEs> = {
   de: i18nDe, nl: i18nNl, it: i18nIt, ru: i18nRu,
 };
 
+/** The FAQ page's questions with live figures, for its SSR and the public MCP server. */
+export async function getFaqItems(lang: LangCode): Promise<Array<{ question: string; answer: string }>> {
+  let vars: FaqVars;
+  try {
+    vars = computeFaqVars(await storage.getAllBoats());
+  } catch {
+    vars = computeFaqVars(undefined); // static catalog fallbacks
+  }
+  const items = { ...(i18nEs.faqPage?.items ?? {}), ...((I18N_BY_LANG[lang] ?? i18nEs).faqPage?.items ?? {}) } as Record<
+    string,
+    { question: string; answer: string }
+  >;
+  return Object.values(items).map((i) => ({ question: i.question, answer: substituteFaqVars(i.answer, vars) }));
+}
+
 const BASE_URL = process.env.BASE_URL || "https://www.costabravarentaboat.com";
 
 // AI crawler detection — re-exported from shared constants so other modules
@@ -3816,24 +3831,17 @@ ${renderList(activitatumPicksBySlot("rainyDay") as (keyof typeof ACTIVITATUM_PIC
       // faqSchemaFromI18n in faq.tsx) — previously 5 hardcoded Q&A in es/en
       // while the client rendered 39 items in 8 languages. Missing keys in a
       // locale fall back to ES via the merge so SSR never shrinks the set.
-      const fpEs = i18nEs.faqPage;
-      const fp = (I18N_BY_LANG[lang] ?? i18nEs).faqPage ?? fpEs;
-      let faqVars: FaqVars;
-      try {
-        faqVars = computeFaqVars(await storage.getAllBoats());
-      } catch {
-        faqVars = computeFaqVars(undefined); // static catalog fallbacks
-      }
-      const mergedItems = { ...(fpEs?.items ?? {}), ...(fp?.items ?? {}) } as Record<string, { question: string; answer: string }>;
+      const fp = (I18N_BY_LANG[lang] ?? i18nEs).faqPage ?? i18nEs.faqPage;
+      const faqItems = await getFaqItems(lang);
       const faqPage = {
         "@type": "FAQPage",
         "@id": `${BASE_URL}${getLocalizedPath("faq", lang)}#faq`,
         name: fp?.schemaName,
         description: fp?.schemaDescription,
-        mainEntity: Object.values(mergedItems).map((item) => ({
+        mainEntity: faqItems.map((item) => ({
           "@type": "Question",
           name: item.question,
-          acceptedAnswer: { "@type": "Answer", text: substituteFaqVars(item.answer, faqVars) },
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
         })),
       };
       const breadcrumb = buildBreadcrumb([homeCrumb, { name: "FAQ", url: `${BASE_URL}${getLocalizedPath("faq", lang)}` }]);
@@ -3848,8 +3856,8 @@ ${renderList(activitatumPicksBySlot("rainyDay") as (keyof typeof ACTIVITATUM_PIC
       const faqBodyFallback = [
         `<h1>${esc(fp?.schemaName ?? "FAQ")}</h1>`,
         `<p>${esc(fp?.schemaDescription ?? "")}</p>`,
-        ...Object.values(mergedItems).map(
-          (item) => `<h2>${esc(item.question)}</h2>\n<p>${esc(substituteFaqVars(item.answer, faqVars))}</p>`,
+        ...faqItems.map(
+          (item) => `<h2>${esc(item.question)}</h2>\n<p>${esc(item.answer)}</p>`,
         ),
       ].join("\n");
       return { meta, jsonLd: { "@context": "https://schema.org", "@graph": [{ ...faqPage, speakable }, breadcrumb] }, availableLanguages, bodyFallback: faqBodyFallback };

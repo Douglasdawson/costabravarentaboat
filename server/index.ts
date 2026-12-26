@@ -156,7 +156,12 @@ const generalLimiter = rateLimit({
   max: 100,
   standardHeaders: true,
   legacyHeaders: false,
-  skip: (req) => isDev || isSchoolAccountCall(req),
+  // The public MCP has its own limiter (ChatGPT and Claude share a few IPs). Loopback = this process calling itself.
+  skip: (req) =>
+    isDev ||
+    isSchoolAccountCall(req) ||
+    /^\/api\/mcp\/public\/?(\?|$)/.test(req.originalUrl) ||
+    /^(::1|::ffff:127\.|127\.)/.test(req.socket.remoteAddress ?? ""),
   message: { message: "Demasiadas peticiones. Intenta de nuevo en unos minutos." },
 });
 

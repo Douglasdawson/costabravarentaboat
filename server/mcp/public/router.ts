@@ -17,10 +17,9 @@ import { registerPublicTools, type ToolContext } from "./tools.js";
 import { logger } from "../../lib/logger.js";
 
 const SERVER_NAME = "costa-brava-public";
-const SERVER_VERSION = "1.0.0";
+const SERVER_VERSION = "2.0.0";
 
-// Generous limit — these tools are read-mostly and an agent doing
-// "search 3 boats then check availability for each" hits 4 calls in <10s.
+// ponytail: per IP; ChatGPT and Claude call from a few shared ones. Raise it if the logs show 429s.
 const mcpRateLimiter = rateLimit({
   windowMs: 60_000,
   limit: 60,

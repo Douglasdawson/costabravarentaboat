@@ -18,7 +18,7 @@
  *   - get_faq(query?, lang?)
  *   - search_knowledge(query, lang?)
  *   - get_business_info(lang?)
- *   - request_booking_hold(boatId, startTime, endTime, numberOfPeople, extras?)
+ *   - get_booking_link(boatId, date, time?, duration?, lang?)
  */
 
 export { createPublicMcpRouter } from "./router.js";

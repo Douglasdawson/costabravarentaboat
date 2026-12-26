@@ -32,10 +32,7 @@ export function csrfProtection(req: Request, res: Response, next: NextFunction):
   // LangGraph / etc., which do not send Origin headers on JSON-RPC POSTs.
   // CSRF protection is unnecessary here because:
   //   • The MCP server has its own per-IP rate limit (60 req/min)
-  //   • All read tools have no state to corrupt
-  //   • The single write tool (request_booking_hold) creates an expirable
-  //     30-min hold; conversion to a real booking still requires customer
-  //     email+phone via the regular web form
+  //   • Every tool is read-only: there is no state to corrupt
   if (req.path === "/api/mcp/public" || req.path.startsWith("/api/mcp/public/")) {
     return next();
   }

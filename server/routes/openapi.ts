@@ -173,7 +173,6 @@ function buildOpenApiDoc() {
           description:
             "Validates date, season, operating hours, capacity, applies pricing overrides and discount codes. Returns a `holdId` that must be promoted to a request via `/api/bookings/submit-request` within 30 minutes.",
           "x-ai-friendly": true,
-          "x-mcp-tool": "request_booking_hold",
           requestBody: {
             required: true,
             content: {
@@ -356,7 +355,7 @@ function buildOpenApiDoc() {
           operationId: "mcpJsonRpc",
           summary: "Model Context Protocol endpoint (JSON-RPC 2.0 over HTTP).",
           description:
-            "Public MCP server. No authentication required. Exposes tools: search_boats, check_availability, get_pricing_calendar, list_routes, get_faq, search_knowledge, get_business_info, request_booking_hold. Configure your MCP client with `{ url: \"" +
+            "Public MCP server. No authentication required. Exposes tools: search_boats, check_availability, get_pricing_calendar, list_routes, get_faq, search_knowledge, get_business_info, get_booking_link. Configure your MCP client with `{ url: \"" +
             BASE_URL +
             "/api/mcp/public\", transport: \"http\" }`.",
           "x-ai-friendly": true,

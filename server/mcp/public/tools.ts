@@ -1,21 +1,13 @@
 /**
- * Public MCP tool registrations.
+ * Public MCP tools. All read-only: nothing is booked, held or charged, and no personal data is
+ * asked for. The customer sends the booking request on our own form (get_booking_link).
  *
- * Read-mostly tools that wrap the existing public REST endpoints + canonical
- * data sources (BOAT_DATA, boatRoutes, NAUTICAL_GLOSSARY_ES, seo_faqs). One
- * write tool (request_booking_hold) creates a 30-min hold via the same path
- * as POST /api/quote — the conversion to a real booking still requires
- * email + phone via the web form (no abuse vector).
- *
- * Every tool returns a JSON-serialized text response. Errors propagate to
- * the MCP transport which surfaces them as protocol-level errors.
+ * Every tool needs a title and annotations: the ChatGPT and Claude directories reject it
+ * otherwise (guarded by tools.test.ts).
  */
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { eq, ilike, and, or, desc } from "drizzle-orm";
-import { db } from "../shared/db.js";
-import * as schema from "../../../shared/schema.js";
 import {
   BOAT_DATA,
   BASELINE_INACTIVE_BOAT_IDS,
@@ -33,12 +25,48 @@ import {
 } from "../../../shared/pricing.js";
 import { storage } from "../../storage/index.js";
 import { logger } from "../../lib/logger.js";
+import { freeSlots, getMadridTime } from "../../routes/availability.js";
+import { getFaqItems } from "../../seoInjector.js";
+import { getLocalizedPath } from "../../../shared/i18n-routes.js";
+import { SEASON_START_MONTH, SEASON_END_MONTH } from "../../../shared/constants.js";
 
 const BASE_URL = process.env.BASE_URL || "https://www.costabravarentaboat.com";
 
 const TEXT = (obj: unknown) => ({
   content: [{ type: "text" as const, text: JSON.stringify(obj, null, 2) }],
 });
+
+/** A failure of ours is reported as a failure, never as "nothing available". */
+const FAIL = (text: string) => ({ isError: true, content: [{ type: "text" as const, text }] });
+
+const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
+
+const LANG = z.enum(["es", "en", "ca", "fr", "de", "nl", "it", "ru"]);
+const DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be YYYY-MM-DD");
+
+/** Loopback, so our own calls do not spend the general per-IP limit (see server/index.ts). */
+const selfUrl = (path: string) => `http://127.0.0.1:${process.env.PORT || "5000"}${path}`;
+
+/** utm_source of the links, by client. Web requests store it (whatsapp_inquiries.utm_source). */
+export function mcpSource(ua: string | null): string {
+  if (/openai|chatgpt/i.test(ua ?? "")) return "chatgpt.com";
+  if (/claude|anthropic/i.test(ua ?? "")) return "claude.ai";
+  return "mcp";
+}
+
+const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** The FAQ entries that contain the most words of the query. */
+export function matchFaq<T extends { question: string; answer: string }>(items: T[], query: string): T[] {
+  const words = fold(query).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2);
+  if (words.length === 0) return items;
+  const scored = items.map((item) => {
+    const q = fold(item.question);
+    const a = fold(item.answer);
+    return { item, score: words.reduce((n, w) => n + (q.includes(w) ? 2 : a.includes(w) ? 1 : 0), 0) };
+  });
+  return scored.filter((s) => s.score > 0).sort((x, y) => y.score - x.score).map((s) => s.item);
+}
 
 export interface ToolContext {
   ip: string | null;
@@ -88,6 +116,12 @@ function cheapestBlock(b: BoatData): { priceEur: number; hours: number } {
   return entries[0] ?? { priceEur: 0, hours: 0 };
 }
 
+/** Shortest rental on sale: 2 h for the licensed boats and the captained trip. */
+function shortestRentalHours(b: BoatData): number {
+  const hours = Object.entries(b.pricing?.BAJA?.prices ?? {}).filter(([, v]) => v > 0).map(([k]) => parseInt(k, 10));
+  return hours.length ? Math.min(...hours) : 1;
+}
+
 function boatSummary(b: BoatData) {
   return {
     id: b.id,
@@ -110,20 +144,23 @@ function boatSummary(b: BoatData) {
 
 // ===========================================================================
 export function registerPublicTools(server: McpServer, ctx: ToolContext): void {
-  void ctx; // currently unused; kept for future per-request metrics
 
   // -------------------------------------------------------------------------
   // 1) search_boats
   // -------------------------------------------------------------------------
-  server.tool(
+  server.registerTool(
     "search_boats",
-    "Search the fleet by free-text query, minimum capacity, license requirement and/or maximum hourly price. Returns boat summaries with detail URLs.",
     {
+      title: "Search boats",
+      description: "Search the fleet by free-text query, minimum capacity, license requirement and/or maximum hourly price. Returns boat summaries with detail URLs.",
+      inputSchema: {
       query: z.string().max(120).optional().describe("Free-text match against name, subtitle, description, features"),
       minCapacity: z.number().int().min(1).max(20).optional().describe("Minimum people the boat must hold"),
       licenseRequired: z.boolean().optional().describe("true = only boats you drive yourself with the Licencia de Navegacion (LN, enough for all of them), false = no licence needed from the customer (captained excursion), omit = any"),
       maxPricePerHourEur: z.number().int().min(1).max(1000).optional().describe("Maximum low-season price per hour in EUR"),
       limit: z.number().int().min(1).max(20).optional(),
+    },
+      annotations: { title: "Search boats", ...READ_ONLY },
     },
     async (args) => {
       const all = listedBoats();
@@ -152,30 +189,50 @@ export function registerPublicTools(server: McpServer, ctx: ToolContext): void {
   // -------------------------------------------------------------------------
   // 2) check_availability
   // -------------------------------------------------------------------------
-  server.tool(
+  server.registerTool(
     "check_availability",
-    "Get available start slots for a specific boat on a given date. Returns half-hour slots with the maximum continuous duration from each. Empty arrays outside the April-October season.",
     {
-      boatId: z.string().min(1).max(64),
-      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be YYYY-MM-DD"),
+      title: "Check availability",
+      description: "Free departure times of one boat on one date, with the longest rental in hours from each. Reads the live reservations. The team still confirms every request, so say 'free right now', not 'booked'. Season: April to October.",
+      inputSchema: {
+      boatId: z.string().min(1).max(64).describe("Boat id, exactly as returned by search_boats"),
+      date: DATE,
     },
-    async (args) => {
+      annotations: { title: "Check availability", ...READ_ONLY },
+    },
+    async ({ boatId, date }) => {
+      const boat = listedBoats().find((b) => b.id === boatId);
+      if (!boat) return FAIL("Unknown boat. Use search_boats to get the current ids.");
+      const [y, m, d] = date.split("-").map(Number);
+      const day = new Date(y, m - 1, d);
+      if (day.getMonth() !== m - 1 || day.getDate() !== d) return FAIL("That date does not exist.");
+      const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
+      if (date < today) return FAIL("That date is in the past.");
+      if (m < SEASON_START_MONTH || m > SEASON_END_MONTH) {
+        return TEXT({ boatId, date, status: "off_season", freeDepartures: [], note: "Boats are rented from April to October." });
+      }
+      if (day.getTime() > Date.now() + 365 * 86400000) return FAIL("Availability can only be checked up to one year ahead.");
       try {
-        const res = await fetch(`${BASE_URL}/api/availability?boatId=${encodeURIComponent(args.boatId)}&date=${args.date}`);
-        if (!res.ok) {
-          const errorBody = await res.text();
-          return TEXT({ error: `Availability lookup failed (HTTP ${res.status})`, details: errorBody });
-        }
-        const data = await res.json();
+        const booked = (await storage.getDailyBookings(boatId, day, undefined, true)).map((b) => {
+          const s = getMadridTime(new Date(b.startTime));
+          const e = getMadridTime(new Date(b.endTime));
+          return { start: s.hours + s.minutes / 60, end: e.hours + e.minutes / 60 };
+        });
+        const shortest = shortestRentalHours(boat);
+        const freeDepartures = freeSlots(booked)
+          .filter((s) => s.maxDuration >= shortest)
+          .map((s) => ({ time: s.time, maxHours: s.maxDuration }));
         return TEXT({
-          boatId: args.boatId,
-          date: args.date,
-          ...data,
-          bookingHint: `To create a hold, call request_booking_hold with the chosen startTime/endTime. Hold expires in 30 minutes.`,
+          boatId,
+          date,
+          status: freeDepartures.length ? "free" : "full",
+          shortestRentalHours: shortest,
+          freeDepartures,
+          nextStep: "Use get_pricing_calendar for the price and get_booking_link to send the customer to the request form.",
         });
       } catch (err) {
-        logger.warn("[mcp-public] check_availability fetch failed", { err: err instanceof Error ? err.message : String(err) });
-        return TEXT({ error: "Internal lookup failed", boatId: args.boatId, date: args.date });
+        logger.warn("[mcp-public] check_availability failed", { err: err instanceof Error ? err.message : String(err) });
+        return FAIL("Availability could not be read right now. This does not mean the boat is free or taken: try again in a moment.");
       }
     },
   );
@@ -183,14 +240,18 @@ export function registerPublicTools(server: McpServer, ctx: ToolContext): void {
   // -------------------------------------------------------------------------
   // 3) get_pricing_calendar
   // -------------------------------------------------------------------------
-  server.tool(
+  server.registerTool(
     "get_pricing_calendar",
-    "Per-day pricing for a boat+duration over a date range (max 120 days). Shows base price and final price after any active overrides (weekend surcharge, seasonal events).",
     {
+      title: "Get prices by date",
+      description: "Per-day pricing for a boat+duration over a date range (max 120 days). Shows base price and final price after any active overrides (weekend surcharge, seasonal events).",
+      inputSchema: {
       boatId: z.string().min(1),
       from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
       to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
       duration: z.enum(["1h", "2h", "3h", "4h", "6h", "8h"]),
+    },
+      annotations: { title: "Get prices by date", ...READ_ONLY },
     },
     async (args) => {
       try {
@@ -199,7 +260,7 @@ export function registerPublicTools(server: McpServer, ctx: ToolContext): void {
         const toDate = new Date(`${args.to}T00:00:00Z`);
         const rangeDays = Math.floor((toDate.getTime() - fromDate.getTime()) / 86400000) + 1;
         if (rangeDays < 1 || rangeDays > 120) {
-          return TEXT({ error: "Range must be between 1 and 120 days" });
+          return FAIL("The range must be between 1 and 120 days.");
         }
         const days: Array<Record<string, unknown>> = [];
         for (let i = 0; i < rangeDays; i++) {
@@ -221,7 +282,7 @@ export function registerPublicTools(server: McpServer, ctx: ToolContext): void {
         return TEXT({ boatId: args.boatId, duration: args.duration, days });
       } catch (err) {
         logger.warn("[mcp-public] get_pricing_calendar failed", { err: err instanceof Error ? err.message : String(err) });
-        return TEXT({ error: "Internal pricing lookup failed" });
+        return FAIL("Prices could not be read right now. Try again in a moment.");
       }
     },
   );
@@ -229,10 +290,14 @@ export function registerPublicTools(server: McpServer, ctx: ToolContext): void {
   // -------------------------------------------------------------------------
   // 4) list_routes
   // -------------------------------------------------------------------------
-  server.tool(
+  server.registerTool(
     "list_routes",
-    "List the 5 maritime routes departing from Puerto de Blanes: GPS waypoints, distance, estimated time, difficulty and highlights.",
-    {},
+    {
+      title: "List sea routes",
+      description: "List the 5 maritime routes departing from Puerto de Blanes: GPS waypoints, distance, estimated time, difficulty and highlights.",
+      inputSchema: {},
+      annotations: { title: "List sea routes", ...READ_ONLY },
+    },
     async () => {
       const enriched = boatRoutes.map((r) => ({
         id: r.id,
@@ -252,48 +317,25 @@ export function registerPublicTools(server: McpServer, ctx: ToolContext): void {
   // -------------------------------------------------------------------------
   // 5) get_faq
   // -------------------------------------------------------------------------
-  server.tool(
+  server.registerTool(
     "get_faq",
-    "Search the FAQ knowledge base. Optional free-text query and language filter. Returns up to 20 matching Q&A entries.",
     {
-      query: z.string().max(200).optional(),
-      lang: z.enum(["es", "en", "ca", "fr", "de", "nl", "it", "ru"]).optional(),
-      limit: z.number().int().min(1).max(20).optional(),
+      title: "Search frequent questions",
+      description: "Search the frequent questions about renting: licence, deposit, fuel, cancellation, bad weather, children, pets, what to bring. Returns questions and answers.",
+      inputSchema: {
+      query: z.string().max(200).optional().describe("Words to look for, in the language given in lang"),
+      lang: LANG.default("en").describe("Language of the answers"),
+      limit: z.number().int().min(1).max(20).default(5),
     },
-    async (args) => {
+      annotations: { title: "Search frequent questions", ...READ_ONLY },
+    },
+    async ({ query, lang, limit }) => {
       try {
-        const conds = [eq(schema.seoFaqs.active, true)];
-        if (args.lang) conds.push(eq(schema.seoFaqs.language, args.lang));
-        if (args.query) {
-          const like = `%${args.query.toLowerCase()}%`;
-          conds.push(
-            or(
-              ilike(schema.seoFaqs.question, like),
-              ilike(schema.seoFaqs.answer, like),
-            )!,
-          );
-        }
-        const rows = await db
-          .select({
-            question: schema.seoFaqs.question,
-            answer: schema.seoFaqs.answer,
-            page: schema.seoFaqs.page,
-            language: schema.seoFaqs.language,
-          })
-          .from(schema.seoFaqs)
-          .where(and(...conds))
-          .orderBy(desc(schema.seoFaqs.sortOrder))
-          .limit(args.limit ?? 20);
-        return TEXT({
-          total: rows.length,
-          results: rows.map((r) => ({
-            ...r,
-            faqUrl: `${BASE_URL}/${r.language === "es" ? "" : r.language + "/"}faq`,
-          })),
-        });
+        const matches = matchFaq(await getFaqItems(lang), query ?? "");
+        return TEXT({ total: matches.length, results: matches.slice(0, limit), faqUrl: `${BASE_URL}${getLocalizedPath("faq", lang)}` });
       } catch (err) {
         logger.warn("[mcp-public] get_faq failed", { err: err instanceof Error ? err.message : String(err) });
-        return TEXT({ error: "FAQ lookup failed" });
+        return FAIL("The frequent questions could not be read right now.");
       }
     },
   );
@@ -301,22 +343,26 @@ export function registerPublicTools(server: McpServer, ctx: ToolContext): void {
   // -------------------------------------------------------------------------
   // 6) search_knowledge
   // -------------------------------------------------------------------------
-  server.tool(
+  server.registerTool(
     "search_knowledge",
-    "Free-text search across boats, FAQs, glossary terms and routes. Returns ranked results with snippets and citation URLs. (Keyword scoring today; will upgrade to hybrid dense+sparse with reranker in a future release.)",
     {
+      title: "Search guides and articles",
+      description: "Free-text search across boats, FAQs, glossary terms and routes. Returns ranked results with snippets and links.",
+      inputSchema: {
       query: z.string().min(2).max(200),
       limit: z.number().int().min(1).max(20).optional(),
     },
+      annotations: { title: "Search guides and articles", ...READ_ONLY },
+    },
     async (args) => {
       try {
-        const res = await fetch(`${BASE_URL}/api/ai-search?q=${encodeURIComponent(args.query)}&limit=${args.limit ?? 10}`);
-        if (!res.ok) return TEXT({ error: `Search failed (HTTP ${res.status})` });
+        const res = await fetch(selfUrl(`/api/ai-search?q=${encodeURIComponent(args.query)}&limit=${args.limit ?? 10}`));
+        if (!res.ok) return FAIL("The search failed. Try again in a moment.");
         const data = await res.json();
         return TEXT(data);
       } catch (err) {
         logger.warn("[mcp-public] search_knowledge failed", { err: err instanceof Error ? err.message : String(err) });
-        return TEXT({ error: "Knowledge search failed" });
+        return FAIL("The search failed. Try again in a moment.");
       }
     },
   );
@@ -324,75 +370,75 @@ export function registerPublicTools(server: McpServer, ctx: ToolContext): void {
   // -------------------------------------------------------------------------
   // 7) get_business_info
   // -------------------------------------------------------------------------
-  server.tool(
+  server.registerTool(
     "get_business_info",
-    "Canonical business context as Schema.org JSON-LD graph: legalName (DAMAR COSTA BRAVA S.L.), VAT, fleet, season Event, live Google rating + reviews, destinations and disambiguation against competitors with similar names.",
     {
+      title: "Get business information",
+      description: "Canonical business context as Schema.org JSON-LD graph: legalName (DAMAR COSTA BRAVA S.L.), VAT, fleet, season Event, live Google rating + reviews, destinations.",
+      inputSchema: {
       lang: z.enum(["es", "en", "ca", "fr", "de", "nl", "it", "ru"]).optional(),
+    },
+      annotations: { title: "Get business information", ...READ_ONLY },
     },
     async (args) => {
       try {
-        const url = `${BASE_URL}/api/ai-context${args.lang ? `?lang=${args.lang}` : ""}`;
+        const url = selfUrl(`/api/ai-context${args.lang ? `?lang=${args.lang}` : ""}`);
         const res = await fetch(url);
-        if (!res.ok) return TEXT({ error: `Context fetch failed (HTTP ${res.status})` });
+        if (!res.ok) return FAIL("The business information could not be read right now.");
         const data = await res.json();
         return TEXT(data);
       } catch (err) {
         logger.warn("[mcp-public] get_business_info failed", { err: err instanceof Error ? err.message : String(err) });
-        return TEXT({ error: "Business info fetch failed" });
+        return FAIL("The business information could not be read right now.");
       }
     },
   );
 
   // -------------------------------------------------------------------------
-  // 8) request_booking_hold
+  // 8) get_booking_link
   // -------------------------------------------------------------------------
-  server.tool(
-    "request_booking_hold",
-    "Create a temporary 30-minute booking hold for a boat at a specific date/time/duration. Returns a holdId and price quote. The hold expires automatically; to convert it into a real booking request the customer must submit their contact info via the web form at https://www.costabravarentaboat.com/booking?holdId=… (the team contacts them within 24h to arrange payment in person — no online payment).",
+  server.registerTool(
+    "get_booking_link",
     {
-      boatId: z.string().min(1).max(64),
-      startTime: z.string().datetime().describe("ISO 8601 datetime, e.g. 2026-07-15T10:00:00.000Z"),
-      endTime: z.string().datetime(),
-      numberOfPeople: z.number().int().min(1).max(20),
-      extras: z.array(z.string().max(64)).max(10).optional(),
+      title: "Get booking request link",
+      description: "Link to our booking request form with the boat, date, time and duration already filled in. It books nothing and holds nothing: the customer adds their details there and the team confirms, normally within 24 hours. There is no online payment.",
+      inputSchema: {
+      boatId: z.string().min(1).max(64).describe("Boat id, exactly as returned by search_boats"),
+      date: DATE,
+      time: z.string().regex(/^([01]\d|2[0-3]):[03]0$/, "Time must be HH:00 or HH:30").optional().describe("Departure time, from check_availability"),
+      duration: z.enum(["1h", "2h", "3h", "4h", "6h", "8h"]).optional(),
+      lang: LANG.default("en").describe("Language of the customer"),
     },
-    async (args) => {
-      try {
-        const res = await fetch(`${BASE_URL}/api/quote`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            boatId: args.boatId,
-            startTime: args.startTime,
-            endTime: args.endTime,
-            numberOfPeople: args.numberOfPeople,
-            extras: args.extras ?? [],
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          return TEXT({ error: data?.message ?? "Quote failed", reason: data?.reason, status: res.status });
-        }
-        return TEXT({
-          ...data,
-          nextStep: `To convert this hold into a real booking, the customer must submit their name + email + phone via the web form at ${BASE_URL}/booking?holdId=${data.holdId}. Then the team will contact them within 24h to arrange payment in person at the port. No online payment available.`,
-          expiresInMinutes: 30,
-        });
-      } catch (err) {
-        logger.warn("[mcp-public] request_booking_hold failed", { err: err instanceof Error ? err.message : String(err) });
-        return TEXT({ error: "Internal hold creation failed" });
-      }
+      annotations: { title: "Get booking request link", ...READ_ONLY },
+    },
+    async ({ boatId, date, time, duration, lang }) => {
+      if (!listedBoats().some((b) => b.id === boatId)) return FAIL("Unknown boat. Use search_boats to get the current ids.");
+      const params = new URLSearchParams({
+        boat: boatId,
+        date,
+        ...(time ? { time } : {}),
+        ...(duration ? { duration } : {}),
+        utm_source: mcpSource(ctx.userAgent),
+        utm_medium: "mcp",
+      });
+      return TEXT({
+        bookingUrl: `${BASE_URL}${getLocalizedPath("booking", lang)}?${params}`,
+        howItWorks: "The customer sends a request on that page. The team confirms it, normally within 24 hours. Nothing is booked until then.",
+      });
     },
   );
 
   // -------------------------------------------------------------------------
   // 9) get_glossary
   // -------------------------------------------------------------------------
-  server.tool(
+  server.registerTool(
     "get_glossary",
-    "Return the 18-term nautical glossary (LNB, PER, milla náutica, fondear, eslora, cala, etc.) with full definitions in Spanish. Useful for answering 'what is X' style queries with authoritative wording.",
-    {},
+    {
+      title: "Get nautical glossary",
+      description: "Return the 18-term nautical glossary (LNB, PER, milla náutica, fondear, eslora, cala, etc.) with full definitions in Spanish. Useful for answering 'what is X' style queries with authoritative wording.",
+      inputSchema: {},
+      annotations: { title: "Get nautical glossary", ...READ_ONLY },
+    },
     async () => {
       return TEXT({
         count: NAUTICAL_GLOSSARY_ES.length,

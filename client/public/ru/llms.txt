@@ -99,7 +99,7 @@
 
 ## Машиночитаемые ресурсы
 
-- **MCP-сервер (без авторизации, JSON-RPC поверх HTTP)**: [/api/mcp/public](https://www.costabravarentaboat.com/api/mcp/public) — инструменты: `search_boats`, `check_availability`, `get_pricing_calendar`, `list_routes`, `get_faq`, `search_knowledge`, `get_business_info`, `request_booking_hold`. Добавьте его в Claude Desktop / Cursor / Continue как HTTP MCP-сервер.
+- **MCP-сервер (без авторизации, JSON-RPC поверх HTTP)**: [/api/mcp/public](https://www.costabravarentaboat.com/api/mcp/public) — инструменты: `search_boats`, `check_availability`, `get_pricing_calendar`, `list_routes`, `get_faq`, `search_knowledge`, `get_business_info`, `get_booking_link`. Добавьте его в Claude Desktop / Cursor / Continue как HTTP MCP-сервер.
 - **Спецификация OpenAPI 3.1**: [/openapi.json](https://www.costabravarentaboat.com/openapi.json) — полный REST-интерфейс для генерации SDK и обнаружения агентами
 - **Манифест агента** (возможности): [/.well-known/agent.json](https://www.costabravarentaboat.com/.well-known/agent.json)
 - JSON-LD LocalBusiness с рейтингом, флотом и направлениями в реальном времени: [/api/ai-context](https://www.costabravarentaboat.com/api/ai-context)

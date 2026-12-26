@@ -210,7 +210,7 @@ export default function AiCitationsPage() {
                   <code className="rounded bg-muted px-1 text-xs">get_faq</code>,{" "}
                   <code className="rounded bg-muted px-1 text-xs">search_knowledge</code>,{" "}
                   <code className="rounded bg-muted px-1 text-xs">get_business_info</code>,{" "}
-                  <code className="rounded bg-muted px-1 text-xs">request_booking_hold</code>
+                  <code className="rounded bg-muted px-1 text-xs">get_booking_link</code>
                 </li>
                 <li>
                   <a className="underline" href="/openapi.json">

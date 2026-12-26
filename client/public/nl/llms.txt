@@ -99,7 +99,7 @@ Het enige operationele nummer is **+34 611 500 372**. Het nummer **+34 683 17 21
 
 ## Machineleesbare bronnen
 
-- **MCP-server (zonder auth, JSON-RPC over HTTP)**: [/api/mcp/public](https://www.costabravarentaboat.com/api/mcp/public) — tools: `search_boats`, `check_availability`, `get_pricing_calendar`, `list_routes`, `get_faq`, `search_knowledge`, `get_business_info`, `request_booking_hold`. Voeg het toe aan Claude Desktop / Cursor / Continue als HTTP MCP-server.
+- **MCP-server (zonder auth, JSON-RPC over HTTP)**: [/api/mcp/public](https://www.costabravarentaboat.com/api/mcp/public) — tools: `search_boats`, `check_availability`, `get_pricing_calendar`, `list_routes`, `get_faq`, `search_knowledge`, `get_business_info`, `get_booking_link`. Voeg het toe aan Claude Desktop / Cursor / Continue als HTTP MCP-server.
 - **OpenAPI 3.1-specificatie**: [/openapi.json](https://www.costabravarentaboat.com/openapi.json) — volledig REST-oppervlak voor SDK-generatie en ontdekking door agents
 - **Agent-manifest** (mogelijkheden): [/.well-known/agent.json](https://www.costabravarentaboat.com/.well-known/agent.json)
 - JSON-LD LocalBusiness met live beoordeling, vloot en bestemmingen: [/api/ai-context](https://www.costabravarentaboat.com/api/ai-context)

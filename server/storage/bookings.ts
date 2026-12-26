@@ -20,7 +20,7 @@ export interface SocialProofBooking {
 import { randomUUID } from "crypto";
 import { logger } from "../lib/logger";
 import { TURNAROUND_MINUTES } from "@shared/constants";
-import { getCrmDamarBusyIntervals, CRM_BOAT_NAMES_BY_PUBLIC_ID, CRM_FLEET_UNITS } from "../lib/crmDamarAvailability";
+import { getCrmDamarBusyIntervals, fetchCrmBusyIntervals, CRM_BOAT_NAMES_BY_PUBLIC_ID, CRM_FLEET_UNITS } from "../lib/crmDamarAvailability";
 
 // Minimal shape the availability routes actually read off a "booking" — real rows
 // (Booking) satisfy this structurally, and it's all a CRM DAMAR-sourced busy interval
@@ -368,14 +368,15 @@ export async function getBookingExtras(bookingId: string): Promise<BookingExtra[
 
 // CRM DAMAR busy intervals for a boat+range, shaped as CalendarEntry so callers can
 // merge them straight into a bookings array without caring where each row came from.
-async function crmDamarEntriesForBoat(boatId: string, rangeStart: Date, rangeEnd: Date): Promise<CalendarEntry[]> {
+// `strict` throws when the CRM cannot be read, instead of treating it as free.
+async function crmDamarEntriesForBoat(boatId: string, rangeStart: Date, rangeEnd: Date, strict = false): Promise<CalendarEntry[]> {
   // Expand shared hulls, exactly as the own-bookings query does above (inArray boatIds):
   // the Pacific page must also block on excursion/fireworks bookings in the CRM — same
   // physical hull. Without this the CRM side ignored sharedBoatIds while the local side
   // honoured it, so a CRM excursion left the Pacific bookable (double-booking of one boat).
   const crmNames = [...new Set(getBoatIdsToCheck(boatId).flatMap((id) => CRM_BOAT_NAMES_BY_PUBLIC_ID[id] ?? []))];
   if (crmNames.length === 0) return [];
-  const busy = await getCrmDamarBusyIntervals(crmNames, rangeStart, rangeEnd, CRM_FLEET_UNITS[boatId] ?? 1);
+  const busy = await (strict ? fetchCrmBusyIntervals : getCrmDamarBusyIntervals)(crmNames, rangeStart, rangeEnd, CRM_FLEET_UNITS[boatId] ?? 1);
   return busy.map((iv) => ({
     boatId,
     startTime: iv.start,
@@ -384,7 +385,7 @@ async function crmDamarEntriesForBoat(boatId: string, rangeStart: Date, rangeEnd
   }));
 }
 
-export async function getDailyBookings(boatId: string, date: Date, tenantId?: string): Promise<CalendarEntry[]> {
+export async function getDailyBookings(boatId: string, date: Date, tenantId?: string, strict = false): Promise<CalendarEntry[]> {
   const startOfDay = new Date(date);
   startOfDay.setHours(0, 0, 0, 0);
   const endOfDay = new Date(date);
@@ -401,7 +402,7 @@ export async function getDailyBookings(boatId: string, date: Date, tenantId?: st
 
   const [own, crm] = await Promise.all([
     db.select().from(bookings).where(and(...conditions)),
-    crmDamarEntriesForBoat(boatId, startOfDay, endOfDay),
+    crmDamarEntriesForBoat(boatId, startOfDay, endOfDay, strict),
   ]);
   return [...own, ...crm];
 }
