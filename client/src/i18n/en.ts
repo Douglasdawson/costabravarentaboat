@@ -5457,6 +5457,7 @@ export const en: Translations = {
         per: "per month",
         summary: "For sailing Monday to Friday.",
         features: ["2 bookings at a time, Monday to Friday"],
+        note: "Weekends not included.",
       },
       {
         name: "Full Week",
@@ -5496,21 +5497,36 @@ export const en: Translations = {
       ],
       note: "Up to 4 places, on top of the 12 summer members. Does not include June, July or August.",
     },
-    weekendTitle: "Weekends: only 4 places, no small print",
-    weekendNote:
-      "The club has at most 12 members in summer and only 4 with a weekend plan (Full Week and Duo). Each one has 1 guaranteed slot every weekend, also in June, July and August, and can take the other slot of the day if it is free. Bookings need at least 24 hours' notice: after that, any slot still free is opened to rental. Except in bad weather or breakdown.",
-    signupTitle: "Free joining fee and half-price first fee if you have already sailed with us",
-    signupNote:
-      "You do not pay the €250 joining fee if you have already rented a boat with us or if you become a founding member by securing your place before 1 April 2027. If you also rented with us in 2025 or 2026, your first fee is half price (it cannot be combined with the pay-once discount). Founding members keep their first-season fee in their second season. Joining fee exemptions cannot be combined.",
+    weekend: {
+      title: "Weekends: only 4 places",
+      all: "12 members at most in summer",
+      some: "4 with weekends (Full Week and Duo)",
+      rows: [
+        { label: "Guaranteed", text: "1 slot every weekend, also in June, July and August" },
+        { label: "If it is free", text: "The other slot of the day is yours too" },
+        { label: "To book", text: "At least 24 hours ahead. After that, any slot still free is opened to rental" },
+      ],
+      note: "Except in bad weather or breakdown.",
+    },
+    signup: {
+      title: "When you do not pay the €250 joining fee",
+      rows: [
+        { label: "You have already rented with us", text: "Free joining fee" },
+        { label: "You rented in 2025 or 2026", text: "Free joining fee and your first fee at half price" },
+        { label: "You are a founding member: you secure your place before 1 April 2027", text: "Free joining fee and the same fee in your second season" },
+      ],
+      note: "The half-price first fee cannot be combined with the pay-once discount. Joining fee exemptions cannot be combined.",
+    },
     outing: {
       title: "How much does each outing cost?",
       intro:
         "The more you go out, the less you pay per outing. The figures are for an outing of one 4-hour slot at the season's fees, without the joining fee.",
-      planCol: "Plan",
+      question: "How many times would you go out in the season?",
+      rentalRow: "Renting the same boat for 4 hours, from",
       trips: "{n} outings",
       perPartner: "per member",
       rentalRef:
-        "Renting this same boat for 2 hours costs from {price}, fuel not included: with few outings, renting still works out better.",
+        "Renting this same boat for 4 hours costs from {price}, fuel not included: with few outings, renting still works out better.",
       fuelNote: "Fuel is extra in both options.",
     },
     proof: {

@@ -6666,6 +6666,7 @@ export const es: Translations = {
         per: "al mes",
         summary: "Para navegar de lunes a viernes.",
         features: ["2 reservas a la vez, de lunes a viernes"],
+        note: "Fines de semana no incluidos.",
       },
       {
         name: "Semana Completa",
@@ -6705,21 +6706,36 @@ export const es: Translations = {
       ],
       note: "Hasta 4 plazas, aparte de los 12 socios de verano. No incluye junio, julio ni agosto.",
     },
-    weekendTitle: "Fines de semana: solo 4 plazas, sin letra pequeña",
-    weekendNote:
-      "El club tiene como máximo 12 socios en verano y solo 4 con plan de fin de semana (Semana Completa y Dúo). Cada una tiene 1 franja garantizada cada fin de semana, también en junio, julio y agosto, y puede ocupar la otra franja del día si está libre. Se reserva con al menos 24 horas de antelación: pasado ese plazo, la franja que siga libre se abre al alquiler. Salvo mal tiempo o avería.",
-    signupTitle: "Alta gratis y primera cuota a mitad de precio si ya has navegado con nosotros",
-    signupNote:
-      "No pagas el alta de 250 € si ya has alquilado un barco con nosotros o si te haces socio fundador, formalizando tu plaza antes del 1 de abril de 2027. Si además alquilaste con nosotros en 2025 o 2026, tu primera cuota va a mitad de precio (no se suma al descuento del pago único). Los fundadores mantienen en su segunda temporada la cuota de la primera. Las exenciones del alta no se suman entre sí.",
+    weekend: {
+      title: "Fines de semana: solo 4 plazas",
+      all: "12 socios como máximo en verano",
+      some: "4 con fin de semana (Semana Completa y Dúo)",
+      rows: [
+        { label: "Garantizado", text: "1 franja cada fin de semana, también en junio, julio y agosto" },
+        { label: "Si está libre", text: "La otra franja del día también es para ti" },
+        { label: "Para reservar", text: "Al menos 24 horas antes. Después, la franja que siga libre se abre al alquiler" },
+      ],
+      note: "Salvo mal tiempo o avería.",
+    },
+    signup: {
+      title: "Cuándo no pagas el alta de 250 €",
+      rows: [
+        { label: "Ya has alquilado con nosotros", text: "Alta gratis" },
+        { label: "Alquilaste en 2025 o 2026", text: "Alta gratis y primera cuota a mitad de precio" },
+        { label: "Eres socio fundador: formalizas tu plaza antes del 1 de abril de 2027", text: "Alta gratis y la misma cuota en tu segunda temporada" },
+      ],
+      note: "La primera cuota a mitad de precio no se suma al descuento del pago único. Las exenciones del alta no se suman entre sí.",
+    },
     outing: {
       title: "¿Cuánto cuesta cada salida?",
       intro:
         "Cuantas más veces sales, menos pagas por salida. Cuentas de una salida de una franja de 4 horas con las cuotas de la temporada, sin el alta.",
-      planCol: "Plan",
+      question: "¿Cuántas veces saldrías en la temporada?",
+      rentalRow: "Alquilar el mismo barco 4 horas, desde",
       trips: "{n} salidas",
       perPartner: "por socio",
       rentalRef:
-        "Alquilar este mismo barco 2 horas cuesta desde {price}, sin combustible: con pocas salidas, alquilar sigue saliendo mejor.",
+        "Alquilar este mismo barco 4 horas cuesta desde {price}, sin combustible: con pocas salidas, alquilar sigue saliendo mejor.",
       fuelNote: "El combustible va aparte en las dos opciones.",
     },
     proof: {

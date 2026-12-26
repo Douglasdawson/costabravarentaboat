@@ -16,6 +16,7 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import { SEO } from "@/components/SEO";
 import RelatedContent from "@/components/RelatedContent";
+import { ClubRules } from "@/components/boat-club/ClubRules";
 import { PlansComparison } from "@/components/boat-club/PlansComparison";
 import { CostPerOuting } from "@/components/boat-club/CostPerOuting";
 import { BOAT_CLUB_MONTHLY_EUR, boatClubOffersJsonLd } from "@shared/boatClubPricing";
@@ -278,25 +279,7 @@ export default function BoatClubPage() {
               ctaNote={s.ctaNote}
               footnote={s.plansFootnote}
             />
-            {/* The two rules that decide the purchase, in plain sight: weekends and the sign-up fee. */}
-            <div className="mt-8 grid gap-6 border-t border-border pt-6 md:grid-cols-2 md:gap-10">
-              <div>
-                <h3 className="font-heading text-lg font-semibold text-foreground lg:leading-[calc(20px_-_var(--fs-cut))]">
-                  {s.weekendTitle}
-                </h3>
-                <p className="mt-2 leading-relaxed text-muted-foreground text-pretty">
-                  {s.weekendNote}
-                </p>
-              </div>
-              <div>
-                <h3 className="font-heading text-lg font-semibold text-foreground lg:leading-[calc(20px_-_var(--fs-cut))]">
-                  {s.signupTitle}
-                </h3>
-                <p className="mt-2 leading-relaxed text-muted-foreground text-pretty">
-                  {s.signupNote}
-                </p>
-              </div>
-            </div>
+            <ClubRules weekend={s.weekend} signup={s.signup} />
           </div>
         </section>
 

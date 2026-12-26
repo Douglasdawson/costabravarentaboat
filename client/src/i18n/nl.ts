@@ -5424,6 +5424,7 @@ export const nl: Translations = {
         features: [
           "2 reserveringen tegelijk, van maandag tot vrijdag",
         ],
+        note: "Weekenden niet inbegrepen.",
       },
       {
         name: "Volledige week",
@@ -5463,21 +5464,36 @@ export const nl: Translations = {
       ],
       note: "Tot 4 plekken, naast de 12 zomerleden. Juni, juli en augustus zijn niet inbegrepen.",
     },
-    weekendTitle: "Weekenden: slechts 4 plekken, zonder kleine lettertjes",
-    weekendNote:
-      "De club heeft in de zomer maximaal 12 leden en slechts 4 met weekendplan (Volledige week en Duo). Elk van hen heeft elk weekend 1 gegarandeerd tijdslot, ook in juni, juli en augustus, en mag het andere tijdslot van die dag gebruiken als het vrij is. Je reserveert minstens 24 uur van tevoren: daarna wordt het tijdslot dat nog vrij is opengesteld voor verhuur. Behalve bij slecht weer of pech.",
-    signupTitle: "Geen inschrijfgeld en de eerste bijdrage voor de helft als je al met ons hebt gevaren",
-    signupNote:
-      "Je betaalt het inschrijfgeld van 250 € niet als je al eerder een boot bij ons hebt gehuurd of als je oprichtend lid wordt door je plek vóór 1 april 2027 vast te leggen. Heb je daarnaast in 2025 of 2026 bij ons gehuurd, dan is je eerste bijdrage de helft (dit combineert niet met de korting bij eenmalig betalen). Oprichters behouden in hun tweede seizoen de bijdrage van het eerste. De vrijstellingen van het inschrijfgeld zijn niet te combineren.",
+    weekend: {
+      title: "Weekenden: slechts 4 plekken",
+      all: "Maximaal 12 leden in de zomer",
+      some: "4 met weekend (Volledige week en Duo)",
+      rows: [
+        { label: "Gegarandeerd", text: "1 tijdslot elk weekend, ook in juni, juli en augustus" },
+        { label: "Als het vrij is", text: "Het andere tijdslot van die dag is ook voor jou" },
+        { label: "Reserveren", text: "Minstens 24 uur van tevoren. Daarna wordt een nog vrij tijdslot opengesteld voor verhuur" },
+      ],
+      note: "Behalve bij slecht weer of pech.",
+    },
+    signup: {
+      title: "Wanneer je het inschrijfgeld van 250 € niet betaalt",
+      rows: [
+        { label: "Je hebt al bij ons gehuurd", text: "Geen inschrijfgeld" },
+        { label: "Je huurde in 2025 of 2026", text: "Geen inschrijfgeld en de eerste bijdrage voor de helft" },
+        { label: "Je bent oprichtend lid: je legt je plek vast vóór 1 april 2027", text: "Geen inschrijfgeld en dezelfde bijdrage in je tweede seizoen" },
+      ],
+      note: "De halve eerste bijdrage combineert niet met de korting bij eenmalig betalen. De vrijstellingen van het inschrijfgeld zijn niet te combineren.",
+    },
     outing: {
       title: "Wat kost elke tocht?",
       intro:
         "Hoe vaker je uitvaart, hoe minder je per tocht betaalt. We rekenen met een tocht van een tijdslot van 4 uur tegen de bijdragen van het seizoen, zonder inschrijfgeld.",
-      planCol: "Plan",
+      question: "Hoe vaak zou je in het seizoen uitvaren?",
+      rentalRow: "Dezelfde boot 4 uur huren, vanaf",
       trips: "{n} tochten",
       perPartner: "per lid",
       rentalRef:
-        "Dezelfde boot 2 uur huren kost vanaf {price}, zonder brandstof: bij weinig tochten is huren nog steeds voordeliger.",
+        "Dezelfde boot 4 uur huren kost vanaf {price}, zonder brandstof: bij weinig tochten is huren nog steeds voordeliger.",
       fuelNote: "De brandstof komt bij beide opties apart.",
     },
     proof: {

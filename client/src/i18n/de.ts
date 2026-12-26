@@ -5429,6 +5429,7 @@ export const de: Translations = {
         per: "pro Monat",
         summary: "Zum Fahren von Montag bis Freitag.",
         features: ["2 Buchungen gleichzeitig, von Montag bis Freitag"],
+        note: "Wochenenden nicht enthalten.",
       },
       {
         name: "Ganze Woche",
@@ -5468,21 +5469,36 @@ export const de: Translations = {
       ],
       note: "Bis zu 4 Plätze, zusätzlich zu den 12 Sommermitgliedern. Juni, Juli und August sind nicht enthalten.",
     },
-    weekendTitle: "Wochenenden: nur 4 Plätze, ohne Kleingedrucktes",
-    weekendNote:
-      "Der Club hat im Sommer höchstens 12 Mitglieder und nur 4 mit Wochenendtarif (Ganze Woche und Duo). Jedes davon hat jedes Wochenende 1 garantiertes Zeitfenster, auch im Juni, Juli und August, und kann das andere Zeitfenster des Tages belegen, wenn es frei ist. Gebucht wird mit mindestens 24 Stunden Vorlauf: Danach wird das Zeitfenster, das noch frei ist, für die Vermietung geöffnet. Außer bei schlechtem Wetter oder Panne.",
-    signupTitle: "Keine Aufnahmegebühr und der erste Beitrag zum halben Preis, wenn Sie schon mit uns gefahren sind",
-    signupNote:
-      "Sie zahlen die Aufnahmegebühr von 250 € nicht, wenn Sie bereits ein Boot bei uns gemietet haben oder Gründungsmitglied werden, indem Sie Ihren Platz vor dem 1. April 2027 verbindlich sichern. Wenn Sie außerdem 2025 oder 2026 bei uns gemietet haben, gilt Ihr erster Beitrag zum halben Preis (nicht kombinierbar mit dem Rabatt bei Einmalzahlung). Gründungsmitglieder behalten in ihrer zweiten Saison den Beitrag der ersten. Die Befreiungen von der Aufnahmegebühr lassen sich nicht kombinieren.",
+    weekend: {
+      title: "Wochenenden: nur 4 Plätze",
+      all: "Höchstens 12 Mitglieder im Sommer",
+      some: "4 mit Wochenende (Ganze Woche und Duo)",
+      rows: [
+        { label: "Garantiert", text: "1 Zeitfenster jedes Wochenende, auch im Juni, Juli und August" },
+        { label: "Falls frei", text: "Das andere Zeitfenster des Tages gehört auch Ihnen" },
+        { label: "Zum Buchen", text: "Mindestens 24 Stunden vorher. Danach wird ein noch freies Zeitfenster für die Vermietung geöffnet" },
+      ],
+      note: "Außer bei schlechtem Wetter oder Panne.",
+    },
+    signup: {
+      title: "Wann Sie die Aufnahmegebühr von 250 € nicht zahlen",
+      rows: [
+        { label: "Sie haben schon bei uns gemietet", text: "Keine Aufnahmegebühr" },
+        { label: "Sie haben 2025 oder 2026 gemietet", text: "Keine Aufnahmegebühr und der erste Beitrag zum halben Preis" },
+        { label: "Sie sind Gründungsmitglied: Sie sichern Ihren Platz verbindlich vor dem 1. April 2027", text: "Keine Aufnahmegebühr und derselbe Beitrag in der zweiten Saison" },
+      ],
+      note: "Der halbe erste Beitrag ist nicht mit dem Rabatt bei Einmalzahlung kombinierbar. Die Befreiungen von der Aufnahmegebühr lassen sich nicht kombinieren.",
+    },
     outing: {
       title: "Was kostet jede Ausfahrt?",
       intro:
         "Je öfter Sie rausfahren, desto weniger zahlen Sie pro Ausfahrt. Gerechnet wird mit einer Ausfahrt von einem Zeitfenster von 4 Stunden zu den Beiträgen der Saison, ohne Aufnahmegebühr.",
-      planCol: "Tarif",
+      question: "Wie oft würden Sie in der Saison rausfahren?",
+      rentalRow: "Dasselbe Boot 4 Stunden mieten, ab",
       trips: "{n} Ausfahrten",
       perPartner: "pro Mitglied",
       rentalRef:
-        "Dasselbe Boot 2 Stunden zu mieten kostet ab {price}, ohne Treibstoff: Bei wenigen Ausfahrten ist Mieten weiterhin günstiger.",
+        "Dasselbe Boot 4 Stunden zu mieten kostet ab {price}, ohne Treibstoff: Bei wenigen Ausfahrten ist Mieten weiterhin günstiger.",
       fuelNote: "Der Treibstoff kommt bei beiden Optionen dazu.",
     },
     proof: {

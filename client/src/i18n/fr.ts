@@ -5426,6 +5426,7 @@ export const fr: Translations = {
         features: [
           "2 réservations à la fois, du lundi au vendredi",
         ],
+        note: "Week-ends non inclus.",
       },
       {
         name: "Semaine complète",
@@ -5465,21 +5466,36 @@ export const fr: Translations = {
       ],
       note: "Jusqu'à 4 places, en plus des 12 membres d'été. Ne comprend ni juin, ni juillet, ni août.",
     },
-    weekendTitle: "Les week-ends : seulement 4 places, sans petites lignes",
-    weekendNote:
-      "Le club compte au maximum 12 membres en été et seulement 4 avec une formule week-end (Semaine complète et Duo). Chacune a 1 créneau garanti chaque week-end, y compris en juin, juillet et août, et peut occuper l'autre créneau de la journée s'il est libre. On réserve au moins 24 heures à l'avance : passé ce délai, le créneau resté libre est ouvert à la location. Sauf mauvais temps ou panne.",
-    signupTitle: "Inscription offerte et première mensualité à moitié prix si vous avez déjà navigué avec nous",
-    signupNote:
-      "Vous ne payez pas les frais d'inscription de 250 € si vous avez déjà loué un bateau chez nous ou si vous devenez membre fondateur, en formalisant votre place avant le 1er avril 2027. Si vous avez en plus loué chez nous en 2025 ou 2026, votre première mensualité est à moitié prix (non cumulable avec la remise du paiement unique). Les fondateurs conservent pour leur deuxième saison la cotisation de la première. Les exonérations des frais d'inscription ne se cumulent pas.",
+    weekend: {
+      title: "Week-ends : seulement 4 places",
+      all: "12 membres au maximum en été",
+      some: "4 avec week-end (Semaine complète et Duo)",
+      rows: [
+        { label: "Garanti", text: "1 créneau chaque week-end, y compris en juin, juillet et août" },
+        { label: "S'il est libre", text: "L'autre créneau de la journée est aussi pour vous" },
+        { label: "Pour réserver", text: "Au moins 24 heures avant. Ensuite, le créneau resté libre est ouvert à la location" },
+      ],
+      note: "Sauf mauvais temps ou panne.",
+    },
+    signup: {
+      title: "Quand vous ne payez pas les 250 € d'inscription",
+      rows: [
+        { label: "Vous avez déjà loué chez nous", text: "Inscription offerte" },
+        { label: "Vous avez loué en 2025 ou 2026", text: "Inscription offerte et première mensualité à moitié prix" },
+        { label: "Vous êtes membre fondateur : vous formalisez votre place avant le 1er avril 2027", text: "Inscription offerte et la même cotisation la deuxième saison" },
+      ],
+      note: "La première mensualité à moitié prix ne se cumule pas avec la remise du paiement unique. Les exonérations des frais d'inscription ne se cumulent pas.",
+    },
     outing: {
       title: "Combien coûte chaque sortie ?",
       intro:
         "Plus vous sortez, moins vous payez par sortie. Les calculs portent sur une sortie d'un créneau de 4 heures avec les cotisations de la saison, hors frais d'inscription.",
-      planCol: "Formule",
+      question: "Combien de fois sortiriez-vous dans la saison ?",
+      rentalRow: "Louer le même bateau 4 heures, à partir de",
       trips: "{n} sorties",
       perPartner: "par membre",
       rentalRef:
-        "Louer ce même bateau 2 heures coûte à partir de {price}, carburant non compris : avec peu de sorties, louer reste plus avantageux.",
+        "Louer ce même bateau 4 heures coûte à partir de {price}, carburant non compris : avec peu de sorties, louer reste plus avantageux.",
       fuelNote: "Le carburant est en sus dans les deux cas.",
     },
     proof: {

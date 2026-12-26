@@ -5419,6 +5419,7 @@ export const it: Translations = {
         features: [
           "2 prenotazioni alla volta, dal lunedì al venerdì",
         ],
+        note: "Fine settimana non inclusi.",
       },
       {
         name: "Settimana intera",
@@ -5458,21 +5459,36 @@ export const it: Translations = {
       ],
       note: "Fino a 4 posti, a parte i 12 soci dell'estate. Non include giugno, luglio e agosto.",
     },
-    weekendTitle: "Fine settimana: solo 4 posti, senza clausole nascoste",
-    weekendNote:
-      "Il club ha al massimo 12 soci in estate e solo 4 con il piano weekend (Settimana intera e Duo). Ognuno ha 1 fascia garantita ogni fine settimana, anche a giugno, luglio e agosto, e può occupare l'altra fascia della giornata se è libera. Si prenota con almeno 24 ore di anticipo: scaduto quel termine, la fascia ancora libera si apre al noleggio. Salvo maltempo o guasto.",
-    signupTitle: "Iscrizione gratuita e prima quota a metà prezzo se hai già navigato con noi",
-    signupNote:
-      "Non paghi la quota di iscrizione di 250 € se hai già noleggiato una barca con noi o se diventi socio fondatore, formalizzando il tuo posto entro il 1° aprile 2027. Se inoltre hai noleggiato con noi nel 2025 o nel 2026, la tua prima quota è a metà prezzo (non si somma allo sconto del pagamento unico). I soci fondatori mantengono nella seconda stagione la quota della prima. Le esenzioni dalla quota di iscrizione non si sommano.",
+    weekend: {
+      title: "Fine settimana: solo 4 posti",
+      all: "Al massimo 12 soci in estate",
+      some: "4 con weekend (Settimana intera e Duo)",
+      rows: [
+        { label: "Garantita", text: "1 fascia ogni fine settimana, anche a giugno, luglio e agosto" },
+        { label: "Se è libera", text: "Anche l'altra fascia della giornata è per te" },
+        { label: "Per prenotare", text: "Almeno 24 ore prima. Poi la fascia ancora libera si apre al noleggio" },
+      ],
+      note: "Salvo maltempo o guasto.",
+    },
+    signup: {
+      title: "Quando non paghi i 250 € di iscrizione",
+      rows: [
+        { label: "Hai già noleggiato con noi", text: "Iscrizione gratuita" },
+        { label: "Hai noleggiato nel 2025 o nel 2026", text: "Iscrizione gratuita e prima quota a metà prezzo" },
+        { label: "Sei socio fondatore: formalizzi il tuo posto prima del 1° aprile 2027", text: "Iscrizione gratuita e la stessa quota nella seconda stagione" },
+      ],
+      note: "La prima quota a metà prezzo non si somma allo sconto del pagamento unico. Le esenzioni dalla quota di iscrizione non si sommano.",
+    },
     outing: {
       title: "Quanto costa ogni uscita?",
       intro:
         "Più esci, meno paghi per uscita. I conti sono per un'uscita di una fascia di 4 ore con le quote della stagione, senza la quota di iscrizione.",
-      planCol: "Piano",
+      question: "Quante volte usciresti nella stagione?",
+      rentalRow: "Noleggiare la stessa barca per 4 ore, da",
       trips: "{n} uscite",
       perPartner: "per socio",
       rentalRef:
-        "Noleggiare questa stessa barca per 2 ore costa da {price}, carburante escluso: con poche uscite noleggiare resta più conveniente.",
+        "Noleggiare questa stessa barca per 4 ore costa da {price}, carburante escluso: con poche uscite noleggiare resta più conveniente.",
       fuelNote: "Il carburante è a parte in entrambe le opzioni.",
     },
     proof: {

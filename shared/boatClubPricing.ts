@@ -30,7 +30,7 @@ export const BOAT_CLUB_FEATURE_KINDS: ReadonlyArray<ReadonlyArray<BoatClubFeatur
   ["weekday", "weekend"],
 ];
 
-/** Salidas por temporada que muestra la tabla de coste por salida (modelo-temporada-cbrbc.md, 7.3). */
+/** Salidas por temporada del cuerpo SSR (modelo-temporada-cbrbc.md, 7.3); la pagina las elige con un deslizador. */
 export const BOAT_CLUB_OUTING_TRIPS = [12, 17, 25] as const;
 /** Indice del plan Duo (cuota que cubre a dos socios) en `BOAT_CLUB_MONTHLY_EUR`. */
 export const BOAT_CLUB_DUO_INDEX = 2;

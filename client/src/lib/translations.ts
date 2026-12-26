@@ -3464,14 +3464,14 @@ export interface Translations {
     plans: { name: string; price: string; per: string; summary: string; features: string[]; note?: string }[];
     offSeason: { name: string; price: string; per: string; summary: string; totalLine: string; features: string[]; note: string };
     plansFootnote: string;
-    weekendTitle: string;
-    weekendNote: string;
-    signupTitle: string;
-    signupNote: string;
+    /** Weekend rules. `all` and `some` are the legend of the 12 drawn places (4 of them with weekends). */
+    weekend: { title: string; all: string; some: string; rows: { label: string; text: string }[]; note: string };
+    /** Who skips the joining fee: your case, and what you get. */
+    signup: { title: string; rows: { label: string; text: string }[]; note: string };
     outing: {
       title: string;
       intro: string;
-      planCol: string;
+      question: string; rentalRow: string;
       trips: string;
       perPartner: string;
       rentalRef: string;

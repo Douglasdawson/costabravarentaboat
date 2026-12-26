@@ -73,8 +73,9 @@ describe("boatClubPage", () => {
         expect(page.requirements).toHaveLength(base.requirements.length);
         expect(page.faq).toHaveLength(base.faq.length);
         expect(page.plans.map(p => p.features.length)).toEqual(base.plans.map(p => p.features.length));
-        // El aviso de las 4 plazas va en los dos planes con fin de semana, y solo en ellos.
-        expect(page.plans.map(p => Boolean(p.note))).toEqual([false, true, true]);
+        // El aviso de las 4 plazas va en los dos planes con fin de semana; Entre Semana avisa de que no lo incluye.
+        expect(page.plans.map(p => Boolean(p.note))).toEqual([true, true, true]);
+        expect(page.plans[0].note).not.toMatch(/\d/);
         for (const p of page.plans.slice(1)) expect(p.note).toMatch(/\b4\b/);
         expect(page.pricing.allPlans).toMatch(/\b30\b/);
         expect(page.pricing.perPartner).toContain("{amount}");
@@ -89,10 +90,11 @@ describe("boatClubPage", () => {
       it("lleva las reglas de fin de semana y alta, el coste por salida y la prueba social", () => {
         expect(Object.keys(page.outing).sort()).toEqual(Object.keys(base.outing).sort());
         expect(Object.keys(page.proof).sort()).toEqual(Object.keys(base.proof).sort());
-        expect(page.weekendNote).toMatch(/\b12\b/);
-        expect(page.weekendNote).toMatch(/\b4\b/);
-        expect(page.weekendNote).toMatch(/\b24\b/);
-        expect(page.signupNote).toMatch(new RegExp(String(BOAT_CLUB_SIGNUP_EUR)));
+        expect(JSON.stringify(page.weekend)).toMatch(/\b12\b/);
+        expect(JSON.stringify(page.weekend)).toMatch(/\b4\b/);
+        expect(JSON.stringify(page.weekend)).toMatch(/\b24\b/);
+        expect(page.signup.rows).toHaveLength(3);
+        expect(page.signup.title).toMatch(new RegExp(String(BOAT_CLUB_SIGNUP_EUR)));
         expect(page.waitlist.privacyLink.length).toBeGreaterThan(3);
         // Los marcadores {x} de outing y proof son los de es.ts, o se pintarian en pantalla.
         const marks = (o: unknown) => (JSON.stringify(o).match(/\{\w+\}/g) ?? []).sort();

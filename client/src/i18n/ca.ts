@@ -5411,6 +5411,7 @@ export const ca: Translations = {
         features: [
           "2 reserves alhora, de dilluns a divendres",
         ],
+        note: "Caps de setmana no inclosos.",
       },
       {
         name: "Setmana Completa",
@@ -5450,21 +5451,36 @@ export const ca: Translations = {
       ],
       note: "Fins a 4 places, a part dels 12 socis d'estiu. No inclou juny, juliol ni agost.",
     },
-    weekendTitle: "Caps de setmana: només 4 places, sense lletra petita",
-    weekendNote:
-      "El club té com a màxim 12 socis a l'estiu i només 4 amb pla de cap de setmana (Setmana Completa i Duo). Cadascuna té 1 franja garantida cada cap de setmana, també al juny, juliol i agost, i pot ocupar l'altra franja del dia si és lliure. Es reserva amb almenys 24 hores d'antelació: passat aquest termini, la franja que continuï lliure s'obre al lloguer. Tret de mal temps o avaria.",
-    signupTitle: "Alta gratuïta i primera quota a meitat de preu si ja has navegat amb nosaltres",
-    signupNote:
-      "No pagues l'alta de 250 € si ja has llogat un vaixell amb nosaltres o si et fas soci fundador, formalitzant la teva plaça abans de l'1 d'abril de 2027. Si a més vas llogar amb nosaltres el 2025 o el 2026, la teva primera quota va a meitat de preu (no se suma al descompte del pagament únic). Els fundadors mantenen a la segona temporada la quota de la primera. Les exempcions de l'alta no se sumen entre elles.",
+    weekend: {
+      title: "Caps de setmana: només 4 places",
+      all: "12 socis com a màxim a l'estiu",
+      some: "4 amb cap de setmana (Setmana Completa i Duo)",
+      rows: [
+        { label: "Garantit", text: "1 franja cada cap de setmana, també al juny, juliol i agost" },
+        { label: "Si és lliure", text: "L'altra franja del dia també és per a tu" },
+        { label: "Per reservar", text: "Almenys 24 hores abans. Després, la franja que continuï lliure s'obre al lloguer" },
+      ],
+      note: "Tret de mal temps o avaria.",
+    },
+    signup: {
+      title: "Quan no pagues l'alta de 250 €",
+      rows: [
+        { label: "Ja has llogat amb nosaltres", text: "Alta gratuïta" },
+        { label: "Vas llogar el 2025 o el 2026", text: "Alta gratuïta i primera quota a meitat de preu" },
+        { label: "Ets soci fundador: formalitzes la teva plaça abans de l'1 d'abril de 2027", text: "Alta gratuïta i la mateixa quota a la segona temporada" },
+      ],
+      note: "La primera quota a meitat de preu no se suma al descompte del pagament únic. Les exempcions de l'alta no se sumen entre elles.",
+    },
     outing: {
       title: "Quant costa cada sortida?",
       intro:
         "Com més vegades surts, menys pagues per sortida. Els càlculs són per a una sortida d'una franja de 4 hores amb les quotes de la temporada, sense l'alta.",
-      planCol: "Pla",
+      question: "Quantes vegades sortiries durant la temporada?",
+      rentalRow: "Llogar el mateix vaixell 4 hores, des de",
       trips: "{n} sortides",
       perPartner: "per soci",
       rentalRef:
-        "Llogar aquest mateix vaixell 2 hores costa des de {price}, sense combustible: amb poques sortides, llogar continua sortint millor.",
+        "Llogar aquest mateix vaixell 4 hores costa des de {price}, sense combustible: amb poques sortides, llogar continua sortint millor.",
       fuelNote: "El combustible va a part en les dues opcions.",
     },
     proof: {

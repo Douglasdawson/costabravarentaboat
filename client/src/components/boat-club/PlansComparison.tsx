@@ -314,7 +314,7 @@ export function PlansComparison({
 
   return (
     <>
-      <div className="lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-4 lg:rounded-full lg:bg-background lg:px-3 lg:py-2.5 lg:shadow-hundida">
+      <div className="lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-4 lg:rounded-full lg:bg-background lg:px-3 lg:py-2.5 lg:shadow-hundida dark:lg:ring-1 dark:lg:ring-inset dark:lg:ring-white/15">
         <div
           aria-hidden="true"
           className="hidden items-center gap-1 text-primary dark:text-foreground lg:col-start-1 lg:row-start-1 lg:flex"
@@ -482,7 +482,7 @@ export function PlansComparison({
             return (
               <li
                 key={t.name}
-                className="row-span-4 grid min-w-0 grid-rows-subgrid rounded-[calc(13.33px*var(--rs,1))] bg-background p-5 shadow-hundida dark:bg-card"
+                className="row-span-4 grid min-w-0 grid-rows-subgrid rounded-[calc(13.33px*var(--rs,1))] bg-background p-5 shadow-hundida dark:bg-card dark:ring-1 dark:ring-inset dark:ring-white/15"
               >
                 <div>
                   <h3 className="text-base font-medium text-foreground">{t.name}</h3>

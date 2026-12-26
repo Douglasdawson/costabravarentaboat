@@ -195,13 +195,13 @@ describe("boat club bodyFallback is complete in 8 languages", () => {
 
       expect(decode(body.match(/<h1>([\s\S]*?)<\/h1>/)![1])).toBe(sp.hero.title);
       // The page no longer paints the eyebrow, so the SSR body does not emit it either.
-      for (const s of [sp.hero.subtitle, sp.plansFootnote, sp.pricing.allPlans, sp.ctaNote, sp.plans[1].note!, sp.weekendNote, sp.signupNote, sp.outing.intro, sp.outing.fuelNote, ...sp.steps.map((x) => x.title), ...sp.plans.map((p) => p.name), ...sp.faq.map((f) => f.q)]) {
+      for (const s of [sp.hero.subtitle, sp.plansFootnote, sp.pricing.allPlans, sp.ctaNote, sp.plans[1].note!, sp.weekend.all, sp.weekend.note, sp.signup.note, ...[...sp.weekend.rows, ...sp.signup.rows].map((r) => r.text), sp.outing.intro, sp.outing.fuelNote, ...sp.steps.map((x) => x.title), ...sp.plans.map((p) => p.name), ...sp.faq.map((f) => f.q)]) {
         expect(text, `missing "${s.slice(0, 40)}"`).toContain(s);
       }
       // one h3 per question plus what the fee includes, the requirements, the weekend and sign-up rules,
       // the cost per outing, the off-season plan and the social proof, same hierarchy as the page
       expect(body.match(/<h3>/g)).toHaveLength(sp.faq.length + 7);
-      expect(body).toContain(`<h3>${sp.weekendTitle}</h3>`);
+      expect(body).toContain(`<h3>${sp.weekend.title}</h3>`);
       expect(body).toContain(`<h3>${sp.outing.title}</h3>`);
       // the rating is filled from shared/businessProfile.ts and no placeholder reaches the crawler
       expect(text).toContain(BUSINESS_RATING_STR);

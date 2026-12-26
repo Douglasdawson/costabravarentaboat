@@ -3639,8 +3639,8 @@ ${placeLinksHtml}
         return `  <li>${esc(sp.plans[i]?.name ?? "")}${partners > 1 ? ` (${esc(sp.outing.perPartner)})` : ""}: ${esc(cells)}</li>`;
       }).join("\n");
 
-      // Misma referencia de alquiler que CostPerOuting.tsx (Pacific 625, temporada baja, 2 h).
-      const rentalRef = BOAT_DATA["pacific-craft-625"]?.pricing.BAJA.prices["2h"];
+      // Misma referencia de alquiler que CostPerOuting.tsx (Pacific 625, temporada baja, 4 h).
+      const rentalRef = BOAT_DATA["pacific-craft-625"]?.pricing.BAJA.prices["4h"];
       const outingNote = `${rentalRef ? `${sp.outing.rentalRef.replace("{price}", `${rentalRef} €`)} ` : ""}${sp.outing.fuelNote}`;
 
       // La pagina ya no pinta eyebrow: el cuerpo SSR tampoco lo emite.
@@ -3665,10 +3665,16 @@ ${(sp.plans ?? []).map((pl) => `  <li>${esc(pl.name)}, ${esc(pl.price)} ${esc(pl
 <h3>${esc(sp.offSeason.name)}</h3>
 <p>${esc(sp.offSeason.price)} ${esc(sp.offSeason.per)}: ${esc(sp.offSeason.summary)} ${esc(sp.offSeason.totalLine.replace("{total}", `${BOAT_CLUB_OFFSEASON_MONTHLY_EUR * BOAT_CLUB_OFFSEASON_MONTHS} €`))} ${esc(sp.offSeason.features.join("; "))}. ${esc(sp.offSeason.note)}</p>
 <p>${esc(sp.plansFootnote)}</p>
-<h3>${esc(sp.weekendTitle)}</h3>
-<p>${esc(sp.weekendNote)}</p>
-<h3>${esc(sp.signupTitle)}</h3>
-<p>${esc(sp.signupNote)}</p>
+<h3>${esc(sp.weekend.title)}</h3>
+<p>${esc(sp.weekend.all)}; ${esc(sp.weekend.some)}. ${esc(sp.weekend.note)}</p>
+<ul>
+${sp.weekend.rows.map((r) => `  <li>${esc(r.label)}: ${esc(r.text)}</li>`).join("\n")}
+</ul>
+<h3>${esc(sp.signup.title)}</h3>
+<ul>
+${sp.signup.rows.map((r) => `  <li>${esc(r.label)}: ${esc(r.text)}</li>`).join("\n")}
+</ul>
+<p>${esc(sp.signup.note)}</p>
 <h2>${esc(sp.compareTitle)}</h2>
 <p>${esc(sp.compareIntro)}</p>
 <ul>
