@@ -5075,6 +5075,10 @@ export const nl: Translations = {
       title: "De Licencia de Navegación (titulín)",
       subtitle: "Haal je vaarbewijs in één dag, zonder examen en zonder dat het ooit verloopt.",
     },
+    heroBadges: {
+      hours: ["uur", "in één dag"],
+      exams: ["examens", "verloopt nooit"],
+    },
     paths: {
       title: "De cursus in drie stappen",
       tiles: [

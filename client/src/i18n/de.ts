@@ -5082,6 +5082,10 @@ export const de: Translations = {
       title: "Die Licencia de Navegación (Titulín)",
       subtitle: "Holen Sie sich Ihren Schein an einem Tag, ohne Prüfung und ohne dass er jemals abläuft.",
     },
+    heroBadges: {
+      hours: ["Stunden", "an einem Tag"],
+      exams: ["Prüfungen", "läuft nie ab"],
+    },
     paths: {
       title: "Der Kurs in drei Schritten",
       tiles: [

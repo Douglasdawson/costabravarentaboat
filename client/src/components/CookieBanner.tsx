@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
 import { Cookie, Waves } from "lucide-react";
@@ -117,10 +117,32 @@ export default function CookieBanner() {
       trackCookieConsent("essential");
     });
 
+  // How far the banner reaches up from the bottom edge, as --cookie-h on <html> while it shows: the framed hero
+  // (PageHero) shrinks by it, so its only button is never born under the notice.
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!visible || dockTop || !el) return;
+    const root = document.documentElement;
+    const measure = () =>
+      root.style.setProperty(
+        "--cookie-h",
+        `${el.offsetHeight + parseFloat(getComputedStyle(el).bottom)}px`
+      );
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--cookie-h");
+    };
+  }, [visible, dockTop]);
+
   if (!visible) return null;
 
   return (
     <div
+      ref={box}
       role="region"
       aria-label={cb?.ariaLabel ?? "Aviso de cookies"}
       className={`fixed left-3 right-3 z-[300] rounded-2xl border border-border bg-background shadow-xl transition-[transform,opacity] duration-200 ease-out md:left-4 md:right-4 md:mx-auto md:max-w-5xl ${

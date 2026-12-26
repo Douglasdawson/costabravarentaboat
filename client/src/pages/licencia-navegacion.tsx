@@ -1,17 +1,20 @@
 import { Link } from "wouter";
 import { SEO } from "@/components/SEO";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
-import TitulinPathsBento from "@/components/TitulinPathsBento";
+import { ArrowRight } from "lucide-react";
 import TitulinFacts, { type FactCard } from "@/components/TitulinFacts";
 import TitulinBoats from "@/components/TitulinBoats";
+import { PlansTiers } from "@/components/titulin/PlansTiers";
 import {
   FaqSheet,
   H2,
+  HeroBadge,
   Lead,
   ON_NAVY_SOFT,
   PANEL_ON_NAVY,
   PageHero,
   PageShell,
+  PILL_ARROW,
+  PILL_CTA,
   Rise,
   Sheet,
   splitSentences,
@@ -20,17 +23,15 @@ import { useLanguage } from "@/hooks/use-language";
 import { useTranslations } from "@/lib/translations";
 import { generateHreflangLinks, generateCanonicalUrl, BASE_DOMAIN } from "@/utils/seo-config";
 import { generateBreadcrumbSchema, generateFAQSchema } from "@/utils/seo-schemas";
-import { getLocalizedPath } from "@shared/i18n-routes";
+import { getLocalizedPath, isSchoolHubLang } from "@shared/i18n-routes";
+import { SCHOOL_WAITLIST_DISCOUNT, schoolPlansCopy } from "@shared/escolaNauticaPlans";
 import { escolaNauticaHandoff, escolaNauticaHubLinks } from "@shared/escolaNauticaLinks";
 
 const WHATSAPP_NUMBER = "34611500372";
 
-// Same primary button as the home hero (components/Hero.tsx).
-const HERO_PRIMARY =
-  "min-h-11 px-4 py-2 text-sm font-medium sm:min-h-12 sm:px-10 sm:py-3 sm:text-lg lg:min-h-9 lg:px-7 lg:py-1.5 lg:text-sm";
-
 // The licence name must never split across lines (hero h1); es/en/fr/de/nl/it/ru share it, ca spells it differently.
-const LICENCE_NAME = /(Licencia de Navegación|Llicència de Navegació)/;
+// The article goes with it, or "The" / "Die" / "La" is left alone on a line.
+const LICENCE_NAME = /((?:\p{L}+ )?(?:Licencia de Navegación|Llicència de Navegació))/u;
 
 function HeroTitle({ text }: { text?: string }) {
   if (!text) return null;
@@ -54,16 +55,10 @@ function HeroTitle({ text }: { text?: string }) {
  * allows, how to get it, and why it matters from 2026-10-01 (RD 1188/2025
  * requires every rental customer to hold a nautical title).
  *
- * Since the 2026-08 pivot this page sells the titulín + rental pack: we arrange
- * the course and combine it with the first rental. No price is published yet
- * (the nautical school side is still pre-launch), so every CTA routes to
- * WhatsApp for a quote. Add the price here when it is closed.
- *
- * Layout follows the home, top to bottom: photo hero, the three-tile bento, the definition
- * with the facts, the navy band (new rule + course rail), the boats the licence covers, the
- * captained alternative, the FAQ and the closing contact. Each band is a stacked sheet wrapped
- * in the colour of the next one so its rounded corners reveal it; tones alternate so no two
- * neighbours share one.
+ * Same design as the home of the school's web (its `pages/Portada.tsx`), band by band: framed hero,
+ * the three steps, the plans, the limits, the law, the boats, the FAQ and the closing contact. The words are this page's
+ * own. The plans and the waiting list exist only in es/ca/en (the school's languages); the other five go to the boats.
+ * Each band is a stacked sheet wrapped in the colour of the next one so its rounded corners reveal it.
  */
 /** Phones: only the first sentence (the point); sm and up: the full lead with its detail. */
 function PhoneLead({ text, className }: { text?: string; className?: string }) {
@@ -90,6 +85,7 @@ export default function NavigationLicensePage() {
   const canonical = generateCanonicalUrl("navigationLicense", language);
   const licensedFleetPath = getLocalizedPath("categoryLicensed", language);
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(p?.whatsappMessage || "")}`;
+  const plans = schoolPlansCopy(language);
   // null fuera de es/ca/en: la escuela hermana existe solo en castellano. Es un enlace
   // SECUNDARIO (no vende: aun no esta autorizada); el CTA principal es reservar o ver las
   // lanchas con licencia. Fuera de esos 3 idiomas el secundario es el WhatsApp.
@@ -101,47 +97,43 @@ export default function NavigationLicensePage() {
   // The hero covers a 3x phone screen (about 1170x2530 px): same photo upscaled to 1620 px wide so it does not blur.
   const heroImageHd = "/images/escuela-nautica-blanes-timon-hd.webp";
 
-  const figures = b
-    ? [
-        {
-          label: b.durationLabel,
-          figure: b.durationFigure,
-          unit: b.durationUnit,
-          note: b.durationNote,
-        },
-        { label: b.examLabel, figure: b.examFigure, unit: b.examUnit, note: b.examNote },
-        { label: b.rangeLabel, figure: b.rangeFigure, unit: b.rangeUnit, note: b.rangeNote },
-        { label: b.lengthLabel, figure: b.lengthFigure, unit: b.lengthUnit, note: b.lengthNote },
-      ]
-    : [];
+  // The three steps of the day, numbered because they are a real sequence.
+  const steps = p?.course?.steps ?? [];
+  const stepCards: FactCard[] = steps.map((step, i) => ({
+    label: `${i + 1} / ${steps.length}`,
+    headline: step.title,
+    body: step.description,
+    art: (["notebook", "helm", "sail"] as const)[i] ?? "sail",
+  }));
 
-  // What the licence lets you do and where it stops. The course and the exam are already told in the
-  // three-step bento above, so only the range and length figures stay (items 0 and 1 of allows).
-  const factCards: FactCard[] = [
-    ...figures.slice(2).map((f, i) => ({
-      label: f.label,
-      headline: f.note,
-      figure: f.figure,
-      unit: f.unit,
-      art: (["range", "length"] as const)[i],
-    })),
-    ...(p?.allows?.items || []).slice(2, 4).map((text, i) => ({
-      // the daylight card says when you can sail; the jet-ski one is the generic "what else"
-      label: (i === 0 && p?.allows?.daylightLabel) || p?.allows?.title || "",
-      headline: text,
-      art: (["daylight", "jetski"] as const)[i],
-    })),
-    ...(p?.allows?.limits
+  // What the licence lets you do and where it stops (the course and the exam are told above).
+  const allows = p?.allows;
+  const limitCards: FactCard[] =
+    b && allows
       ? [
           {
-            label: p.allows.limits.label,
-            headline: p.allows.limits.title,
-            body: p.allows.limits.body,
-            art: "night" as const,
+            label: b.rangeLabel,
+            figure: b.rangeFigure,
+            unit: b.rangeUnit,
+            headline: b.rangeNote,
+            art: "range",
           },
+          {
+            label: b.lengthLabel,
+            figure: b.lengthFigure,
+            unit: b.lengthUnit,
+            headline: b.lengthNote,
+            art: "length",
+          },
+          {
+            label: allows.daylightLabel,
+            headline: allows.items[2],
+            body: allows.limits.title,
+            art: "daylight",
+          },
+          { label: allows.title, headline: allows.items[3], art: "jetski" },
         ]
-      : []),
-  ];
+      : [];
 
   const faq = p?.faq || [];
   const jsonLd = [
@@ -166,69 +158,109 @@ export default function NavigationLicensePage() {
         />
       }
     >
-      {/* HERO: same structure as the home hero (copy centred at the top, primary + glass secondary) */}
       <PageHero
-        variant="photo"
-        layout="top"
-        next="background"
+        variant="framed"
         media={
-          <>
-            <img
-              src={heroImageHd}
-              alt={p?.hero?.title || "Licencia de Navegación en Blanes"}
-              width={1620}
-              height={2604}
-              decoding="async"
-              draggable={false}
-              style={{ objectPosition: "50% 75%" }}
-            />
-            {/* Phones: the photo fades into white at the top (plain vertical gradient, no blur), so the navy copy
-                reads clean and the sheet flows out of the white navbar. */}
-            <div
-              className="absolute inset-x-0 top-0 h-[62%] bg-gradient-to-b from-white via-white/85 to-transparent sm:hidden"
-              aria-hidden="true"
-            />
-          </>
+          <img
+            src={heroImageHd}
+            alt=""
+            width={1620}
+            height={2604}
+            decoding="async"
+            draggable={false}
+          />
         }
         title={<HeroTitle text={p?.hero?.title} />}
-        // Phones: the licence name (about 11.5em wide) stays on one line, so the h1 scales with the viewport.
-        titleClassName="max-sm:text-[length:calc(calc((100vw-2.5rem)/12)_-_var(--fs-cut))] max-sm:text-primary max-sm:[text-shadow:none] leading-[1.05]"
-        scrimClassName="max-sm:hidden"
-        subtitle={
-          <span className="max-sm:text-primary max-sm:[text-shadow:none]">{p?.hero?.subtitle}</span>
-        }
+        // The licence name stays on one line, so the h1 scales with the viewport: about 11.5em, 13.5em with an article.
+        titleClassName={`!leading-[1.05] ${
+          /^Licencia/.test(p?.hero?.title ?? "")
+            ? "text-[length:min(calc((100vw_-_56px)_/_12),60px)] partido:max-w-[12em] partido:text-[length:clamp(38px,4.1vw,64px)] bajo:!text-[length:3.6vw]"
+            : "text-[length:min(calc((100vw_-_56px)_/_14),52px)] partido:max-w-[14em] partido:text-[length:clamp(34px,3.6vw,56px)] bajo:!text-[length:3.2vw]"
+        }`}
+        subtitle={p?.hero?.subtitle}
         actions={
-          /* One action. es/ca/en: the waiting-list form of the school's hub (#lista-de-espera).
-             Other languages have no school: the boats the licence covers. */
-          school && schoolHub ? (
-            <InteractiveHoverButton
-              tone="dark"
-              as={Link}
-              href={schoolHub.waitlistUrl}
-              className={HERO_PRIMARY}
+          <>
+            {p?.heroBadges && (
+              <ul className="mb-[10px] flex list-none gap-[8px]">
+                <HeroBadge figure="6" lines={p.heroBadges.hours} />
+                {plans ? (
+                  <HeroBadge
+                    figure={
+                      <>
+                        {Math.round(SCHOOL_WAITLIST_DISCOUNT * 100)}
+                        <span className="ml-px text-[12px]">%</span>
+                      </>
+                    }
+                    lines={plans.heroBadge}
+                  />
+                ) : (
+                  <HeroBadge figure="0" lines={p.heroBadges.exams} />
+                )}
+              </ul>
+            )}
+            {/* One action. es/ca/en: the waiting-list form of the school's hub (#lista-de-espera).
+                Other languages have no school: the boats the licence covers. */}
+            <Link
+              href={schoolHub ? schoolHub.waitlistUrl : licensedFleetPath}
+              className={`${PILL_CTA} bajo:!h-[48px]`}
               data-testid="cta-hero-titulin"
             >
-              {school.waitlistCta}
-            </InteractiveHoverButton>
-          ) : (
-            <InteractiveHoverButton
-              tone="dark"
-              as={Link}
-              href={licensedFleetPath}
-              className={HERO_PRIMARY}
-              data-testid="cta-hero-titulin"
-            >
-              {p?.fleet?.cta}
-            </InteractiveHoverButton>
-          )
+              {school && schoolHub ? school.waitlistCta : p?.fleet?.cta}
+              <ArrowRight
+                className={`h-[20px] w-[20px] shrink-0 ${PILL_ARROW}`}
+                aria-hidden="true"
+              />
+            </Link>
+          </>
         }
       />
 
-      {/* THREE WAYS IN: the home's bento (fleet and course scroll down this page, captained leaves) */}
-      <TitulinPathsBento />
+      {/* THE THREE STEPS: no visible heading (the cards say it), kept for the outline. */}
+      <Sheet
+        tone="background"
+        next={plans ? "muted" : "background"}
+        pad="none"
+        contained
+        className="py-10 sm:py-16"
+        aria-labelledby="titulin-steps-title"
+      >
+        <h2 id="titulin-steps-title" className="sr-only">
+          {p?.paths?.title}
+        </h2>
+        <TitulinFacts
+          cards={stepCards}
+          flow
+          cardClassName="bg-muted dark:bg-card sm:max-md:flex-row sm:max-md:items-center sm:max-md:gap-6 lg:p-7"
+          artClassName="w-full max-w-[15rem] self-center max-sm:mt-6 sm:max-md:w-[12rem] md:mt-6 lg:mt-8 lg:max-w-[18rem] bajo:!max-w-[10rem]"
+          columns="md:grid-cols-3"
+          autoplayMs={3000}
+          textHeadlineClassName="text-[length:calc(clamp(1.25rem,5.9vw,1.5rem)_-_var(--fs-cut))] leading-[1.125] md:text-[1.25rem] md:max-lg:min-h-[2.25em] lg:text-[1.375rem] xl:text-[1.625rem]"
+        />
+      </Sheet>
 
-      {/* WHAT IT IS: header + a gallery of cards (the course, the exam, the range, the length, what else it allows) */}
-      <Sheet tone="muted" next="navy" contained aria-labelledby="titulin-what-title">
+      {/* THE PLANS of the school (es/ca/en): expected prices, nothing can be booked and the lead says so. */}
+      {plans && schoolHub && school && isSchoolHubLang(language) && (
+        <Sheet
+          tone="muted"
+          next="background"
+          pad="md"
+          contained
+          containerClassName="max-w-[70rem]"
+          aria-labelledby="titulin-plans-title"
+        >
+          <PlansTiers
+            copy={plans}
+            lang={language}
+            headingId="titulin-plans-title"
+            cta={school.waitlistCta}
+            waitlistUrl={schoolHub.waitlistUrl}
+            schoolLink={{ href: schoolHub.url, label: school.cta }}
+          />
+        </Sheet>
+      )}
+
+      {/* WHAT IT IS: the four limits, all in view from sm. */}
+      <Sheet tone="background" next="navy" contained aria-labelledby="titulin-what-title">
         <Rise className="mx-auto max-w-3xl text-center">
           <h2 id="titulin-what-title" className={H2}>
             {p?.whatIs?.title}
@@ -237,17 +269,27 @@ export default function NavigationLicensePage() {
         </Rise>
 
         <Rise className="mt-10 sm:mt-14">
-          <TitulinFacts cards={factCards} scroller autoplayMs={3000} />
+          <TitulinFacts
+            cards={limitCards}
+            flow
+            cardClassName="bg-muted p-6 dark:bg-card sm:p-6"
+            artClassName="-mx-6 -mb-6 mt-4 w-[calc(100%+3rem)]"
+            columns="sm:grid-cols-2 lg:grid-cols-4"
+            autoplayMs={3000}
+          />
           {b && (
             <p className="mt-8 text-center text-base font-medium text-foreground">
-              {b.validStatement} · {b.expiryStatement}
+              <span className="block sm:inline">{b.validStatement}</span>
+              <span aria-hidden="true" className="hidden sm:inline">
+                {" · "}
+              </span>
+              <span className="block sm:inline">{b.expiryStatement}</span>
             </p>
           )}
         </Rise>
       </Sheet>
 
-      {/* NEW RULE (RD 1188/2025): navy band, the note as its own light panel. The course steps live in the
-          bento under the hero. */}
+      {/* NEW RULE (RD 1188/2025): navy band, the note as its own light panel. */}
       <Sheet
         tone="navy"
         next="background"
@@ -255,13 +297,13 @@ export default function NavigationLicensePage() {
         className="overflow-x-clip"
         aria-labelledby="titulin-rule-title"
       >
-        <div className="grid items-center gap-10 lg:grid-cols-[6fr_5fr] lg:gap-16">
+        <div className="grid items-center gap-10 max-md:text-center md:grid-cols-[6fr_5fr] lg:gap-16">
           <Rise x={-24} y={0}>
             <h2 id="titulin-rule-title" className={H2}>
               {p?.newRule?.title}
             </h2>
             <p
-              className={`mt-5 max-w-xl text-base leading-relaxed text-pretty max-sm:hidden sm:text-lg ${ON_NAVY_SOFT}`}
+              className={`mt-5 max-w-xl text-base leading-relaxed text-pretty max-md:mx-auto max-sm:hidden sm:text-lg ${ON_NAVY_SOFT}`}
             >
               {p?.newRule?.body}
             </p>
@@ -276,7 +318,7 @@ export default function NavigationLicensePage() {
         </div>
       </Sheet>
 
-      {/* THE BOATS THE LICENCE COVERS: live fleet, photo tiles (a snap gallery on phones) */}
+      {/* THE BOATS THE LICENCE COVERS: live fleet, tall photo cards */}
       <Sheet
         tone="background"
         next="background"
@@ -285,18 +327,15 @@ export default function NavigationLicensePage() {
         className="scroll-mt-24 max-sm:pb-[2.4rem]"
         aria-labelledby="titulin-fleet-title"
       >
-        <div className="grid gap-6 lg:grid-cols-[5fr_6fr] lg:items-start lg:gap-16">
-          <Rise>
-            <h2 id="titulin-fleet-title" className={H2}>
-              {p?.fleet?.title}
-            </h2>
-          </Rise>
-          <Rise delay={0.1}>
-            <PhoneLead text={p?.fleet?.body} />
-          </Rise>
-        </div>
-        <Rise className="mt-10 sm:mt-14">
-          <TitulinBoats />
+        <Rise>
+          <TitulinBoats
+            heading={
+              <h2 id="titulin-fleet-title" className={H2}>
+                {p?.fleet?.title}
+              </h2>
+            }
+            lead={<PhoneLead text={p?.fleet?.body} />}
+          />
         </Rise>
       </Sheet>
 
@@ -322,17 +361,20 @@ export default function NavigationLicensePage() {
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground text-pretty max-sm:hidden sm:text-lg">
             {p?.ctaText}
           </p>
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <InteractiveHoverButton
-              tone="dark"
+          <div className="mt-8 flex flex-col items-center gap-3">
+            <a
               href={whatsappUrl}
               target="_blank"
               rel="noopener"
-              className="min-h-11 px-4 py-2 text-sm sm:min-h-12 sm:px-8 sm:py-2.5 sm:text-base"
+              className={`${PILL_CTA} max-w-[420px]`}
               data-testid="cta-final-titulin"
             >
               {p?.ctaButton}
-            </InteractiveHoverButton>
+              <ArrowRight
+                className={`h-[20px] w-[20px] shrink-0 ${PILL_ARROW}`}
+                aria-hidden="true"
+              />
+            </a>
             {school && schoolHub && (
               <Link
                 href={schoolHub.url}

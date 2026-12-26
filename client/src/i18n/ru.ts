@@ -5065,6 +5065,10 @@ export const ru: Translations = {
       title: "Licencia de Navegación (titulín)",
       subtitle: "Получите права за один день, без экзамена, и они никогда не истекают.",
     },
+    heroBadges: {
+      hours: ["часов", "за один день"],
+      exams: ["экзаменов", "бессрочно"],
+    },
     paths: {
       title: "Курс в три шага",
       tiles: [

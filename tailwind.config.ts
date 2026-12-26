@@ -74,6 +74,8 @@ export default {
           border: "var(--destructive-border)",
         },
         nav: "hsl(var(--nav) / <alpha-value>)",
+        // Tint of the framed hero (PageHero variant="framed"), shared with the school's web.
+        cielo: "hsl(var(--cielo) / <alpha-value>)",
         cta: {
           DEFAULT: "hsl(var(--cta) / <alpha-value>)",
           foreground: "hsl(var(--cta-foreground) / <alpha-value>)",
@@ -222,6 +224,14 @@ export default {
           "50%": { transform: "translateY(-4px) rotate(1deg)" },
         },
       },
+      transitionTimingFunction: {
+        "out-expo": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "out-quint": "cubic-bezier(0.22, 1, 0.36, 1)",
+      },
+      boxShadow: {
+        // White piece sunk into its surface (badges, light pills): inner edge plus an inner shadow at the top.
+        hundida: "inset 0 0 0 1px rgb(0 0 0 / 0.16), inset 0 3px 6px rgb(0 0 0 / 0.14)",
+      },
       animation: {
         appear: "appear 0.9s cubic-bezier(0.22, 1, 0.36, 1) both",
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -244,6 +254,13 @@ export default {
     // layout de escritorio pero sigue siendo un dedo). No cambia nada con raton.
     plugin(({ addVariant }) => {
       addVariant("pointer-coarse", "@media (pointer: coarse)");
+      // Phone on its side: asked by HEIGHT. sm:/md: are generated later and win: use `bajo:!...` against them.
+      addVariant("bajo", "@media (max-height: 500px) and (orientation: landscape)");
+      // Framed hero in two columns (copy | photo): desktop landscape or a phone on its side, never a portrait tablet.
+      addVariant(
+        "partido",
+        "@media (orientation: landscape) and (min-width: 1024px), (orientation: landscape) and (max-height: 500px)"
+      );
     }),
   ],
 } satisfies Config;

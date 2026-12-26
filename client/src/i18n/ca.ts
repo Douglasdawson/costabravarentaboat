@@ -5061,6 +5061,10 @@ export const ca: Translations = {
       title: "La Llicència de Navegació (titulí)",
       subtitle: "Obtén la teva llicència en un dia, sense examen i sense que caduqui mai.",
     },
+    heroBadges: {
+      hours: ["hores", "en un sol dia"],
+      exams: ["exàmens", "i no caduca"],
+    },
     paths: {
       title: "El curs en tres passos",
       tiles: [

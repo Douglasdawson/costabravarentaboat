@@ -3353,6 +3353,8 @@ export interface Translations {
     seoDescription: string;
     navLabel: string;
     hero: { title: string; subtitle: string };
+    /** Two lines beside the 6 (hours) and the 0 (exams) of the hero. */
+    heroBadges: { hours: string[]; exams: string[] };
     paths: {
       title: string;
       tiles: Array<{ imageAlt: string }>;

@@ -40,6 +40,7 @@ export default function WhatsAppFloatingButton() {
 
   const isBoatDetailPage = segments.some((segment) => BOAT_DETAIL_SLUGS.has(segment));
 
+  // On a page with the framed hero, phones get it after the hero: at the top it would sit on the hero's badges.
   // On boat detail pages the mobile sticky CTA already includes a WhatsApp
   // button, so hide the FAB on mobile while that bar is visible.
   // Pages with a MobileStickyBar ([data-sticky-cta]) lift the FAB above it via
@@ -60,7 +61,7 @@ export default function WhatsAppFloatingButton() {
       onClick={() => trackWhatsAppClick("floating_button")}
       className={`fixed bottom-24 sm:bottom-6 max-lg:[body:has([data-sticky-cta])_&]:bottom-24 sm:max-md:[body:has([data-return-banner])_&]:bottom-24 right-4 z-50 mb-safe items-center justify-center w-14 h-14 md:w-16 md:h-16 rounded-full shadow-lg transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 focus-visible:outline-none bg-whatsapp ${
         hiddenOnMobile ? "hidden md:flex" : "flex"
-      }`}
+      } ${pastStickyCta ? "" : "max-sm:[body:has([data-framed-hero])_&]:hidden"}`}
     >
       <SiWhatsapp className="w-7 h-7 md:w-8 md:h-8 text-white" />
     </a>

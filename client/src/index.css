@@ -95,6 +95,7 @@ html.crm { --fs-cut: 0px; }
   --chart-4: 45 60% 65%;
   --chart-5: 270 60% 55%;
   --cta: 240 53% 11%;
+  --cielo: 210 36% 91%;
   --cta-foreground: 200 20% 98%;
   --nav: 240 53% 11%;
   --whatsapp: 142 70% 49%;
@@ -179,6 +180,7 @@ html.crm { --fs-cut: 0px; }
   --chart-4: 45 55% 75%;
   --chart-5: 270 55% 65%;
   --cta: 15 75% 55%;
+  --cielo: 215 45% 20%;
   --cta-foreground: 235 50% 7%;
   --nav: 235 50% 7%;
   --shadow-2xs: 0px 1px 2px 0px hsl(215 50% 8% / 0.15);
@@ -548,4 +550,17 @@ html.crm { --fs-cut: 0px; }
   img { max-width: 100% !important; page-break-inside: avoid; }
   h1, h2, h3 { page-break-after: avoid; }
   a[href]:after { content: " (" attr(href) ")"; font-size: 0.8em; color: #666; }
+}
+
+/* Veil of the framed hero (PageHero variant="framed"), tied to its copy: portrait only, it always covers the last line.
+   In two columns the copy sits on the plain tint and needs none. 12px = the card padding. */
+.velo-heroe::before {
+  content: "";
+  position: absolute;
+  z-index: -10;
+  inset: -12px -12px -110px;
+  background: linear-gradient(hsl(var(--cielo)), hsl(var(--cielo) / 0.85) 70%, transparent);
+}
+@media (orientation: landscape) and (min-width: 1024px), (orientation: landscape) and (max-height: 500px) {
+  .velo-heroe::before { content: none; }
 }

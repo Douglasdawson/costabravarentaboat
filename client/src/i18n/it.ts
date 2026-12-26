@@ -5070,6 +5070,10 @@ export const it: Translations = {
       title: "La Licencia de Navegación (titulín)",
       subtitle: "Ottieni la tua patente in un giorno, senza esame e senza che scada mai.",
     },
+    heroBadges: {
+      hours: ["ore", "in un giorno"],
+      exams: ["esami", "non scade mai"],
+    },
     paths: {
       title: "Il corso in tre passaggi",
       tiles: [

@@ -6400,6 +6400,10 @@ export const es: Translations = {
       title: "Licencia de Navegación (Titulín) en Blanes",
       subtitle: "Obtén tu licencia en un día, sin examen y sin que caduque nunca.",
     },
+    heroBadges: {
+      hours: ["horas", "en un solo día"],
+      exams: ["exámenes", "y no caduca"],
+    },
     paths: {
       title: "El curso, en tres pasos",
       tiles: [

@@ -4,10 +4,12 @@ import { FactStrip } from "./blocks";
 import { NAVY, ON_NAVY_SOFT, SHEET, Sheet, TONE_BG, type Tone } from "./primitives";
 
 /**
- * One hero for every page. Three variants:
+ * One hero for every page. Four variants:
  * - photo: full-bleed image sheet with white text (activity pages, town landings, category pages)
  * - navy: text-only hero on a navy sheet (pricing, content pages, legal pages)
  * - plain: same as navy but on the light page background
+ * - framed: tinted card under the navbar, copy and actions on the tint and the photo inside the card (the hero of the
+ *   school's web). Portrait: copy on top, actions at the foot. Landscape desktop: copy left, photo right.
  *
  * Divergences kept as explicit props so no page changes when it moves here:
  * - photo `layout`: "center" (h1 centred, 100svh on mobile), "bottom" (h1 anchored bottom-left) or "top" (the home hero:
@@ -38,7 +40,7 @@ const HERO_H1_TOP =
   "mb-5 font-heading font-semibold leading-[1.05] tracking-[-0.025em] text-balance break-words text-[length:calc(clamp(2.25rem,5.2vw_+_0.5rem,4.25rem)_-_var(--fs-cut))] md:text-[length:calc(clamp(1.75rem,3.9vw,3rem)_-_var(--fs-cut))] [text-shadow:0_2px_28px_rgba(0,0,0,0.38)]";
 
 export type PageHeroProps = {
-  variant?: "photo" | "navy" | "plain";
+  variant?: "photo" | "navy" | "plain" | "framed";
   title: ReactNode;
   titleId?: string;
   /** Extra classes for the photo-hero h1 (e.g. a phone font size so a nowrap phrase fits). */
@@ -277,7 +279,87 @@ function TextView({
   );
 }
 
+function FramedView({ title, titleId, titleClassName, subtitle, media, actions }: PageHeroProps) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const enter = cn(
+    "transition-transform duration-700 ease-out-expo motion-reduce:transition-none",
+    mounted ? "translate-y-0" : "translate-y-6"
+  );
+  return (
+    <section
+      data-framed-hero=""
+      className="bg-background px-[16px] pt-[calc(max(16px,env(safe-area-inset-top))+68px)] sm:pt-[88px] lg:pt-[92px] bajo:!pt-[76px]"
+    >
+      <div className="relative isolate mx-auto flex min-h-[calc(100svh-100px-var(--cookie-h,0px))] w-full max-w-[1392px] flex-col items-center overflow-hidden rounded-[24px] bg-cielo p-[12px] text-primary dark:text-foreground transition-[min-height] duration-500 ease-out-expo motion-reduce:transition-none partido:min-h-[max(560px,min(860px,calc(100svh-116px-var(--cookie-h,0px))))] partido:items-start partido:p-[clamp(32px,4.4vw,64px)] bajo:!min-h-[calc(100svh-88px)] bajo:!p-[20px]">
+        <div className="absolute inset-0 -z-10 partido:left-[36%]">
+          <div
+            className={cn(
+              "absolute inset-0 transition-transform [transition-duration:1200ms] ease-out motion-reduce:transition-none [&_img]:absolute [&_img]:inset-x-0 [&_img]:-top-[9%] [&_img]:h-full [&_img]:w-full [&_img]:object-cover [&_img]:object-[50%_75%] partido:origin-left partido:[&_img]:top-0 partido:[&_img]:object-[50%_64%]",
+              mounted ? "scale-100" : "scale-[1.06]"
+            )}
+          >
+            {media}
+          </div>
+          {/* Melts the photo into the tint: at the foot in portrait, on its left side in two columns. */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 h-[32svh] bg-gradient-to-t from-cielo from-35% to-transparent partido:inset-y-0 partido:-left-[2px] partido:right-auto partido:h-full partido:w-[62%] partido:bg-gradient-to-r partido:from-[1%] partido:via-cielo/85 partido:via-40%"
+          />
+        </div>
+        <div
+          className={cn(
+            "velo-heroe relative flex w-full flex-col items-center pt-[clamp(6px,calc(4svh_-_12px),20px)] text-center partido:items-start partido:pt-0 partido:text-left",
+            enter
+          )}
+        >
+          <h1
+            id={titleId}
+            className={cn(
+              "mb-[clamp(12px,calc(100svh_-_536px),20px)] font-heading font-semibold leading-[1.05] tracking-[-0.025em] text-balance partido:mb-[24px] bajo:!mb-[8px]",
+              titleClassName
+            )}
+          >
+            {title}
+          </h1>
+          {subtitle && (
+            <p className="max-w-[26em] text-balance text-[length:calc(clamp(14px,4.2vw,20px)_-_1px)] leading-snug partido:max-w-[20em] partido:text-[length:clamp(18px,1.5vw,22px)] bajo:!text-[15px]">
+              {subtitle}
+            </p>
+          )}
+        </div>
+        {actions && (
+          <div
+            className={cn(
+              "relative mt-auto w-full max-w-[440px] pt-[24px] partido:max-w-[420px] bajo:!max-w-[340px] bajo:!pt-[12px]",
+              enter
+            )}
+          >
+            {actions}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Two of these over the framed hero's button: a figure in a navy disc and two short lines. */
+export function HeroBadge({ figure, lines }: { figure: ReactNode; lines: readonly string[] }) {
+  return (
+    <li className="flex h-[48px] min-w-0 flex-auto items-center gap-[10px] whitespace-nowrap rounded-full bg-background p-[4px] text-left text-foreground shadow-hundida max-[374px]:gap-[7px]">
+      <span className="flex h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-full bg-cta px-[4px] font-heading text-[17px] font-semibold leading-none tabular-nums tracking-[-0.02em] text-cta-foreground dark:text-background">
+        {figure}
+      </span>
+      <span className="min-w-0 text-[12.5px] leading-[15px] max-[374px]:text-[11px] max-[374px]:leading-[13px]">
+        <span className="block font-semibold">{lines[0]}</span>{" "}
+        <span className="block text-muted-foreground">{lines[1]}</span>
+      </span>
+    </li>
+  );
+}
+
 export function PageHero(props: PageHeroProps) {
+  if (props.variant === "framed") return <FramedView {...props} />;
   return props.variant === "navy" || props.variant === "plain" ? (
     <TextView {...props} />
   ) : (

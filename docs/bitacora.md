@@ -123,3 +123,11 @@ Se borra el puente de la senal (`crmSenal.ts`, `/api/crm/senal-link`, rama `crm_
 ## Nada lee ya el Neon viejo del CRM (2026-12-26)
 
 Garantias y fianzas salen de `/api/public/catalogo` de NauticFlow; estadisticas, codigos de referido, atribucion de anuncios y stock y ventas de la tienda, de `/api/puente-web/*` (`server/lib/crmBridge.ts`, `CLUB_SSO_URL`+`CLUB_SSO_KEY`). `CRMDAMAR_DATABASE_URL` y `CRM_API_URL` ya no se usan; esta ultima apuntaba a la app vieja de Replit, asi que los codigos de referido del correo post-viaje salian de alli.
+
+## La pagina del titulin, al unisono con la portada de la escuela (26-dic-2026)
+
+Ivan pidio que `/licencia-navegacion-titulin` y la portada de la escuela fueran homogeneas y eligio «mismo diseno, texto propio»: mismas secciones, orden, dibujos, precios y botones, pero con el menu, el logo, el h1, la FAQ y los textos con los que esta pagina ya posiciona. «Como vamos» y el movil interactivo se quedan solo en la escuela.
+
+- Los planes viven en `shared/escolaNauticaPlans.ts` (es/ca/en; el resto de idiomas no los pinta) y las cifras en `SCHOOL_PRICES`. `shared/gemela.test.ts` los compara palabra por palabra con la escuela: se cambian ALLI primero.
+- Siempre junto a la frase de que la escuela no esta autorizada y no se puede reservar, y sin nodo `Offer`. Los botones van a la lista de espera del hub, no al dominio de la escuela.
+- La guarda llevaba cuatro fallos porque la escuela habia partido dos frases (15 % y 10 %); se ajusto el cruce a como estan escritas hoy, sin cambiar lo publicado en el hub.

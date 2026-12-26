@@ -32,6 +32,7 @@ import { ACTIVITATUM_PICKS, activitatumPicksBySlot, activitatumTopicUrl, activit
 import { CARABELA, COASTRENT_DOMAIN, COASTRENT_ORG_ID, carabelaOpen, carabelaPosJsonLd, coastrentUrl, type CoastrentSurface } from "../shared/coastrentLinks";
 import { ESCOLA_NAUTICA_DOMAIN, SCHOOL_MAILBOX, escolaNauticaHandoff, escolaNauticaHubLinks, escolaNauticaUrl } from "../shared/escolaNauticaLinks";
 import { ESCOLA_NAUTICA_HUB_LANGS, SCHOOL_PRICES, escolaNauticaHubCopy, schoolHubJsonLd, schoolPrice } from "../shared/escolaNauticaHub";
+import { schoolPlansCopy } from "../shared/escolaNauticaPlans";
 import { SEASON_YEAR, eraCopy, isLicenseFreeEraActive, townBodiesLive } from "../shared/constants";
 import { postEraMeta } from "../shared/postEraMeta";
 import { SHOP_PRODUCTS } from "../shared/shopData";
@@ -4857,6 +4858,22 @@ ${faqSectionHtml((I18N_BY_LANG[lang] ?? i18nEs).faqPreview?.title ?? "FAQ", cap.
         })),
       };
       const breadcrumbLicense = buildBreadcrumb([homeCrumb, { name: heading, url: `${BASE_URL}${metaKey}` }]);
+      // The school's expected prices, as on the page (es/ca/en). No Offer node: nothing can be bought.
+      const plans = schoolPlansCopy(lang);
+      const plansHtml =
+        plans && isSchoolHubLang(lang)
+          ? `<h2>${esc(plans.title)}</h2>
+<p>${esc(plans.lead)}</p>
+<ul>
+${[plans.solo, plans.duo, plans.group]
+  .map(
+    (plan, i) =>
+      `  <li>${esc(plan.name)}: ${esc(plans.days[0])} ${schoolPrice(lang, SCHOOL_PRICES[i].weekday)}, ${esc(plans.days[1])} ${schoolPrice(lang, SCHOOL_PRICES[i].weekend)}. ${esc(plan.summary)}</li>`
+  )
+  .join("\n")}
+</ul>
+<p>${esc(plans.footnote)}</p>`
+          : "";
       const licenseBodyFallback = `
 <h1>${esc(heading)}</h1>
 <p>${esc(summary)}</p>
@@ -4877,6 +4894,7 @@ ${nl.course.steps.map((step) => `  <li>${esc(step.title)}: ${esc(step.descriptio
 </ul>
 <p>${esc(nl.course.note)}</p>
 ${school && schoolHub ? `<p>${esc(school.body)} <a href="${esc(schoolHub.url)}">${esc(school.cta)}</a></p>` : ""}
+${plansHtml}
 <h2>${esc(nl.fleet.title)}</h2>
 <p>${esc(nl.fleet.body)}</p>
 <h2>${esc(nl.alternative.title)}</h2>

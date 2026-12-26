@@ -5109,6 +5109,10 @@ export const en: Translations = {
       title: "The Licencia de Navegación (titulín)",
       subtitle: "Get your licence in one day, with no exam and without it ever expiring.",
     },
+    heroBadges: {
+      hours: ["hours", "in one day"],
+      exams: ["exams", "never expires"],
+    },
     paths: {
       title: "The course in three steps",
       tiles: [

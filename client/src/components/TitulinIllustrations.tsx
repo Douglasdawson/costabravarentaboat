@@ -15,7 +15,9 @@ export type ArtKind =
   | "clipboard"
   | "calendar"
   | "sail"
-  | "anchor";
+  | "anchor"
+  | "notebook"
+  | "helm";
 
 const WHITE = "#fff";
 
@@ -176,7 +178,17 @@ function Lighthouse({ x, y }: { x: number; y: number }) {
  * Twelve rays (long and short in turn) that turn once every 24 s around the sun; still when reduced motion.
  * The set is symmetric, so its box centre is the sun centre and the CSS rotation needs no origin maths.
  */
-function Sun({ cx, cy, r = 44, width = 7 }: { cx: number; cy: number; r?: number; width?: number }) {
+function Sun({
+  cx,
+  cy,
+  r = 44,
+  width = 7,
+}: {
+  cx: number;
+  cy: number;
+  r?: number;
+  width?: number;
+}) {
   const d = Array.from({ length: 12 }, (_, i) => {
     const a = (i * Math.PI) / 6;
     const r2 = r * (i % 2 === 0 ? 64 / 44 : 56 / 44);
@@ -349,6 +361,68 @@ const SCENES: Record<ArtKind, ReactNode> = {
         </Bob>
       </g>
       <Waves x={-10} y={200} width={350} flow fadeEnd id="anchor" />
+    </>
+  ),
+  notebook: (
+    // Spiral notebook (rings on the left, three lines of notes writing themselves).
+    <>
+      <Disc cx={160} cy={112} r={92} />
+      <g transform="rotate(-4 160 112)">
+        <rect x="100" y="30" width="120" height="156" rx="12" fill="currentColor" />
+        <rect x="124" y="44" width="84" height="128" rx="6" fill={WHITE} />
+        {[0, 1, 2, 3, 4, 5].map(i => (
+          <g key={i}>
+            <rect x="92" y={52 + i * 21} width="36" height="9" rx="4.5" fill="currentColor" />
+            <circle cx="112" cy={56.5 + i * 21} r="2.4" fill={WHITE} />
+          </g>
+        ))}
+        <path
+          {...line}
+          d="M138 70H194"
+          className="origin-left [transform-box:fill-box] motion-safe:animate-line-fill-1"
+        />
+        <path
+          {...line}
+          d="M138 90H194"
+          className="origin-left [transform-box:fill-box] motion-safe:animate-line-fill-2"
+        />
+        <path
+          {...line}
+          d="M138 110H172"
+          className="origin-left [transform-box:fill-box] motion-safe:animate-line-fill-3"
+        />
+      </g>
+    </>
+  ),
+  helm: (
+    // Ship's wheel: ring + eight spokes ending in handles + a hub with a white pin hole. Turns slowly (24 s, the sun's beat), centred in its disc; no water.
+    <>
+      <Disc cx={160} cy={126} r={88} />
+      <g className="origin-center [transform-box:fill-box] motion-safe:animate-sun-spin">
+        <circle {...line} strokeWidth={9} cx="160" cy="126" r="46" />
+        <path
+          {...line}
+          strokeWidth={9}
+          d={Array.from({ length: 8 }, (_, i) => {
+            const a = (i * Math.PI) / 4;
+            return `M160 126L${(160 + 64 * Math.cos(a)).toFixed(1)} ${(126 + 64 * Math.sin(a)).toFixed(1)}`;
+          }).join("")}
+        />
+        {Array.from({ length: 8 }, (_, i) => {
+          const a = (i * Math.PI) / 4;
+          return (
+            <circle
+              key={i}
+              cx={(160 + 66 * Math.cos(a)).toFixed(1)}
+              cy={(126 + 66 * Math.sin(a)).toFixed(1)}
+              r="7.5"
+              fill="currentColor"
+            />
+          );
+        })}
+        <circle cx="160" cy="126" r="17" fill="currentColor" />
+        <circle cx="160" cy="126" r="6" fill={WHITE} />
+      </g>
     </>
   ),
 };

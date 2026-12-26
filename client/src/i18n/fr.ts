@@ -5077,6 +5077,10 @@ export const fr: Translations = {
       title: "La Licencia de Navegación (titulín)",
       subtitle: "Obtenez votre permis en un jour, sans examen et sans qu'il expire jamais.",
     },
+    heroBadges: {
+      hours: ["heures", "en un jour"],
+      exams: ["examen", "n'expire jamais"],
+    },
     paths: {
       title: "Le cours en trois étapes",
       tiles: [

@@ -45,6 +45,7 @@ export default function TitulinFacts({
   autoplayMs,
   textHeadlineClassName,
   artClassName,
+  flow = false,
 }: {
   cards: FactCard[];
   /** Extra classes for every card (the Boat Club tints them and makes them taller). */
@@ -58,6 +59,8 @@ export default function TitulinFacts({
   textHeadlineClassName?: string;
   /** Extra classes for the pictogram scene (the Boat Club makes it smaller on desktop). */
   artClassName?: string;
+  /** The drawing takes its own place under the text (long copy) instead of sitting behind it at the bottom. */
+  flow?: boolean;
 }) {
   const gallery = usePhoneGallery(cards.length, autoplayMs, scroller);
   const updateFade = () => {
@@ -96,54 +99,60 @@ export default function TitulinFacts({
             key={`${c.label}-${c.headline}`}
             className={cn(
               "relative isolate min-h-[27rem] overflow-hidden rounded-2xl bg-white p-6 dark:bg-card sm:min-h-[24rem] sm:p-7",
+              flow && "flex min-h-0 flex-col sm:min-h-0",
               scroller ? "snap-start" : PHONE_ITEM,
               cardClassName
             )}
           >
-            {c.label && <h3 className="text-sm font-semibold text-muted-foreground">{c.label}</h3>}
-            {c.figure ? (
-              <>
-                <p className="mt-2 flex flex-wrap items-baseline gap-x-2 font-heading font-semibold leading-none tracking-[-0.03em] text-foreground tabular-nums">
-                  <span className="text-5xl">{c.figure}</span>
-                  <span className="text-xl tracking-normal">{c.unit}</span>
-                </p>
-                <p className="-mt-1 max-w-[16rem] text-base leading-snug text-muted-foreground text-pretty">
+            <div className={flow ? "min-w-0 flex-1" : "contents"}>
+              {c.label && (
+                <h3 className="text-sm font-semibold text-muted-foreground">{c.label}</h3>
+              )}
+              {c.figure ? (
+                <>
+                  <p className="mt-2 flex flex-wrap items-baseline gap-x-2 font-heading font-semibold leading-none tracking-[-0.03em] text-foreground tabular-nums">
+                    <span className="text-5xl">{c.figure}</span>
+                    <span className="text-xl tracking-normal">{c.unit}</span>
+                  </p>
+                  <p className="-mt-1 max-w-[16rem] text-base leading-snug text-muted-foreground text-pretty">
+                    {c.headline}
+                  </p>
+                </>
+              ) : (
+                <p
+                  className={cn(
+                    "mt-2 font-heading text-xl font-semibold leading-tight tracking-normal text-foreground text-balance",
+                    // With a line of body under it, let the headline fill the card width instead of balancing narrow
+                    c.body && "text-pretty",
+                    textHeadlineClassName
+                  )}
+                >
                   {c.headline}
                 </p>
-              </>
-            ) : (
-              <p
-                className={cn(
-                  "mt-2 font-heading text-xl font-semibold leading-tight tracking-normal text-foreground text-balance",
-                  // With a line of body under it, let the headline fill the card width instead of balancing narrow
-                  c.body && "text-pretty",
-                  textHeadlineClassName
-                )}
-              >
-                {c.headline}
-              </p>
-            )}
-            {!c.figure && c.body && (
-              <p className="mt-3 max-w-[17rem] text-base leading-snug text-muted-foreground text-pretty">
-                {c.body}
-              </p>
-            )}
-            {!c.figure && c.list && (
-              <ul className="mt-3 max-w-[17rem] space-y-2 text-[length:calc(15px_-_var(--fs-cut))] leading-snug text-foreground">
-                {c.list.map(item => (
-                  <li key={item} className="flex gap-2 text-pretty">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            )}
+              )}
+              {!c.figure && c.body && (
+                <p className="mt-3 max-w-[17rem] text-base leading-snug text-muted-foreground text-pretty">
+                  {c.body}
+                </p>
+              )}
+              {!c.figure && c.list && (
+                <ul className="mt-3 max-w-[17rem] space-y-2 text-[length:calc(15px_-_var(--fs-cut))] leading-snug text-foreground">
+                  {c.list.map(item => (
+                    <li key={item} className="flex gap-2 text-pretty">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
             <TitulinArt
               // Remounted when this tile becomes the playing one, so its drawing starts from the top
               key={`${i === gallery.active}-${gallery.progressMs ? 1 : 0}`}
               kind={c.art}
               className={cn(
                 "pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[13.5rem] w-full text-primary",
+                flow && "static z-0 aspect-[320/216] h-auto shrink-0",
                 artClassName
               )}
             />

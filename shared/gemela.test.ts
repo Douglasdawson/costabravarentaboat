@@ -5,6 +5,12 @@ import { BOAT_DATA } from "./boatData";
 import { escolaNauticaHandoff, ESCOLA_NAUTICA_LANGS } from "./escolaNauticaLinks";
 import { SCHOOL_PRICES, escolaNauticaHubCopy } from "./escolaNauticaHub";
 import { SCHOOL_PROGRAM } from "./escolaNauticaHubProgram";
+import {
+  SCHOOL_DISCOUNT_CAP,
+  SCHOOL_GROUP_MAX,
+  SCHOOL_WAITLIST_DISCOUNT,
+  schoolPlansCopy,
+} from "./escolaNauticaPlans";
 
 /**
  * Cruce con la web HERMANA (`escolanauticablanes`), el espejo del test que ella
@@ -106,10 +112,49 @@ describe.skipIf(!hay)("los precios previstos del hub son los que publica la escu
       const { note, plans, details } = escolaNauticaHubCopy(lang)!.prices;
       for (const texto of [note, ...plans.map(p => p.name)]) expect(fuente, lang).toContain(texto);
       const [primero, vida] = norm(details[2].desc).split(/ (?:y|i|and) (?=10 %)/);
-      expect(fuente, lang).toContain(primero);
+      // The school now splits the first-rental line in two ("15 %" + "en tu primer alquiler").
+      const { pct, first } = schoolPlansCopy(lang)!.block.rental;
+      expect(primero.startsWith(norm(pct)) && primero.includes(first), `${lang}: ${primero}`).toBe(
+        true
+      );
       expect(fuente, lang).toContain(vida.replace(/\.$/, ""));
     }
   });
+});
+
+describe.skipIf(!hay)("los planes del titulín, palabra por palabra", () => {
+  const norm = (x: string) => x.replaceAll("\u00a0", " ").replaceAll("\\u00a0", " ");
+
+  it("los descuentos y el aforo", () => {
+    const negocio = leer("shared/business.ts");
+    expect(negocio).toContain(`DESCUENTO_LISTA_ESPERA = ${SCHOOL_WAITLIST_DISCOUNT};`);
+    expect(negocio).toContain(`TOPE_DESCUENTO_CURSO = ${SCHOOL_DISCOUNT_CAP};`);
+    expect(leer("client/src/components/nueva/precios.ts")).toContain(
+      `GRUPO_MAX = ${SCHOOL_GROUP_MAX};`
+    );
+  });
+
+  for (const lang of ["es", "ca", "en"] as const) {
+    it(lang, () => {
+      const fuente = norm(
+        ["planesCopy.ts", "planesTiersCopy.ts", "PrecioDetalle.tsx"]
+          .map(f => leer(`client/src/components/nueva/${f}`))
+          .join("\n") + leer(`shared/i18n/${lang}.ts`)
+      );
+      // `lead` is the only text of this site: whose prices these are, and that nothing can be booked.
+      const { lead, ...resto } = schoolPlansCopy(lang)!;
+      const textos: string[] = [];
+      JSON.stringify(resto, (_k, v) => (typeof v === "string" && textos.push(v), v));
+      expect(textos.length).toBeGreaterThan(60);
+      expect(
+        textos.filter(t => !fuente.includes(norm(t))),
+        lang
+      ).toEqual([]);
+      expect(lead).toMatch(
+        /Todavía no está autorizada|Encara no està autoritzada|not authorised yet/
+      );
+    });
+  }
 });
 
 describe.skipIf(!hay)("el programa de la escuela dentro del hub, palabra por palabra", () => {
@@ -144,7 +189,6 @@ describe.skipIf(!hay)("el programa de la escuela dentro del hub, palabra por pal
         texto.split("{email}").every(trozo => !trozo || fuente.includes(norm(trozo)));
       for (const texto of [
         ...p.conditions,
-        p.earlyBird,
         p.lead,
         p.yourCode,
         p.successEarlyBird,
@@ -164,6 +208,9 @@ describe.skipIf(!hay)("el programa de la escuela dentro del hub, palabra por pal
           `${lang}: ya no coincide con la escuela: ${texto.slice(0, 80)}`
         ).toBe(true);
       }
+      // The school no longer writes this sentence whole: the figure is DESCUENTO_LISTA_ESPERA and the rest is `early.one`.
+      expect(p.earlyBird, lang).toContain(`${SCHOOL_WAITLIST_DISCOUNT * 100}\u00a0%`);
+      expect(p.earlyBird, lang).toContain(schoolPlansCopy(lang)!.early.one);
       expect(p.conditions, lang).toHaveLength(6);
     });
   }
