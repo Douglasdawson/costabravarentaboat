@@ -34,7 +34,7 @@ export default function LifetimeStatsSection() {
   return (
     <Sheet
       tone="background"
-      next="muted"
+      next="navy"
       pad="md"
       id="stats"
       aria-labelledby="stats-title"

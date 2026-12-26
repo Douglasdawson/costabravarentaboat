@@ -898,7 +898,7 @@ const boatTextTranslations: Record<string, Record<string, string>> = {
     de: "Private Bootstour mit Skipper",
     nl: "Prive-excursie met schipper",
     it: "Escursione privata con skipper",
-    ru: "Chastnaya ehkskursiya s kapitanom",
+    ru: "Частная экскурсия с капитаном",
     ca: "Excursió Privada amb Patró",
   },
   "Circuito en Jet Ski": {

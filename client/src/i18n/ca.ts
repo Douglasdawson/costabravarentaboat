@@ -6831,12 +6831,6 @@ export const ca: Translations = {
       error: 'Error en enviar. Torna-ho a intentar.',
     },
   },
-  activitiesSection: {
-    title: "Més enllà de la barca: moto d'aigua i eFoil",
-    subtitle: "Posa't als comandaments d'una moto d'aigua a Blanes o vola sobre l'aigua amb l'eFoil. Sense llicència i sense experiència prèvia: t'ho expliquem tot abans de sortir.",
-    subtitleShort: "Moto d'aigua o eFoil a Blanes.\nSense llicència ni experiència:\nt'ho expliquem tot abans de sortir.",
-    newBadge: "Novetat",
-  },
   titulinSection: {
     title: "Què és el titulí i quines llanxes pots portar",
     subtitle: "Títol nàutic d'iniciació: 6 hores de curs en una escola autoritzada, sense examen i per a tota la vida. Amb ell pilotes les nostres tres llanxes amb llicència.",

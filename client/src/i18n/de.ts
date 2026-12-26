@@ -6852,12 +6852,6 @@ export const de: Translations = {
       error: 'Fehler beim Senden. Bitte erneut versuchen.',
     },
   },
-  activitiesSection: {
-    title: "Mehr als Boot: Jetski und eFoil",
-    subtitle: "Steuern Sie einen Jetski in Blanes oder schweben Sie mit dem eFoil über das Wasser. Ohne Führerschein und ohne Vorkenntnisse: Wir erklären Ihnen vor dem Start alles.",
-    subtitleShort: "Jetski oder eFoil in Blanes.\nOhne Führerschein, ohne Erfahrung:\nwir erklären alles vor dem Start.",
-    newBadge: "Neu",
-  },
   titulinSection: {
     title: "Was der Titulín ist und welche Boote Sie fahren dürfen",
     subtitle: "Einsteiger-Bootsschein: 6 Stunden an einer zugelassenen Schule, ohne Prüfung und lebenslang gültig. Damit steuern Sie unsere drei Boote mit Lizenz.",

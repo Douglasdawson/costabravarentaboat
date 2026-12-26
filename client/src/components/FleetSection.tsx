@@ -6,6 +6,7 @@ import BoatCard from "./BoatCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GalleryDots, PHONE_ITEM, PHONE_SCROLLER, usePhoneGallery } from "@/components/ui/phone-gallery";
 import { Card } from "@/components/ui/card";
+import { PILL_ARROW } from "@/components/page/cta";
 import { openWhatsApp } from "@/utils/whatsapp";
 import { useLocation } from "wouter";
 import { getBoatImage, getBoatImageSrcSet } from "@/utils/boatImages";
@@ -15,7 +16,7 @@ import { eraCopy } from "@shared/constants";
 import { isCaptainedBoat, isPubliclyListed } from "@shared/boatData";
 import type { Boat } from "@shared/schema";
 import { SiWhatsapp } from "@/components/icons/BrandIcons";
-import { Phone, ChevronDown, Anchor } from "lucide-react";
+import { Anchor, ArrowRight, ChevronDown, Phone } from "lucide-react";
 import { useBookingModal } from "@/hooks/bookingModalContext";
 import { trackViewItemList, trackBoatClickedFromFleet, trackPhoneClick } from "@/utils/analytics";
 import { getMinActivePrice } from "@shared/pricing";
@@ -181,7 +182,7 @@ const VirtualizedBoatGrid = React.memo(function VirtualizedBoatGrid({
 });
 
 interface FleetSectionProps {
-  /** Home renders jet ski / eFoil in their own ActivitiesSection, so it drops them here. */
+  /** The home shows boats only: jet ski / eFoil live on their own pages. */
   excludeActivities?: boolean;
 }
 
@@ -530,10 +531,10 @@ function FleetSection({ excludeActivities = false }: FleetSectionProps) {
           const headline = q > -1 ? t.fleet.helpText.slice(0, q + 1) : t.fleet.helpText;
           const sub = q > -1 ? t.fleet.helpText.slice(q + 1).trim() : "";
           const btn =
-            "inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-[calc(14.67px*var(--rs,1))] px-6 py-3 text-sm sm:text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background focus-visible:ring-offset-2 focus-visible:ring-offset-cta";
+            "group flex h-[56px] w-full items-center gap-3 whitespace-nowrap rounded-full pl-[20px] pr-[18px] text-[16px] font-medium transition-transform duration-200 active:scale-[0.98] motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current sm:w-auto";
           return (
-            <div className="rounded-[24px] bg-cta p-6 sm:p-8 lg:px-10 lg:py-9 text-primary-foreground dark:text-background flex flex-col items-center gap-6">
-              <div className="text-center">
+            <div className="rounded-[24px] bg-cta p-6 sm:p-8 lg:px-10 lg:py-9 text-primary-foreground dark:text-background flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div>
                 <h3 className="font-heading text-2xl sm:text-3xl font-semibold tracking-tight text-balance">
                   {headline}
                 </h3>
@@ -541,18 +542,19 @@ function FleetSection({ excludeActivities = false }: FleetSectionProps) {
                   <p className="mt-2 text-base opacity-80 text-pretty dark:opacity-100">{sub}</p>
                 )}
               </div>
-              <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center">
+              <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
                 <button
-                  className={`${btn} bg-whatsapp text-cta dark:text-background hover:brightness-95`}
+                  className={`${btn} bg-white text-[hsl(215_45%_20%)] shadow-hundida`}
                   onClick={() => openWhatsApp(t.fleet.whatsappHelpPrefill)}
                   data-testid="button-whatsapp-help"
                   aria-label={t.a11y.checkWhatsApp}
                 >
                   <SiWhatsapp className="w-5 h-5" aria-hidden="true" />
                   {t.contact.whatsapp}
+                  <ArrowRight className={`ml-auto h-[20px] w-[20px] shrink-0 sm:ml-3 ${PILL_ARROW}`} aria-hidden="true" />
                 </button>
                 <button
-                  className={`${btn} bg-sky-300 text-cta dark:text-background hover:bg-sky-200`}
+                  className={`${btn} border border-current`}
                   data-testid="button-call-help"
                   aria-label={`${t.a11y.callPhone} +34 611 500 372`}
                   onClick={() => {

@@ -81,7 +81,6 @@ interface TownLocationPage {
 
 export interface Translations {
   // Home sections (2026-09-24 redesign)
-  activitiesSection: { title: string; subtitle: string; subtitleShort?: string; newBadge: string };
   titulinSection: {
     title: string;
     subtitle: string;
