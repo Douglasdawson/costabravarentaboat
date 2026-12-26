@@ -51,7 +51,7 @@ export default function StepExtras({
   );
 
   return (
-    <div className="space-y-4 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6 [@media(max-height:700px)]:!space-y-2.5">
       <StepHeader
         title={t.bookingWizard?.steps?.upgradeYourDay || "Mejora tu día"}
         text={copy.title}
@@ -59,7 +59,7 @@ export default function StepExtras({
 
       {availablePacks.length > 0 && (
         <section aria-label={copy.packs}>
-          <div className="mb-2 flex items-center justify-between gap-3 [@media(max-height:660px)]:mb-1">
+          <div className="mb-2 flex items-center justify-between gap-3 [@media(max-height:700px)]:mb-1">
             <p className={LABEL}>{copy.packs}</p>
             <button
               type="button"
@@ -83,13 +83,13 @@ export default function StepExtras({
                   onClick={() => handlePackSelect(pack.id)}
                   className={cn(
                     choice(selected),
-                    "flex items-center gap-3 p-4 [@media(max-height:700px)]:py-3"
+                    "flex items-center gap-3 p-4 [@media(max-height:700px)]:py-2"
                   )}
                 >
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "flex size-11 shrink-0 items-center justify-center rounded-full [@media(max-height:700px)]:size-9",
+                      "flex size-11 shrink-0 items-center justify-center rounded-full [@media(max-height:700px)]:hidden",
                       selected
                         ? "bg-cta text-primary-foreground dark:text-background"
                         : "bg-background text-foreground"
@@ -131,7 +131,7 @@ export default function StepExtras({
 
       {boatExtras.length > 0 && (
         <section aria-label={copy.individual}>
-          <div className="mb-2 flex items-center justify-between gap-3 [@media(max-height:660px)]:mb-1">
+          <div className="mb-2 flex items-center justify-between gap-3 [@media(max-height:700px)]:mb-1">
             <p className={LABEL}>{copy.individual}</p>
             {totalExtrasPrice > 0 && (
               <span className="text-sm font-semibold tabular-nums text-foreground">
@@ -139,7 +139,7 @@ export default function StepExtras({
               </span>
             )}
           </div>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-2 [@media(max-height:700px)]:gap-1.5 sm:grid-cols-2">
             {boatExtras.map(extra => {
               const included = extrasInPack.has(extra.name);
               const checked = selectedExtras.includes(extra.name);
@@ -154,7 +154,7 @@ export default function StepExtras({
                   onClick={() => handleExtraToggle(extra.name)}
                   className={cn(
                     pill(checked && !included),
-                    "min-h-12 w-full gap-2.5 px-4 text-left",
+                    "min-h-12 [@media(max-height:700px)]:min-h-11 w-full gap-2.5 px-4 text-left",
                     included && "cursor-default bg-cielo"
                   )}
                 >

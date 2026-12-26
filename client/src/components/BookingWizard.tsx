@@ -253,8 +253,8 @@ export default function BookingWizard(props: BookingWizardProps) {
 
         {/* P1.10: sessionStorage restore banner */}
         {props.restoredFromStorage && (
-          <div className="mx-5 mt-2 flex shrink-0 items-center gap-2 rounded-full bg-cielo pl-4 text-sm sm:mx-8">
-            <span className="min-w-0 flex-1 truncate">
+          <div className="mx-5 mb-2 mt-2 flex shrink-0 items-center gap-2 rounded-[20px] bg-cielo pl-4 text-sm leading-tight sm:mx-8">
+            <span className="min-w-0 flex-1 py-2">
               {t.bookingWizard?.restoreBanner?.message ?? "Continuamos donde lo dejaste"}
             </span>
             <button
@@ -293,7 +293,7 @@ export default function BookingWizard(props: BookingWizardProps) {
 
         <div
           ref={scrollRef}
-          className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-5 pb-5 pt-3 sm:px-8 sm:pt-5 bajo:!pt-1"
+          className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-5 pb-5 pt-3 sm:px-8 sm:pt-5 [@media(max-height:700px)]:pb-3 [@media(max-height:700px)]:pt-1 bajo:!pt-1"
         >
           <div key={currentStep} className="booking-step">
             {currentStep === 1 && <StepWhenWho {...props} />}

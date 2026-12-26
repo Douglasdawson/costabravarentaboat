@@ -75,14 +75,14 @@ export default function StepWhenWho({
   };
 
   return (
-    <div className="space-y-4 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6 [@media(max-height:600px)]:space-y-2">
       <StepHeader
         title={t.bookingWizard?.steps?.whenWho || "Cuándo y cuántos sois"}
         text={t.bookingWizard?.hints?.pricesNextStep}
       />
-      <div className="grid gap-4 sm:gap-6 bajo:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid gap-4 [@media(max-height:600px)]:gap-2 sm:gap-6 bajo:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div id="field-date">
-          <p className={LABEL} aria-live="polite">
+          <p className={cn(LABEL, "[@media(max-height:600px)]:sr-only")} aria-live="polite">
             {selectedDate ? longDate(selectedDate) : t.wizard.selectDate}
           </p>
           <Calendar
@@ -113,7 +113,7 @@ export default function StepWhenWho({
               head_row: "flex w-full",
               head_cell: "flex-1 text-[13px] font-normal text-muted-foreground",
               row: "mt-0.5 flex w-full",
-              cell: "flex h-10 flex-1 items-center justify-center p-0 text-center sm:h-11 [@media(min-width:640px)_and_(min-height:840px)]:h-[54px]",
+              cell: "flex h-10 flex-1 [@media(max-height:600px)]:h-9 [@media(min-height:740px)]:h-11 items-center justify-center p-0 text-center sm:h-11 [@media(min-width:640px)_and_(min-height:840px)]:h-[54px]",
               day: cn(
                 "h-full w-full max-w-[72px] rounded-xl p-0 text-[15px] font-medium tabular-nums transition-colors hover:bg-cielo",
                 FOCUS

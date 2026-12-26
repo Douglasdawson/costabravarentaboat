@@ -192,7 +192,7 @@ export default function LicenseVerifierPanel({ verifier, onSwitchToUnlicensed }:
   return (
     <section
       aria-label={tv?.panelEyebrow ?? "Verifica tu licencia"}
-      className={`p-4 sm:p-5 rounded-3xl bg-muted/50 space-y-5 ${FADE_IN_TOP}`}
+      className={`p-4 sm:p-5 rounded-[20px] bg-muted space-y-5 ${FADE_IN_TOP}`}
     >
       {/* Title + helper */}
       <header className="space-y-1 text-center">
@@ -345,7 +345,7 @@ export default function LicenseVerifierPanel({ verifier, onSwitchToUnlicensed }:
           type="button"
           onClick={handleVerify}
           disabled={!canVerify || isVerifying}
-          className="rounded-[calc(1.5rem*var(--rs,1)_-_1rem)] sm:rounded-[calc(1.5rem*var(--rs,1)_-_1.25rem)] px-7 min-h-12 w-full sm:w-auto font-semibold transition-opacity duration-150"
+          className="rounded-full px-7 min-h-12 w-full sm:w-auto font-semibold transition-opacity duration-150"
         >
           {isVerifying ? (
             <>
