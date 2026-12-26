@@ -81,7 +81,7 @@ export default function AuthDialog({
   const [phonePrefix, setPhonePrefix] = useState(() => getDefaultPhonePrefixForLanguage(language));
   const [phone, setPhone] = useState("");
   const [howHeard, setHowHeard] = useState<HowHeard>("social");
-  const [noOffers, setNoOffers] = useState(false);
+  const [wantsOffers, setWantsOffers] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -132,7 +132,7 @@ export default function AuthDialog({
           phonePrefix,
           phone,
           howHeard,
-          marketingConsent: !noOffers,
+          marketingConsent: wantsOffers,
           acceptTerms: accepted,
           language,
         });
@@ -366,8 +366,8 @@ export default function AuthDialog({
                     </Field>
                     <div className="bajo:col-span-2 bajo:grid bajo:grid-cols-2 bajo:gap-3">
                       <label className="flex min-h-[44px] cursor-pointer items-start gap-3 py-1.5 text-sm leading-snug text-foreground/80">
-                        <input type="checkbox" checked={noOffers} onChange={(e) => setNoOffers(e.target.checked)} className={CHECK} />
-                        <span>{t.marketingOptOut}</span>
+                        <input type="checkbox" checked={wantsOffers} onChange={(e) => setWantsOffers(e.target.checked)} className={CHECK} />
+                        <span>{t.marketingOptIn}</span>
                       </label>
                       <label className="flex min-h-[44px] cursor-pointer items-start gap-3 py-1.5 text-sm leading-snug text-foreground/80">
                         <input type="checkbox" required checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className={CHECK} />

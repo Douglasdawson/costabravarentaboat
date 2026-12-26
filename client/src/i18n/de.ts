@@ -26,7 +26,7 @@ export const de: Translations = {
       press: "Ein Presseartikel",
       other: "Sonstiges",
     },
-    marketingOptOut: "Ich möchte keine Angebote und Neuigkeiten von Costa Brava Rent a Boat per E-Mail erhalten.",
+    marketingOptIn: "Ich möchte Angebote und Neuigkeiten von Costa Brava Rent a Boat per E-Mail erhalten. Das ist freiwillig.",
     acceptPrefix: "Ich akzeptiere die ",
     termsLabel: "Allgemeinen Geschäftsbedingungen",
     acceptMid: " und habe die ",
@@ -1811,7 +1811,7 @@ export const de: Translations = {
         id: "hasta-donde",
         question: "Wie weit kann ich navigieren?",
         answer:
-          "Im Norden bis Sant Feliu de Guíxols, im Süden ohne Limit. Wir empfehlen die Buchten von Sa Forcanera, Cala Bona und Cala Sant Francesc, die nur vom Meer aus erreichbar sind.",
+          "Im Norden bis Sant Feliu de Guíxols, im Süden ohne Limit. Wir empfehlen die Buchten von Sa Forcanera, Cala Bona und Cala Sant Francesc.",
       },
     ],
   },
@@ -3100,7 +3100,7 @@ export const de: Translations = {
       hastaDondeNavegar: {
         question: "Wie weit kann ich von Blanes aus fahren?",
         answer:
-          "Im Norden bis Sant Feliu de Guíxols, im Süden ohne Limit. Wir empfehlen die Buchten Sa Forcanera, Cala Bona und Cala Sant Francesc, die nur auf dem Seeweg erreichbar sind.",
+          "Im Norden bis Sant Feliu de Guíxols, im Süden ohne Limit. Wir empfehlen die Buchten Sa Forcanera, Cala Bona und Cala Sant Francesc.",
       },
       mascotas: {
         question: "Kann ich Haustiere an Bord mitnehmen?",

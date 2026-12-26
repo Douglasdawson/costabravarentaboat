@@ -26,7 +26,7 @@ export const fr: Translations = {
       press: "Un article de presse",
       other: "Autre",
     },
-    marketingOptOut: "Je ne souhaite pas recevoir les offres ni les actualités de Costa Brava Rent a Boat par e-mail.",
+    marketingOptIn: "Je souhaite recevoir les offres et les actualités de Costa Brava Rent a Boat par e-mail. C'est facultatif.",
     acceptPrefix: "J'accepte les ",
     termsLabel: "conditions générales",
     acceptMid: " et j'ai lu la ",
@@ -1814,7 +1814,7 @@ export const fr: Translations = {
         id: "hasta-donde",
         question: "Jusqu'où puis-je naviguer ?",
         answer:
-          "Au nord, jusqu'à Sant Feliu de Guíxols ; au sud, sans limite. Nous vous recommandons les criques de Sa Forcanera, Cala Bona et Cala Sant Francesc, accessibles uniquement par la mer.",
+          "Au nord, jusqu'à Sant Feliu de Guíxols ; au sud, sans limite. Nous vous recommandons les criques de Sa Forcanera, Cala Bona et Cala Sant Francesc.",
       },
     ],
   },
@@ -3098,7 +3098,7 @@ export const fr: Translations = {
       hastaDondeNavegar: {
         question: "Jusqu'où puis-je naviguer depuis Blanes ?",
         answer:
-          "Au nord, jusqu'à Sant Feliu de Guíxols ; au sud, sans limite. Nous vous recommandons les criques de Sa Forcanera, Cala Bona et Cala Sant Francesc, accessibles uniquement par la mer.",
+          "Au nord, jusqu'à Sant Feliu de Guíxols ; au sud, sans limite. Nous vous recommandons les criques de Sa Forcanera, Cala Bona et Cala Sant Francesc.",
       },
       mascotas: {
         question: "Puis-je emmener des animaux à bord ?",

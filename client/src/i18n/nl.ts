@@ -26,7 +26,7 @@ export const nl: Translations = {
       press: "Een artikel in de pers",
       other: "Anders",
     },
-    marketingOptOut: "Ik wil geen aanbiedingen en nieuws van Costa Brava Rent a Boat per e-mail ontvangen.",
+    marketingOptIn: "Ik wil aanbiedingen en nieuws van Costa Brava Rent a Boat per e-mail ontvangen. Dit is optioneel.",
     acceptPrefix: "Ik accepteer de ",
     termsLabel: "algemene voorwaarden",
     acceptMid: " en heb het ",
@@ -1811,7 +1811,7 @@ export const nl: Translations = {
         id: "hasta-donde",
         question: "Hoe ver kan ik varen?",
         answer:
-          "Naar het noorden tot Sant Feliu de Guíxols, naar het zuiden zonder limiet. We raden de baaien van Sa Forcanera, Cala Bona en Cala Sant Francesc aan, alleen bereikbaar vanaf zee.",
+          "Naar het noorden tot Sant Feliu de Guíxols, naar het zuiden zonder limiet. We raden de baaien van Sa Forcanera, Cala Bona en Cala Sant Francesc aan.",
       },
     ],
   },
@@ -3094,7 +3094,7 @@ export const nl: Translations = {
       hastaDondeNavegar: {
         question: "Hoe ver kan ik varen vanaf Blanes?",
         answer:
-          "Naar het noorden tot Sant Feliu de Guíxols, naar het zuiden zonder limiet. We raden de baaien Sa Forcanera, Cala Bona en Cala Sant Francesc aan, alleen bereikbaar per boot.",
+          "Naar het noorden tot Sant Feliu de Guíxols, naar het zuiden zonder limiet. We raden de baaien Sa Forcanera, Cala Bona en Cala Sant Francesc aan.",
       },
       mascotas: {
         question: "Kan ik huisdieren meenemen aan boord?",

@@ -119,7 +119,7 @@ export interface Translations {
     phone: string;
     howHeard: string;
     howHeardOptions: { social: string; ai: string; friend: string; search: string; ad: string; press: string; other: string };
-    marketingOptOut: string;
+    marketingOptIn: string;
     acceptPrefix: string;
     termsLabel: string;
     acceptMid: string;
