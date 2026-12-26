@@ -6847,6 +6847,11 @@ export const fr: Translations = {
       error: 'Échec de l\'envoi. Veuillez réessayer.',
     },
   },
+  activitiesSection: {
+    title: "Au-delà du bateau : jet ski et eFoil",
+    subtitle: "Prenez les commandes d'un jet ski à Blanes ou volez au-dessus de l'eau en eFoil. Sans permis et sans expérience : on vous explique tout avant de partir.",
+    subtitleShort: "Jet ski ou eFoil à Blanes.\nSans permis ni expérience :\ntout est expliqué avant de partir.",
+  },
   titulinSection: {
     title: "Ce qu'est le titulín et quels bateaux vous pouvez piloter",
     subtitle: "Titre nautique d'initiation : 6 heures dans une école agréée, sans examen et valable à vie. Avec lui, vous pilotez nos trois bateaux avec permis.",

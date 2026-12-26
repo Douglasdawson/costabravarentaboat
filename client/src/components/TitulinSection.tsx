@@ -137,7 +137,7 @@ export default function TitulinSection() {
   return (
     <Sheet
       tone="navy"
-      next="background"
+      next="muted"
       id="titulin"
       aria-labelledby="titulin-title"
       containerClassName="max-w-3xl text-center"

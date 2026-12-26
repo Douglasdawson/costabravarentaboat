@@ -182,7 +182,7 @@ const VirtualizedBoatGrid = React.memo(function VirtualizedBoatGrid({
 });
 
 interface FleetSectionProps {
-  /** The home shows boats only: jet ski / eFoil live on their own pages. */
+  /** The home shows boats only: jet ski / eFoil have their own ActivitiesSection. */
   excludeActivities?: boolean;
 }
 

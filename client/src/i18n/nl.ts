@@ -6845,6 +6845,11 @@ export const nl: Translations = {
       error: 'Verzenden mislukt. Probeer opnieuw.',
     },
   },
+  activitiesSection: {
+    title: "Meer dan een boot: jetski en eFoil",
+    subtitle: "Neem het stuur van een jetski in Blanes of zweef boven het water op een eFoil. Zonder vaarbewijs en zonder ervaring: we leggen alles uit voordat je vertrekt.",
+    subtitleShort: "Jetski of eFoil in Blanes.\nZonder vaarbewijs of ervaring:\nwe leggen alles uit voor vertrek.",
+  },
   titulinSection: {
     title: "Wat de titulín is en welke boten je ermee vaart",
     subtitle: "Instapvaarbewijs: 6 uur bij een erkende school, zonder examen en levenslang geldig. Daarmee vaar je met onze drie boten met vaarbewijs.",

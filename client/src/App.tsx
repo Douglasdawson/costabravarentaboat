@@ -23,9 +23,9 @@ import Footer from "./components/Footer";
 // Lazy load below-fold homepage sections
 const FleetSection = lazy(() => import("@/components/FleetSection"));
 const LifetimeStatsSection = lazy(() => import("@/components/LifetimeStatsSection"));
+const ActivitiesSection = lazy(() => import("@/components/ActivitiesSection"));
 const TitulinSection = lazy(() => import("@/components/TitulinSection"));
 const BusinessLinesBento = lazy(() => import("@/components/BusinessLinesBento"));
-const GuaranteesSection = lazy(() => import("@/components/GuaranteesSection"));
 const FAQPreview = lazy(() => import("@/components/FAQPreview"));
 const HomeSummarySection = lazy(() => import("@/components/HomeSummarySection"));
 const ContactSection = lazy(() => import("@/components/ContactSection"));
@@ -170,21 +170,21 @@ function HomePage() {
         <Suspense fallback={<div className="min-h-[560px]" />}>
           <BusinessLinesBento />
         </Suspense>
-        {/* v2 (2026-12): boats, one trust band, the titulín
-            band, the weather guarantee, FAQ and one contact + map band. Extras
-            and "why us" left the home (they live on the boat pages and footer), and so did jet ski / eFoil (menu and their own pages). Licence-free boats leave the fleet on
+        {/* v2 (2026-12): boats, jet ski / eFoil, one trust band, the titulín
+            band, FAQ and one contact + map band. Extras, "why us" and the weather
+            guarantee left the home (boat pages, /garantias and footer). Licence-free boats leave the fleet on
             2026-10-01 by themselves (isPubliclyListed). */}
         <Suspense fallback={<div className="min-h-[400px] below-fold" />}>
           <FleetSection excludeActivities />
+        </Suspense>
+        <Suspense fallback={<div className="min-h-[400px] below-fold" />}>
+          <ActivitiesSection />
         </Suspense>
         <Suspense fallback={null}>
           <LifetimeStatsSection />
         </Suspense>
         <Suspense fallback={<div className="min-h-[400px] below-fold" />}>
           <TitulinSection />
-        </Suspense>
-        <Suspense fallback={<div className="min-h-[400px] below-fold" />}>
-          <GuaranteesSection />
         </Suspense>
         <Suspense fallback={<div className="min-h-[400px] below-fold" />}>
           <FAQPreview />
