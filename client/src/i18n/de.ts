@@ -5415,7 +5415,7 @@ export const de: Translations = {
     includes: [
       "Liegeplatz im Hafen von Blanes, Wartung und Inspektionen des Boots",
       "Reservierungskalender des Clubs, mit denselben Regeln für alle Mitglieder",
-      "Last Call: freie Zeitfenster in den letzten 48 Stunden vorher, ohne eine aktive Buchung zu verbrauchen",
+      "Last Call: freie Zeitfenster in den letzten 48 Stunden vorher, ohne eine Ihrer Buchungen zu verbrauchen",
       "Erste begleitete Ausfahrt von 1 Stunde mit unserem Team, damit Sie das Boot kennenlernen, bevor Sie allein ablegen",
       "20 % Rabatt auf die Miete der übrigen Boote von Costa Brava Rent a Boat",
       "Bis zu 7 Personen an Bord, Sie eingeschlossen",
@@ -5428,7 +5428,7 @@ export const de: Translations = {
         price: "220 €",
         per: "pro Monat",
         summary: "Zum Fahren von Montag bis Freitag.",
-        features: ["2 aktive Buchungen von Montag bis Freitag", "Buchung bis zu 30 Tage im Voraus"],
+        features: ["2 Buchungen gleichzeitig, von Montag bis Freitag"],
       },
       {
         name: "Ganze Woche",
@@ -5436,10 +5436,10 @@ export const de: Translations = {
         per: "pro Monat",
         summary: "Unter der Woche und am Wochenende.",
         features: [
-          "3 aktive Buchungen von Montag bis Freitag",
+          "3 Buchungen gleichzeitig, von Montag bis Freitag",
           "Jedes Wochenende 1 garantiertes Zeitfenster",
-          "Buchung bis zu 30 Tage im Voraus",
         ],
+        note: "Nur 4 Plätze mit Wochenende im ganzen Club, verteilt auf Ganze Woche und Duo.",
       },
       {
         name: "Duo",
@@ -5447,11 +5447,11 @@ export const de: Translations = {
         per: "pro Monat",
         summary: "Für zwei Mitglieder, die sich den Tarif teilen.",
         features: [
-          "3 aktive Buchungen von Montag bis Freitag",
+          "3 Buchungen gleichzeitig, von Montag bis Freitag",
           "Jedes Wochenende 1 garantiertes Zeitfenster für beide",
-          "Buchung bis zu 30 Tage im Voraus",
           "Zweites Mitglied inklusive",
         ],
+        note: "Nur 4 Plätze mit Wochenende im ganzen Club, verteilt auf Ganze Woche und Duo.",
       },
     ],
     plansFootnote:
@@ -5465,7 +5465,6 @@ export const de: Translations = {
       features: [
         "Buchungen unter der Woche",
         "Bis zu 2 Ausfahrten pro Monat am Wochenende",
-        "Buchung bis zu 30 Tage im Voraus",
       ],
       note: "Bis zu 4 Plätze, zusätzlich zu den 12 Sommermitgliedern. Juni, Juli und August sind nicht enthalten.",
     },
@@ -5498,8 +5497,10 @@ export const de: Translations = {
       paySaving: "Spare {amount}",
       monthlyLine: "{months} Monatsbeiträge von April bis Oktober: {total} pro Saison",
       upfrontLine: "Pro Saison, in einer Zahlung. Monat für Monat wären es {total}",
-      groupOutings: "Deine Ausfahrten",
-      groupPerks: "Vorteile",
+      perPartner: "{amount} pro Mitglied und Monat",
+      signupLine: "+ {amount} Aufnahmegebühr, einmalig",
+      allPlans: "In allen Tarifen: Nach einer Ausfahrt können Sie die nächste buchen, bis zu 30 Tage im Voraus.",
+      planCta: "Interessiert mich",
     },
     compareTitle: "Boat Club, Mieten oder eigenes Boot in Blanes?",
     compareIntro: "Es gibt keine einheitliche Antwort: Es hängt davon ab, wie oft Sie rausfahren.",
@@ -5570,7 +5571,7 @@ export const de: Translations = {
       },
       {
         q: "Was sind die begleitete erste Ausfahrt und Last Call?",
-        a: "Bevor Sie allein ablegen, machen Sie eine erste Ausfahrt von 1 Stunde mit unserem Team, um das Boot kennenzulernen. Mit Last Call können Sie die Zeitfenster buchen, die in den letzten 48 Stunden vorher noch frei sind, ohne eine Ihrer aktiven Buchungen zu verbrauchen.",
+        a: "Bevor Sie allein ablegen, machen Sie eine erste Ausfahrt von 1 Stunde mit unserem Team, um das Boot kennenzulernen. Mit Last Call können Sie die Zeitfenster buchen, die in den letzten 48 Stunden vorher noch frei sind, ohne eine Ihrer Buchungen zu verbrauchen.",
       },
       {
         q: "Und wenn mein Bootsführerschein nicht spanisch ist?",

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import {
   Dialog,
@@ -21,6 +21,8 @@ type SubmitStatus = "idle" | "submitting" | "success" | "error";
 
 interface BoatClubWaitlistModalProps {
   open: boolean;
+  /** Plan to preselect (index in [...plans, offSeason]); -1 leaves the choice as it was. */
+  plan?: number;
   onClose: () => void;
 }
 
@@ -36,21 +38,25 @@ const inputClass =
  * guard lets it through. The licence answer and chosen plan travel in `notes`, in Spanish,
  * because the owner reads the CRM, not the visitor's language.
  */
-export default function BoatClubWaitlistModal({ open, onClose }: BoatClubWaitlistModalProps) {
+export default function BoatClubWaitlistModal({ open, plan = -1, onClose }: BoatClubWaitlistModalProps) {
   const { language, localizedPath } = useLanguage();
   const t = useTranslations();
   const w = t.boatClubPage.waitlist;
-  const plans = t.boatClubPage.plans;
+  const plans = [...t.boatClubPage.plans, t.boatClubPage.offSeason];
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phonePrefix, setPhonePrefix] = useState(getDefaultPhonePrefixForLanguage(language));
   const [phoneNumber, setPhoneNumber] = useState("");
   const [email, setEmail] = useState("");
-  const [hasLicense, setHasLicense] = useState<"yes" | "no">("yes");
+  const [hasLicense, setHasLicense] = useState<"yes" | "no" | null>(null);
   const [planIndex, setPlanIndex] = useState(-1);
   const [website, setWebsite] = useState(""); // honeypot
   const [status, setStatus] = useState<SubmitStatus>("idle");
+
+  useEffect(() => {
+    if (open && plan >= 0) setPlanIndex(plan);
+  }, [open, plan]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,7 +86,7 @@ export default function BoatClubWaitlistModal({ open, onClose }: BoatClubWaitlis
           language,
           ...getAttribution(),
           website, // honeypot, empty for real users
-          notes: `[BOAT CLUB, lista de espera] Plan: ${planIndex >= 0 ? plans[planIndex]?.name : "sin decidir"} · Licencia de Navegación Básica: ${hasLicense === "yes" ? "sí" : "todavía no"} · Idioma: ${language}`,
+          notes: `[BOAT CLUB, lista de espera] Plan: ${planIndex >= 0 ? plans[planIndex]?.name : "sin decidir"} · Licencia de Navegación Básica: ${hasLicense === null ? "sin contestar" : hasLicense === "yes" ? "sí" : "todavía no"} · Idioma: ${language}`,
         }),
       });
       if (!res.ok) throw new Error("submit failed");

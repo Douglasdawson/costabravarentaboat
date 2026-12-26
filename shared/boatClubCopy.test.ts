@@ -73,6 +73,12 @@ describe("boatClubPage", () => {
         expect(page.requirements).toHaveLength(base.requirements.length);
         expect(page.faq).toHaveLength(base.faq.length);
         expect(page.plans.map(p => p.features.length)).toEqual(base.plans.map(p => p.features.length));
+        // El aviso de las 4 plazas va en los dos planes con fin de semana, y solo en ellos.
+        expect(page.plans.map(p => Boolean(p.note))).toEqual([false, true, true]);
+        for (const p of page.plans.slice(1)) expect(p.note).toMatch(/\b4\b/);
+        expect(page.pricing.allPlans).toMatch(/\b30\b/);
+        expect(page.pricing.perPartner).toContain("{amount}");
+        expect(page.pricing.signupLine).toContain("{amount}");
         expect(Object.keys(page.offSeason).sort()).toEqual(Object.keys(base.offSeason).sort());
         expect(page.offSeason.features).toHaveLength(base.offSeason.features.length);
         expect(page.offSeason.price.replace(/\D/g, "")).toBe(String(BOAT_CLUB_OFFSEASON_MONTHLY_EUR));

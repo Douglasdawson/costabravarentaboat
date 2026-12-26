@@ -5395,7 +5395,7 @@ export const ca: Translations = {
     includes: [
       "Amarratge al Port de Blanes, manteniment i revisions del vaixell",
       "Calendari de reserves del club, amb les mateixes normes per a tots els socis",
-      "Last Call: franges lliures en les 48 hores prèvies, sense gastar una reserva activa",
+      "Last Call: franges lliures en les 48 hores prèvies, sense gastar cap de les teves reserves",
       "Primera sortida acompanyada d'1 hora amb l'equip, per conèixer el vaixell abans de sortir pel teu compte",
       "20 % de descompte en el lloguer dels altres vaixells de Costa Brava Rent a Boat",
       "Fins a 7 persones a bord, tu inclòs",
@@ -5409,8 +5409,7 @@ export const ca: Translations = {
         per: "al mes",
         summary: "Per navegar de dilluns a divendres.",
         features: [
-          "2 reserves actives de dilluns a divendres",
-          "Reserva amb fins a 30 dies d'antelació",
+          "2 reserves alhora, de dilluns a divendres",
         ],
       },
       {
@@ -5419,10 +5418,10 @@ export const ca: Translations = {
         per: "al mes",
         summary: "Entre setmana i caps de setmana.",
         features: [
-          "3 reserves actives de dilluns a divendres",
+          "3 reserves alhora, de dilluns a divendres",
           "1 franja cada cap de setmana, garantida",
-          "Reserva amb fins a 30 dies d'antelació",
         ],
+        note: "Només 4 places amb cap de setmana a tot el club, entre Setmana Completa i Duo.",
       },
       {
         name: "Duo",
@@ -5430,11 +5429,11 @@ export const ca: Translations = {
         per: "al mes",
         summary: "Per a dos socis que comparteixen el pla.",
         features: [
-          "3 reserves actives de dilluns a divendres",
+          "3 reserves alhora, de dilluns a divendres",
           "1 franja cada cap de setmana per als dos, garantida",
-          "Reserva amb fins a 30 dies d'antelació",
           "Segon soci inclòs",
         ],
+        note: "Només 4 places amb cap de setmana a tot el club, entre Setmana Completa i Duo.",
       },
     ],
     plansFootnote:
@@ -5448,7 +5447,6 @@ export const ca: Translations = {
       features: [
         "Reserves entre setmana",
         "Fins a 2 sortides al mes en cap de setmana",
-        "Reserva amb fins a 30 dies d'antelació",
       ],
       note: "Fins a 4 places, a part dels 12 socis d'estiu. No inclou juny, juliol ni agost.",
     },
@@ -5481,8 +5479,10 @@ export const ca: Translations = {
       paySaving: "Estalvia {amount}",
       monthlyLine: "{months} quotes d'abril a octubre: {total} la temporada",
       upfrontLine: "Per temporada, en un sol pagament. Mes a mes serien {total}",
-      groupOutings: "Les teves sortides",
-      groupPerks: "Avantatges",
+      perPartner: "{amount} per soci al mes",
+      signupLine: "+ {amount} d'alta, només el primer cop",
+      allPlans: "En tots els plans: quan fas una sortida ja en pots reservar una altra, amb fins a 30 dies d'antelació.",
+      planCta: "M'interessa",
     },
     compareTitle: "Boat Club, lloguer o vaixell propi a Blanes?",
     compareIntro: "No hi ha una resposta única: depèn de quantes vegades surtis.",
@@ -5553,7 +5553,7 @@ export const ca: Translations = {
       },
       {
         q: "Què és la primera sortida acompanyada i el Last Call?",
-        a: "Abans de sortir pel teu compte fas una primera sortida d'1 hora amb el nostre equip per conèixer el vaixell. El Last Call et deixa reservar les franges que continuen lliures en les 48 hores prèvies sense gastar una de les teves reserves actives.",
+        a: "Abans de sortir pel teu compte fas una primera sortida d'1 hora amb el nostre equip per conèixer el vaixell. El Last Call et deixa reservar les franges que continuen lliures en les 48 hores prèvies sense gastar cap de les teves reserves.",
       },
       {
         q: "I si el meu títol nàutic no és espanyol?",

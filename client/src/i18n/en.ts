@@ -5443,7 +5443,7 @@ export const en: Translations = {
     includes: [
       "Mooring in Blanes Harbour, plus maintenance and servicing of the boat",
       "Club booking calendar, with the same rules for all members",
-      "Last Call: free slots in the 48 hours beforehand, without using up an active booking",
+      "Last Call: free slots in the 48 hours beforehand, without using up any of your bookings",
       "A first outing of 1 hour accompanied by the team, to get to know the boat before going out on your own",
       "20% off renting the other Costa Brava Rent a Boat boats",
       "Up to 7 people on board, yourself included",
@@ -5456,7 +5456,7 @@ export const en: Translations = {
         price: "€220",
         per: "per month",
         summary: "For sailing Monday to Friday.",
-        features: ["2 active bookings Monday to Friday", "Book up to 30 days ahead"],
+        features: ["2 bookings at a time, Monday to Friday"],
       },
       {
         name: "Full Week",
@@ -5464,10 +5464,10 @@ export const en: Translations = {
         per: "per month",
         summary: "Weekdays and weekends.",
         features: [
-          "3 active bookings Monday to Friday",
+          "3 bookings at a time, Monday to Friday",
           "1 slot every weekend, guaranteed",
-          "Book up to 30 days ahead",
         ],
+        note: "Only 4 weekend places in the whole club, shared between Full Week and Duo.",
       },
       {
         name: "Duo",
@@ -5475,11 +5475,11 @@ export const en: Translations = {
         per: "per month",
         summary: "For two members sharing the plan.",
         features: [
-          "3 active bookings Monday to Friday",
+          "3 bookings at a time, Monday to Friday",
           "1 slot every weekend for both of you, guaranteed",
-          "Book up to 30 days ahead",
           "Second member included",
         ],
+        note: "Only 4 weekend places in the whole club, shared between Full Week and Duo.",
       },
     ],
     plansFootnote:
@@ -5493,7 +5493,6 @@ export const en: Translations = {
       features: [
         "Weekday bookings",
         "Up to 2 weekend outings a month",
-        "Book up to 30 days ahead",
       ],
       note: "Up to 4 places, on top of the 12 summer members. Does not include June, July or August.",
     },
@@ -5526,8 +5525,10 @@ export const en: Translations = {
       paySaving: "Save {amount}",
       monthlyLine: "{months} payments, April to October: {total} for the season",
       upfrontLine: "Per season, in one payment. Month by month it would be {total}",
-      groupOutings: "Your outings",
-      groupPerks: "Perks",
+      perPartner: "{amount} per member per month",
+      signupLine: "+ {amount} joining fee, first time only",
+      allPlans: "On every plan: once you have been out, you can book your next outing, up to 30 days ahead.",
+      planCta: "I'm interested",
     },
     compareTitle: "Boat Club, rental or your own boat in Blanes?",
     compareIntro: "There is no single answer: it depends on how often you go out.",
@@ -5598,7 +5599,7 @@ export const en: Translations = {
       },
       {
         q: "What are the accompanied first outing and Last Call?",
-        a: "Before going out on your own you make a first 1-hour outing with our team to get to know the boat. Last Call lets you book the slots that are still free in the 48 hours beforehand without using up one of your active bookings.",
+        a: "Before going out on your own you make a first 1-hour outing with our team to get to know the boat. Last Call lets you book the slots that are still free in the 48 hours beforehand without using up any of your bookings.",
       },
       {
         q: "What if my boating licence is not Spanish?",

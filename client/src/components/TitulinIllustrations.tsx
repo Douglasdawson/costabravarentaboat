@@ -119,19 +119,41 @@ function Motorboat({ x, y, scale }: { x: number; y: number; scale: number }) {
 }
 
 /**
- * Open day boat, side view, bow to the right: sweeping sheer, raised bow, no cabin. Just a raked
- * windscreen over the helm console, a stern bench and the outboard. Box about 210x70.
+ * The fleet's own open boat, bow to the right, with proportions measured on side photos: hull, console and
+ * outboard from the Pacific Craft 625, open bimini from the Mingolla Brava 19. Box about 224x96, from
+ * y=-29 to y=67; the deck line is y=34.
  */
 function OpenBoat({ x, y, scale }: { x: number; y: number; scale: number }) {
+  const rail = { ...line, strokeWidth: 3 } as const;
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <path d="M2 40H140Q172 40 200 26L182 62Q178 66 168 66H30Q8 66 2 40Z" fill="currentColor" />
-      <path d="M-6 36H6V58L0 64H-8Z" fill="currentColor" />
-      <path d="M16 42V30Q16 26 20 26H58Q62 26 62 30V42Z" fill="currentColor" />
-      <path d="M98 42L86 10H116L140 42Z" fill="currentColor" />
-      {/* Glass = the frame inset by a constant 5 on every side */}
-      <path d="M100.7 35L93.2 15H113.5L128.5 35Z" fill={WHITE} />
-      <path {...cut} d="M26 53H160" />
+      {/* Bimini, higher towards the bow, on its V frame */}
+      <path
+        d="M26 -11Q25 -15 29 -16Q66 -27 104 -28Q114 -27 119 -16Q120 -12 116 -13Q72 -18 30 -8Q27 -8 26 -11Z"
+        fill="currentColor"
+      />
+      <path {...rail} d="M35 -10L52 34L99 -16" />
+      {/* Bow rail */}
+      <path {...rail} d="M127 34Q130 23 138 22L190 19Q196 19 202 33M164 34V21" />
+      {/* Stern bench, helm seat and wheel */}
+      <path d="M25 36L23 28Q23 25 26 25H40Q43 25 43 28V36Z" fill="currentColor" />
+      <path d="M70 36L67 21Q67 18 70 18Q73 18 74 21L75 27H80Q83 27 83 30V36Z" fill="currentColor" />
+      <path {...rail} d="M86 15L90 25M88 20L95 23" />
+      {/* Console and raked windscreen */}
+      <path d="M94 36V17L97 5Q98 1 102 3Q114 11 124 36Z" fill="currentColor" />
+      <path d="M98 21V17.5L100.5 8Q108 13 112.5 21Z" fill={WHITE} />
+      {/* Hull: flat sheer, flared bow, stern stepping down to the outboard */}
+      <path
+        d="M1 53Q10 50 14 42Q18 34 28 34H150Q182 34 209 33Q206 41 194 49Q172 67 138 67H14Q7 67 5 63Z"
+        fill="currentColor"
+      />
+      <path {...cut} strokeWidth={3} d="M24 45H150Q172 45 189 42" />
+      {/* Outboard */}
+      <path
+        d="M-15 33Q-15 22 -4 22H0Q9 23 8 32L7 38Q6 43 1 43H-10Q-15 43 -15 38Z"
+        fill="currentColor"
+      />
+      <path d="M-10 42H0L2 52H8V63H1L-2 70H-7Z" fill="currentColor" />
     </g>
   );
 }
@@ -338,7 +360,7 @@ const SCENES: Record<ArtKind, ReactNode> = {
       <circle cx="262" cy="52" r="14" fill="currentColor" />
       <Sun cx={262} cy={52} r={22} width={4} />
       <Bob>
-        <OpenBoat x={56} y={120} scale={1.1} />
+        <OpenBoat x={54} y={120} scale={1.1} />
       </Bob>
       <Waves x={-10} y={200} width={350} flow fadeEnd id="sail" />
     </>

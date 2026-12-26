@@ -22,12 +22,12 @@ export const BOAT_CLUB_OFFSEASON_MONTHS = 4;
  * `offSeason`): la landing elige el icono por aqui y no por el texto, que cambia con el idioma.
  * Si se anade o quita una linea en `es.ts`, cambia aqui (`boatClubCopy.test.ts` vigila las longitudes).
  */
-export type BoatClubFeatureKind = "weekday" | "weekend" | "advance" | "partner";
+export type BoatClubFeatureKind = "weekday" | "weekend" | "partner";
 export const BOAT_CLUB_FEATURE_KINDS: ReadonlyArray<ReadonlyArray<BoatClubFeatureKind>> = [
-  ["weekday", "advance"],
-  ["weekday", "weekend", "advance"],
-  ["weekday", "weekend", "advance", "partner"],
-  ["weekday", "weekend", "advance"],
+  ["weekday"],
+  ["weekday", "weekend"],
+  ["weekday", "weekend", "partner"],
+  ["weekday", "weekend"],
 ];
 
 /** Salidas por temporada que muestra la tabla de coste por salida (modelo-temporada-cbrbc.md, 7.3). */

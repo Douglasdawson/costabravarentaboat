@@ -3643,7 +3643,7 @@ ${placeLinksHtml}
       const rentalRef = BOAT_DATA["pacific-craft-625"]?.pricing.BAJA.prices["2h"];
       const outingNote = `${rentalRef ? `${sp.outing.rentalRef.replace("{price}", `${rentalRef} €`)} ` : ""}${sp.outing.fuelNote}`;
 
-      // La pagina ya no pinta eyebrow ni ctaNote: el cuerpo SSR tampoco los emite.
+      // La pagina ya no pinta eyebrow: el cuerpo SSR tampoco lo emite.
       const bodyFallback = `
 <h1>${esc(sp.hero.title)}</h1>
 <p>${esc(sp.hero.subtitle)}</p>
@@ -3658,8 +3658,9 @@ ${(sp.includes ?? []).map((i) => `  <li>${esc(i)}</li>`).join("\n")}
 <h2>${esc(sp.plansTitle)}</h2>
 <p>${esc(sp.plansIntro)}</p>
 <ul>
-${(sp.plans ?? []).map((pl) => `  <li>${esc(pl.name)}, ${esc(pl.price)} ${esc(pl.per)}: ${esc(pl.summary)} ${esc((pl.features ?? []).join("; "))}</li>`).join("\n")}
+${(sp.plans ?? []).map((pl) => `  <li>${esc(pl.name)}, ${esc(pl.price)} ${esc(pl.per)}: ${esc(pl.summary)} ${esc((pl.features ?? []).join("; "))}.${pl.note ? ` ${esc(pl.note)}` : ""}</li>`).join("\n")}
 </ul>
+<p>${esc(sp.pricing.allPlans)} ${esc(sp.ctaNote)}</p>
 <p>${esc(sp.pricing.payLabel)}: ${esc(sp.pricing.payMonthly)}; ${esc(sp.pricing.payUpfront)}.</p>
 <h3>${esc(sp.offSeason.name)}</h3>
 <p>${esc(sp.offSeason.price)} ${esc(sp.offSeason.per)}: ${esc(sp.offSeason.summary)} ${esc(sp.offSeason.totalLine.replace("{total}", `${BOAT_CLUB_OFFSEASON_MONTHLY_EUR * BOAT_CLUB_OFFSEASON_MONTHS} €`))} ${esc(sp.offSeason.features.join("; "))}. ${esc(sp.offSeason.note)}</p>

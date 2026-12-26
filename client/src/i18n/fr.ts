@@ -5410,7 +5410,7 @@ export const fr: Translations = {
     includes: [
       "Amarrage au port de Blanes, entretien et révisions du bateau",
       "Calendrier de réservations du club, avec les mêmes règles pour tous les membres",
-      "Last Call : créneaux libres dans les 48 heures qui précèdent, sans utiliser une réservation active",
+      "Last Call : créneaux libres dans les 48 heures qui précèdent, sans utiliser aucune de vos réservations",
       "Première sortie accompagnée de 1 heure avec l'équipe, pour découvrir le bateau avant de sortir seul",
       "20 % de remise sur la location des autres bateaux de Costa Brava Rent a Boat",
       "Jusqu'à 7 personnes à bord, vous compris",
@@ -5424,8 +5424,7 @@ export const fr: Translations = {
         per: "par mois",
         summary: "Pour naviguer du lundi au vendredi.",
         features: [
-          "2 réservations actives du lundi au vendredi",
-          "Réservation jusqu'à 30 jours à l'avance",
+          "2 réservations à la fois, du lundi au vendredi",
         ],
       },
       {
@@ -5434,10 +5433,10 @@ export const fr: Translations = {
         per: "par mois",
         summary: "En semaine et le week-end.",
         features: [
-          "3 réservations actives du lundi au vendredi",
+          "3 réservations à la fois, du lundi au vendredi",
           "1 créneau chaque week-end, garanti",
-          "Réservation jusqu'à 30 jours à l'avance",
         ],
+        note: "Seulement 4 places avec week-end dans tout le club, entre Semaine complète et Duo.",
       },
       {
         name: "Duo",
@@ -5445,11 +5444,11 @@ export const fr: Translations = {
         per: "par mois",
         summary: "Pour deux membres qui partagent la formule.",
         features: [
-          "3 réservations actives du lundi au vendredi",
+          "3 réservations à la fois, du lundi au vendredi",
           "1 créneau chaque week-end pour les deux, garanti",
-          "Réservation jusqu'à 30 jours à l'avance",
           "Second membre inclus",
         ],
+        note: "Seulement 4 places avec week-end dans tout le club, entre Semaine complète et Duo.",
       },
     ],
     plansFootnote:
@@ -5463,7 +5462,6 @@ export const fr: Translations = {
       features: [
         "Réservations en semaine",
         "Jusqu'à 2 sorties par mois le week-end",
-        "Réservation jusqu'à 30 jours à l'avance",
       ],
       note: "Jusqu'à 4 places, en plus des 12 membres d'été. Ne comprend ni juin, ni juillet, ni août.",
     },
@@ -5496,8 +5494,10 @@ export const fr: Translations = {
       paySaving: "Économisez {amount}",
       monthlyLine: "{months} mensualités d'avril à octobre : {total} la saison",
       upfrontLine: "Par saison, en un seul paiement. Mois par mois, ce serait {total}",
-      groupOutings: "Vos sorties",
-      groupPerks: "Avantages",
+      perPartner: "{amount} par membre et par mois",
+      signupLine: "+ {amount} d'inscription, une seule fois",
+      allPlans: "Dans toutes les formules : après une sortie, vous pouvez réserver la suivante, jusqu'à 30 jours à l'avance.",
+      planCta: "Ça m'intéresse",
     },
     compareTitle: "Boat Club, location ou bateau personnel à Blanes ?",
     compareIntro: "Il n'y a pas de réponse unique : cela dépend du nombre de fois où vous sortez.",
@@ -5568,7 +5568,7 @@ export const fr: Translations = {
       },
       {
         q: "Qu'est-ce que la première sortie accompagnée et le Last Call ?",
-        a: "Avant de sortir seul, vous faites une première sortie de 1 heure avec notre équipe pour découvrir le bateau. Le Last Call vous permet de réserver les créneaux restés libres dans les 48 heures qui précèdent, sans utiliser l'une de vos réservations actives.",
+        a: "Avant de sortir seul, vous faites une première sortie de 1 heure avec notre équipe pour découvrir le bateau. Le Last Call vous permet de réserver les créneaux restés libres dans les 48 heures qui précèdent, sans utiliser aucune de vos réservations.",
       },
       {
         q: "Et si mon titre de navigation n'est pas espagnol ?",

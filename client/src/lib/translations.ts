@@ -3461,7 +3461,7 @@ export interface Translations {
     includes: string[];
     plansTitle: string;
     plansIntro: string;
-    plans: { name: string; price: string; per: string; summary: string; features: string[] }[];
+    plans: { name: string; price: string; per: string; summary: string; features: string[]; note?: string }[];
     offSeason: { name: string; price: string; per: string; summary: string; totalLine: string; features: string[]; note: string };
     plansFootnote: string;
     weekendTitle: string;
@@ -3485,9 +3485,14 @@ export interface Translations {
       paySaving: string;
       monthlyLine: string;
       upfrontLine: string;
-      /** Group headings of a plan's feature list: its outings, then its perks. */
-      groupOutings: string;
-      groupPerks: string;
+      /** "{amount}": the Duo fee split between its two members. */
+      perPartner: string;
+      /** "{amount}": the one-off joining fee, next to every price. */
+      signupLine: string;
+      /** What every plan shares, said once under the cards. */
+      allPlans: string;
+      /** Button of each plan card; it opens the waitlist with that plan chosen. */
+      planCta: string;
     };
     compareTitle: string;
     compareIntro: string;

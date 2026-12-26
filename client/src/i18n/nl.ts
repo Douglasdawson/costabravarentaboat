@@ -5408,12 +5408,12 @@ export const nl: Translations = {
     includes: [
       "Ligplaats in de haven van Blanes, onderhoud en controles van de boot",
       "Reserveringsagenda van de club, met dezelfde regels voor alle leden",
-      "Last Call: vrije tijdsloten in de laatste 48 uur ervoor, zonder een actieve reservering te gebruiken",
+      "Last Call: vrije tijdsloten in de laatste 48 uur ervoor, zonder een van je reserveringen te gebruiken",
       "Eerste begeleide tocht van 1 uur met het team, om de boot te leren kennen voordat je zelf uitvaart",
       "20 % korting op het huren van de andere boten van Costa Brava Rent a Boat",
       "Tot 7 personen aan boord, jijzelf inbegrepen",
     ],
-    plansTitle: "Abonnementen en prijzen van de Boat Club",
+    plansTitle: "Boat Club: plannen en prijzen",
     plansIntro: "Varen zonder een boot te kopen",
     plans: [
       {
@@ -5422,8 +5422,7 @@ export const nl: Translations = {
         per: "per maand",
         summary: "Om van maandag tot vrijdag te varen.",
         features: [
-          "2 actieve reserveringen van maandag tot vrijdag",
-          "Reserveren tot 30 dagen vooruit",
+          "2 reserveringen tegelijk, van maandag tot vrijdag",
         ],
       },
       {
@@ -5432,10 +5431,10 @@ export const nl: Translations = {
         per: "per maand",
         summary: "Doordeweeks en in het weekend.",
         features: [
-          "3 actieve reserveringen van maandag tot vrijdag",
+          "3 reserveringen tegelijk, van maandag tot vrijdag",
           "Elk weekend 1 tijdslot, gegarandeerd",
-          "Reserveren tot 30 dagen vooruit",
         ],
+        note: "Slechts 4 plekken met weekend in de hele club, verdeeld over Volledige week en Duo.",
       },
       {
         name: "Duo",
@@ -5443,11 +5442,11 @@ export const nl: Translations = {
         per: "per maand",
         summary: "Voor twee leden die het plan delen.",
         features: [
-          "3 actieve reserveringen van maandag tot vrijdag",
+          "3 reserveringen tegelijk, van maandag tot vrijdag",
           "Elk weekend 1 tijdslot voor jullie samen, gegarandeerd",
-          "Reserveren tot 30 dagen vooruit",
           "Tweede lid inbegrepen",
         ],
+        note: "Slechts 4 plekken met weekend in de hele club, verdeeld over Volledige week en Duo.",
       },
     ],
     plansFootnote:
@@ -5461,7 +5460,6 @@ export const nl: Translations = {
       features: [
         "Reserveringen doordeweeks",
         "Tot 2 tochten per maand in het weekend",
-        "Reserveren tot 30 dagen vooruit",
       ],
       note: "Tot 4 plekken, naast de 12 zomerleden. Juni, juli en augustus zijn niet inbegrepen.",
     },
@@ -5494,8 +5492,10 @@ export const nl: Translations = {
       paySaving: "Bespaar {amount}",
       monthlyLine: "{months} maandbijdragen van april tot oktober: {total} per seizoen",
       upfrontLine: "Per seizoen, in één betaling. Maand voor maand zou het {total} zijn",
-      groupOutings: "Jouw tochten",
-      groupPerks: "Voordelen",
+      perPartner: "{amount} per lid per maand",
+      signupLine: "+ {amount} inschrijfgeld, eenmalig",
+      allPlans: "Bij elk plan: na een tocht kun je meteen de volgende reserveren, tot 30 dagen vooruit.",
+      planCta: "Ik heb interesse",
     },
     compareTitle: "Boat Club, huren of een eigen boot in Blanes?",
     compareIntro: "Er is geen eenduidig antwoord: het hangt af van hoe vaak je uitvaart.",
@@ -5566,7 +5566,7 @@ export const nl: Translations = {
       },
       {
         q: "Wat is de eerste begeleide tocht en de Last Call?",
-        a: "Voordat je zelf uitvaart, maak je een eerste tocht van 1 uur met ons team om de boot te leren kennen. Met Last Call kun je de tijdsloten reserveren die in de laatste 48 uur ervoor nog vrij zijn, zonder een van je actieve reserveringen te gebruiken.",
+        a: "Voordat je zelf uitvaart, maak je een eerste tocht van 1 uur met ons team om de boot te leren kennen. Met Last Call kun je de tijdsloten reserveren die in de laatste 48 uur ervoor nog vrij zijn, zonder een van je reserveringen te gebruiken.",
       },
       {
         q: "En als mijn vaarbewijs niet Spaans is?",

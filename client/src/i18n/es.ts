@@ -6652,7 +6652,7 @@ export const es: Translations = {
     includes: [
       "Amarre en el Puerto de Blanes, mantenimiento y revisiones del barco",
       "Calendario de reservas del club, con las mismas normas para todos los socios",
-      "Last Call: franjas libres en las 48 horas previas, sin gastar una reserva activa",
+      "Last Call: franjas libres en las 48 horas previas, sin gastar ninguna de tus reservas",
       "Primera salida acompañada de 1 hora con el equipo, para conocer el barco antes de salir por tu cuenta",
       "20 % de descuento en el alquiler de los demás barcos de Costa Brava Rent a Boat",
       "Hasta 7 personas a bordo, tú incluido",
@@ -6665,7 +6665,7 @@ export const es: Translations = {
         price: "220 €",
         per: "al mes",
         summary: "Para navegar de lunes a viernes.",
-        features: ["2 reservas activas de lunes a viernes", "Reserva con hasta 30 días de antelación"],
+        features: ["2 reservas a la vez, de lunes a viernes"],
       },
       {
         name: "Semana Completa",
@@ -6673,10 +6673,10 @@ export const es: Translations = {
         per: "al mes",
         summary: "Entre semana y fines de semana.",
         features: [
-          "3 reservas activas de lunes a viernes",
+          "3 reservas a la vez, de lunes a viernes",
           "1 franja cada fin de semana, garantizada",
-          "Reserva con hasta 30 días de antelación",
         ],
+        note: "Solo 4 plazas con fin de semana en todo el club, entre Semana Completa y Dúo.",
       },
       {
         name: "Dúo",
@@ -6684,11 +6684,11 @@ export const es: Translations = {
         per: "al mes",
         summary: "Para dos socios que comparten el plan.",
         features: [
-          "3 reservas activas de lunes a viernes",
+          "3 reservas a la vez, de lunes a viernes",
           "1 franja cada fin de semana para los dos, garantizada",
-          "Reserva con hasta 30 días de antelación",
           "Segundo socio incluido",
         ],
+        note: "Solo 4 plazas con fin de semana en todo el club, entre Semana Completa y Dúo.",
       },
     ],
     plansFootnote:
@@ -6702,7 +6702,6 @@ export const es: Translations = {
       features: [
         "Reservas entre semana",
         "Hasta 2 salidas al mes en fin de semana",
-        "Reserva con hasta 30 días de antelación",
       ],
       note: "Hasta 4 plazas, aparte de los 12 socios de verano. No incluye junio, julio ni agosto.",
     },
@@ -6735,8 +6734,10 @@ export const es: Translations = {
       paySaving: "Ahorra {amount}",
       monthlyLine: "{months} cuotas de abril a octubre: {total} la temporada",
       upfrontLine: "Por temporada, en un solo pago. Mes a mes serían {total}",
-      groupOutings: "Tus salidas",
-      groupPerks: "Ventajas",
+      perPartner: "{amount} por socio al mes",
+      signupLine: "+ {amount} de alta, solo la primera vez",
+      allPlans: "En todos los planes: cuando haces una salida ya puedes reservar otra, con hasta 30 días de antelación.",
+      planCta: "Me interesa",
     },
     compareTitle: "¿Boat Club, alquiler o barco propio en Blanes?",
     compareIntro: "No hay una respuesta única: depende de cuántas veces salgas.",
@@ -6807,7 +6808,7 @@ export const es: Translations = {
       },
       {
         q: "¿Qué es la primera salida acompañada y el Last Call?",
-        a: "Antes de salir por tu cuenta haces una primera salida de 1 hora con nuestro equipo para conocer el barco. El Last Call te deja reservar las franjas que siguen libres en las 48 horas previas sin gastar una de tus reservas activas.",
+        a: "Antes de salir por tu cuenta haces una primera salida de 1 hora con nuestro equipo para conocer el barco. El Last Call te deja reservar las franjas que siguen libres en las 48 horas previas sin gastar ninguna de tus reservas.",
       },
       {
         q: "¿Y si mi título náutico no es español?",

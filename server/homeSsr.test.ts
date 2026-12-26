@@ -194,8 +194,8 @@ describe("boat club bodyFallback is complete in 8 languages", () => {
       const sp = BUNDLES[lang].boatClubPage;
 
       expect(decode(body.match(/<h1>([\s\S]*?)<\/h1>/)![1])).toBe(sp.hero.title);
-      // The page no longer paints the eyebrow or ctaNote, so the SSR body does not emit them either.
-      for (const s of [sp.hero.subtitle, sp.plansFootnote, sp.weekendNote, sp.signupNote, sp.outing.intro, sp.outing.fuelNote, ...sp.steps.map((x) => x.title), ...sp.plans.map((p) => p.name), ...sp.faq.map((f) => f.q)]) {
+      // The page no longer paints the eyebrow, so the SSR body does not emit it either.
+      for (const s of [sp.hero.subtitle, sp.plansFootnote, sp.pricing.allPlans, sp.ctaNote, sp.plans[1].note!, sp.weekendNote, sp.signupNote, sp.outing.intro, sp.outing.fuelNote, ...sp.steps.map((x) => x.title), ...sp.plans.map((p) => p.name), ...sp.faq.map((f) => f.q)]) {
         expect(text, `missing "${s.slice(0, 40)}"`).toContain(s);
       }
       // one h3 per question plus what the fee includes, the requirements, the weekend and sign-up rules,

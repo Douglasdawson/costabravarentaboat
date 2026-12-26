@@ -94,12 +94,15 @@ export default function BoatClubPage() {
 
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [waitlistOpen, setWaitlistOpen] = useState(false);
+  /** Plan whose button opened the waitlist (index in [...plans, offSeason]); -1 from the generic buttons. */
+  const [waitlistPlan, setWaitlistPlan] = useState(-1);
 
   const hreflangLinks = generateHreflangLinks("boatClub");
   const canonical = generateCanonicalUrl("boatClub", language);
 
-  const openWaitlist = () => {
-    trackEvent("boat_club_waitlist_open");
+  const openWaitlist = (plan = -1) => {
+    trackEvent("boat_club_waitlist_open", { plan });
+    setWaitlistPlan(plan);
     setWaitlistOpen(true);
   };
   const askWhatsApp = (source: string) => {
@@ -210,7 +213,7 @@ export default function BoatClubPage() {
                   </button>
                 </li>
               </ul>
-              <button type="button" onClick={openWaitlist} className={`${PILL_CTA} bajo:!h-[48px]`}>
+              <button type="button" onClick={() => openWaitlist()} className={`${PILL_CTA} bajo:!h-[48px]`}>
                 {s.cta}
                 <ArrowRight
                   className={`h-[20px] w-[20px] shrink-0 ${PILL_ARROW}`}
@@ -271,8 +274,8 @@ export default function BoatClubPage() {
               copy={s.pricing}
               lang={language}
               label={s.plansTitle}
-              cta={s.cta}
               onCta={openWaitlist}
+              ctaNote={s.ctaNote}
               footnote={s.plansFootnote}
             />
             {/* The two rules that decide the purchase, in plain sight: weekends and the sign-up fee. */}
@@ -403,7 +406,7 @@ export default function BoatClubPage() {
           text={s.waitlist.intro}
           actions={
             <>
-              <NavyButton onClick={openWaitlist}>{s.cta}</NavyButton>
+              <NavyButton onClick={() => openWaitlist()}>{s.cta}</NavyButton>
               <button
                 type="button"
                 onClick={() => askWhatsApp("boat_club_footer")}
@@ -420,7 +423,7 @@ export default function BoatClubPage() {
       </main>
       <Footer />
 
-      <BoatClubWaitlistModal open={waitlistOpen} onClose={() => setWaitlistOpen(false)} />
+      <BoatClubWaitlistModal open={waitlistOpen} plan={waitlistPlan} onClose={() => setWaitlistOpen(false)} />
     </div>
   );
 }
