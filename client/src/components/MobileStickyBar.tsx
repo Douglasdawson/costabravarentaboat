@@ -15,11 +15,18 @@ interface MobileStickyBarProps {
  * WhatsAppFloatingButton lift itself above it.
  */
 export function MobileStickyBar({ children, className = "" }: MobileStickyBarProps) {
+  // Over a photo hero it would cover the hero's own button: wait until that one has gone by.
+  const [pastHero, setPastHero] = useState(false);
+  const handleScroll = useCallback(
+    (scrollY: number) => setPastHero(scrollY > window.innerHeight * 0.6),
+    []
+  );
+  useThrottledScroll(handleScroll, 0);
   return (
     <>
       <div
         data-sticky-cta
-        className={`fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shadow-[0_-6px_24px_-8px_hsl(215_45%_20%/0.3)] backdrop-blur lg:hidden ${className}`}
+        className={`fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shadow-[0_-6px_24px_-8px_hsl(215_45%_20%/0.3)] backdrop-blur lg:hidden ${pastHero ? "" : "[body:has([data-framed-hero])_&]:hidden"} ${className}`}
       >
         <div className="mx-auto max-w-md">{children}</div>
       </div>

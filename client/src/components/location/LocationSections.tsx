@@ -1,15 +1,18 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "wouter";
-import { ArrowRight, Star, type LucideIcon } from "lucide-react";
+import { ArrowRight, type LucideIcon } from "lucide-react";
 import { HeroImage } from "@/components/HeroImage";
-import { PillButton } from "@/components/ui/pill-button";
-import { CtaSheet, Fold, NavyButton, PageHero, type Tone } from "@/components/page";
-import { cn } from "@/lib/utils";
 import {
-  BUSINESS_RATING_STR,
-  BUSINESS_REVIEW_COUNT_STR,
-  GBP_PROFILE_URL,
-} from "@shared/businessProfile";
+  CtaSheet,
+  Fold,
+  GoogleBadge,
+  HERO_BADGES,
+  NavyButton,
+  PageHero,
+  type Tone,
+} from "@/components/page";
+import { PILL_ARROW, PILL_CTA } from "@/components/page/cta";
+import { cn } from "@/lib/utils";
 
 /** Photo-led hero of a town landing (navy when there is no photo): title, one line, one Book button, the Google rating as a quiet link, a strip of facts. */
 export function LocationHero({
@@ -38,19 +41,20 @@ export function LocationHero({
       facts={facts}
       actions={
         <>
-          <PillButton tone="dark" onClick={onBook} data-testid="button-location-hero-book">
-            {bookLabel}
-          </PillButton>
-          <a
-            href={GBP_PROFILE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 text-base font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta"
-            data-testid="link-location-hero-rating"
+          <ul
+            className={`${HERO_BADGES} justify-center partido:justify-start bajo:!w-auto bajo:shrink-0 bajo:max-[740px]:hidden`}
           >
-            <Star className="h-4 w-4 fill-current" aria-hidden="true" />
-            {BUSINESS_RATING_STR}/5 · {BUSINESS_REVIEW_COUNT_STR}+ · Google
-          </a>
+            <GoogleBadge />
+          </ul>
+          <button
+            type="button"
+            onClick={onBook}
+            className={`${PILL_CTA} bajo:!h-[48px] bajo:!w-auto bajo:flex-1`}
+            data-testid="button-location-hero-book"
+          >
+            {bookLabel}
+            <ArrowRight className={`h-[20px] w-[20px] shrink-0 ${PILL_ARROW}`} aria-hidden="true" />
+          </button>
         </>
       }
     />

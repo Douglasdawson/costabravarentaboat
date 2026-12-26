@@ -1,11 +1,10 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "wouter";
-import { HERO_PILL, HERO_PILL_DISC, HeroBadge, PageHero } from "@/components/page";
+import { HERO_PILL, HERO_PILL_DISC, GoogleBadge, HERO_BADGES, PageHero } from "@/components/page";
 import { PILL_ARROW, PILL_CTA } from "@/components/page/cta";
 import { useTranslations } from "@/lib/translations";
 import { useLanguage } from "@/hooks/use-language";
 import { useBookingModal } from "@/hooks/bookingModalContext";
-import { useBusinessStats } from "@/hooks/useBusinessStats";
 import { HOME_HERO, homeTitleEm, keepBoatClub } from "@shared/framedHero";
 
 /**
@@ -15,9 +14,8 @@ import { HOME_HERO, homeTitleEm, keepBoatClub } from "@shared/framedHero";
  */
 export default function Hero() {
   const t = useTranslations();
-  const { language, localizedPath } = useLanguage();
+  const { localizedPath } = useLanguage();
   const { openBookingModal } = useBookingModal();
-  const { data: google } = useBusinessStats();
   const h = t.hero;
 
   return (
@@ -93,20 +91,8 @@ export default function Hero() {
                 {h.summaryShort}
               </p>
             )}
-            <ul className="mb-[10px] flex list-none gap-[8px] [&>li:first-child]:flex-none [&>li:first-child]:pr-[14px] max-[359px]:[&>li:first-child]:pr-[10px]">
-              {google && (
-                <HeroBadge
-                  figure={google.rating.toLocaleString(language, {
-                    minimumFractionDigits: 1,
-                    maximumFractionDigits: 1,
-                  })}
-                  /* "4.8/5 en Google" minus the typed figure: the number is the live one. */
-                  lines={[
-                    (h.googleRating ?? "Google").replace(/^[\d.,/]+\s*/, ""),
-                    `${google.userRatingCount.toLocaleString(language)} ${h.reviewsLabel}`,
-                  ]}
-                />
-              )}
+            <ul className={`${HERO_BADGES} mb-[10px]`}>
+              <GoogleBadge />
               {/* The licence was the hero's second button: it keeps its place as a pill like the figures. */}
               <li className="flex min-w-0 flex-1">
                 <Link

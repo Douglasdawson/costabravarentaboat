@@ -5,7 +5,7 @@
 export const FRAMED = {
   section:
     "bg-background px-[16px] pt-[calc(max(16px,env(safe-area-inset-top))+68px)] sm:pt-[88px] lg:pt-[92px] bajo:!pt-[76px]",
-  card: "relative isolate mx-auto flex min-h-[calc(100svh-100px-var(--cookie-h,0px))] w-full max-w-[1392px] flex-col items-center overflow-hidden rounded-[24px] bg-cielo p-[12px] text-primary dark:text-foreground transition-[min-height] duration-500 ease-out-expo motion-reduce:transition-none partido:min-h-[max(560px,min(860px,calc(100svh-116px-var(--cookie-h,0px))))] partido:items-start partido:p-[clamp(32px,4.4vw,64px)] bajo:!min-h-[calc(100svh-88px)] bajo:!p-[20px]",
+  card: "relative isolate mx-auto flex min-h-[calc(100svh-100px-var(--cookie-h,0px))] w-full max-w-[1392px] flex-col items-center overflow-hidden rounded-[24px] bg-cielo p-[12px] text-primary dark:text-foreground transition-[min-height] duration-500 ease-out-expo motion-reduce:transition-none partido:min-h-[max(560px,min(860px,calc(100svh-116px-var(--cookie-h,0px))))] partido:items-start partido:p-[clamp(32px,4.4vw,64px)] bajo:!min-h-[calc(100svh-88px)] bajo:!p-[clamp(12px,calc(100svh_-_364px),20px)]",
   media: "absolute inset-0 -z-10 partido:left-[36%]",
   zoom: "absolute inset-0 transition-transform [transition-duration:1200ms] ease-out motion-reduce:transition-none [&_img]:absolute [&_img]:inset-x-0 [&_img]:-top-[9%] [&_img]:h-full [&_img]:w-full [&_img]:object-cover [&_img]:object-[50%_75%] partido:origin-left partido:[&_img]:top-0 partido:[&_img]:object-[50%_64%]",
   scrim:
@@ -13,7 +13,7 @@ export const FRAMED = {
   copy: "velo-heroe relative flex w-full flex-col items-center pt-[clamp(6px,calc(4svh_-_12px),20px)] text-center partido:items-start partido:pt-0 partido:text-left",
   h1: "mb-[clamp(12px,calc(100svh_-_536px),20px)] font-heading font-semibold leading-[1.05] tracking-[-0.025em] text-balance partido:mb-[24px] bajo:!mb-[8px]",
   subtitle:
-    "max-w-[26em] text-balance text-[length:calc(clamp(14px,4.2vw,20px)_-_1px)] leading-snug partido:max-w-[20em] partido:text-[length:clamp(18px,1.5vw,22px)] bajo:!text-[15px]",
+    "max-w-[26em] text-balance text-[length:calc(clamp(14px,4.2vw,20px)_-_1px)] leading-snug partido:max-w-[20em] partido:text-[length:clamp(18px,1.5vw,22px)] bajo:!text-[15px] bajo:max-[600px]:hidden",
 } as const;
 
 /** The home's own photo and scale on top of FRAMED. */

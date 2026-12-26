@@ -115,6 +115,8 @@ export default function LocationBarcelonaPage() {
       <ReadingProgressBar />
       <main id="main-content">
         <LocationHero
+          /* The boats leave from Blanes: that is the coast in the photo. */
+          basePath="/images/locations/hero-blanes"
           title={lb.hero.title}
           subtitle={sub(lb.hero.description)}
           facts={[lb.hero.badgeDistance, sub(lb.hero.badgeLicense), lb.hero.badgeWaters]}

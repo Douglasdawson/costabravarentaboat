@@ -1,10 +1,9 @@
-import { Star } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { HeroImage } from "@/components/HeroImage";
-import { PillButton } from "@/components/ui/pill-button";
-import { PageHero } from "@/components/page";
+import { GoogleBadge, HERO_BADGES, HERO_PILL, HERO_PILL_DISC, PageHero } from "@/components/page";
+import { PILL_ARROW, PILL_CTA } from "@/components/page/cta";
 import { useBookingModal } from "@/hooks/bookingModalContext";
 import { useTranslations } from "@/lib/translations";
-import { BUSINESS_RATING_STR, GBP_PROFILE_URL } from "@shared/businessProfile";
 
 interface CategoryHeroProps {
   /** Photo base path: `<base>.jpg|webp|avif` and `<base>-mobile.*`. */
@@ -46,30 +45,30 @@ export default function CategoryHero({
       subtitle={subtitleTemplate.replace("{price}", String(price))}
       actions={
         <>
-          <PillButton
-            tone="dark"
+          <ul className={HERO_BADGES}>
+            <GoogleBadge />
+            <li className="flex min-w-0 !flex-1 !p-0">
+              <a
+                href={secondaryCta.href}
+                className={`${HERO_PILL} max-sm:!text-[11.5px] max-sm:!leading-[13px]`}
+                data-testid={`link-${testId}-hero-sister`}
+              >
+                {secondaryCta.label}
+                <span className={`${HERO_PILL_DISC} bajo:max-[740px]:hidden`}>
+                  <ArrowRight className={`h-[16px] w-[16px] ${PILL_ARROW}`} aria-hidden="true" />
+                </span>
+              </a>
+            </li>
+          </ul>
+          <button
+            type="button"
             onClick={() => openBookingModal()}
+            className={`${PILL_CTA} bajo:!h-[48px]`}
             data-testid={`button-${testId}-hero-book`}
           >
             {t.nav.bookNow}
-          </PillButton>
-          <a
-            href={secondaryCta.href}
-            className="inline-flex min-h-11 items-center gap-2 text-base font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta"
-            data-testid={`link-${testId}-hero-sister`}
-          >
-            {secondaryCta.label}
-          </a>
-          <a
-            href={GBP_PROFILE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 text-base font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta"
-            data-testid={`link-${testId}-hero-rating`}
-          >
-            <Star className="h-4 w-4 fill-current" aria-hidden="true" />
-            {BUSINESS_RATING_STR}/5 · Google
-          </a>
+            <ArrowRight className={`h-[20px] w-[20px] shrink-0 ${PILL_ARROW}`} aria-hidden="true" />
+          </button>
         </>
       }
     />
