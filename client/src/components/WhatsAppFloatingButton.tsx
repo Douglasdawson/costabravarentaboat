@@ -13,6 +13,9 @@ const BOAT_DETAIL_SLUGS = new Set<string>(Object.values(ROUTE_SLUGS.boatDetail))
 // exactly where the FAB floats, so the FAB both duplicates and covers them.
 const BOOKING_SLUGS = new Set<string>(Object.values(ROUTE_SLUGS.booking));
 
+// In the customer's account it would sit on the prices of the rental history.
+const ACCOUNT_SLUGS = new Set<string>(Object.values(ROUTE_SLUGS.myAccount));
+
 // BoatDetailPage shows its mobile sticky bottom CTA after 300px of scroll.
 const STICKY_CTA_SCROLL_THRESHOLD = 300;
 
@@ -29,11 +32,11 @@ export default function WhatsAppFloatingButton() {
 
   const segments = location.split("/").filter(Boolean);
 
-  // Hide on admin/CRM pages and on the booking wizard
+  // Hide on admin/CRM pages on the booking wizard and in the account
   if (
     location.startsWith("/admin") ||
     location.startsWith("/crm") ||
-    segments.some(segment => BOOKING_SLUGS.has(segment))
+    segments.some(segment => BOOKING_SLUGS.has(segment) || ACCOUNT_SLUGS.has(segment))
   ) {
     return null;
   }

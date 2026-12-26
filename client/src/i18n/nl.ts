@@ -2008,7 +2008,7 @@ export const nl: Translations = {
     ext: {
       lloretCenter: "Lloret centrum en Cala Banys (voorbij Fenals)",
       canyelles: "Cala Canyelles, kleine jachthaven",
-      morisca: "Cala Morisca, alleen per zee bereikbaar",
+      morisca: "Cala Morisca: niet per weg bereikbaar, wel makkelijk per boot",
       tossa: "Tossa de Mar, middeleeuwse Vila Vella vanaf zee (~30-45 min)",
       platjaAro: "Sant Feliu de Guíxols, S'Agaró, Platja d'Aro (halve / hele dag)",
     },

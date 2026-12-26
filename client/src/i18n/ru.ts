@@ -2010,7 +2010,7 @@ export const ru: Translations = {
     ext: {
       lloretCenter: "Центр Льорет-де-Мар и Cala Banys (за Fenals)",
       canyelles: "Cala Canyelles, небольшая марина",
-      morisca: "Cala Morisca, доступна только с моря",
+      morisca: "Cala Morisca: проезда по дороге нет, на лодке добраться легко",
       tossa: "Тосса-де-Мар, средневековая Vila Vella с моря (~30-45 мин)",
       platjaAro: "Сант-Фелиу-де-Гишольс, S'Agaró, Плайя-д'Аро (полдня / целый день)",
     },

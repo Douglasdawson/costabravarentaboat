@@ -1,23 +1,37 @@
 import { Suspense, lazy, useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PageShell } from "@/components/page";
+import * as Tabs from "@radix-ui/react-tabs";
+import { PageHero, PageShell } from "@/components/page";
+import { PillButton } from "@/components/ui/pill-button";
+import { Pastilla } from "@/components/titulin/Pastilla";
 import { SEO } from "@/components/SEO";
 import RentalsPanel from "@/components/account/RentalsPanel";
 import SisterPanel from "@/components/account/SisterPanel";
 import { useTranslations } from "@/lib/translations";
+import { cn } from "@/lib/utils";
+import { FRAMED } from "@shared/framedHero";
 import { useLanguage } from "@/hooks/use-language";
 import { accountFetch, useSiteAccount, type SiteAccountInfo } from "@/hooks/useSiteAccount";
 
 const AuthDialog = lazy(() => import("@/components/account/AuthDialog"));
 
-const tabClass =
-  "min-h-11 shrink-0 rounded-none border-b-2 border-transparent bg-transparent px-0 pb-2 pt-2 text-base font-medium text-muted-foreground shadow-none data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none";
+const LOGOUT =
+  "inline-flex min-h-[44px] shrink-0 items-center text-sm font-medium underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cta";
+const PANEL = "flex grow flex-col focus-visible:outline-none data-[state=inactive]:hidden";
+const TABS = ["rentals", "school", "club"] as const;
+const PHOTO = (
+  <img
+    src="/images/sesion/barco-puerto-de-blanes.webp"
+    alt=""
+    width={1920}
+    height={1231}
+    className="!object-[78%_50%]"
+  />
+);
 
 /** Reads the one-time token the access email puts in the URL fragment, then clears it from the address bar. */
 function useFragmentLogin(onAccount: (a: SiteAccountInfo) => void) {
   const [state, setState] = useState<"idle" | "verifying" | "failed">(() =>
-    typeof window !== "undefined" && /^#t=/.test(window.location.hash) ? "verifying" : "idle",
+    typeof window !== "undefined" && /^#t=/.test(window.location.hash) ? "verifying" : "idle"
   );
   useEffect(() => {
     const m = /^#t=([\w-]+)$/.exec(window.location.hash);
@@ -27,7 +41,7 @@ function useFragmentLogin(onAccount: (a: SiteAccountInfo) => void) {
     }
     history.replaceState(null, "", window.location.pathname + window.location.search);
     accountFetch<{ account: SiteAccountInfo }>("verify", { token: m[1] })
-      .then((r) => {
+      .then(r => {
         onAccount(r.account);
         setState("idle");
       })
@@ -43,6 +57,7 @@ export default function ClientDashboardPage() {
   const nav = useTranslations().nav;
   const { language } = useLanguage();
   const { account, isLoading, setAccount, logout } = useSiteAccount();
+  const [tab, setTab] = useState<(typeof TABS)[number]>("rentals");
   const [authOpen, setAuthOpen] = useState(false);
   const [linkState, setLinkState] = useState<"idle" | "sent" | "error">("idle");
   const fragment = useFragmentLogin(setAccount);
@@ -51,7 +66,7 @@ export default function ClientDashboardPage() {
   useEffect(() => {
     if (!account && !isLoading && fragment === "idle") {
       accountFetch<{ account: SiteAccountInfo | null }>("me")
-        .then((r) => r.account && setAccount(r.account))
+        .then(r => r.account && setAccount(r.account))
         .catch(() => undefined);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -69,62 +84,115 @@ export default function ClientDashboardPage() {
 
   let body: React.ReactNode;
   if (fragment === "verifying") {
-    body = <p className="text-foreground/80" role="status">{t.verify.verifying}</p>;
+    body = (
+      <PageHero
+        variant="photo"
+        title={<span role="status">{t.verify.verifying}</span>}
+        media={PHOTO}
+      />
+    );
   } else if (!account) {
     body = (
-      <div className="max-w-xl">
-        {fragment === "failed" && <p className="mb-4 text-destructive" role="alert">{t.verify.failed}</p>}
-        <h1 className="font-display text-3xl font-semibold md:text-4xl">{t.signedOutTitle}</h1>
-        <p className="mt-3 text-foreground/80">{t.signedOutBody}</p>
-        <Button className="mt-6" onClick={() => setAuthOpen(true)}>
-          {t.signIn}
-        </Button>
-      </div>
+      <PageHero
+        variant="photo"
+        title={t.signedOutTitle}
+        subtitle={
+          fragment === "failed" ? <span role="alert">{t.verify.failed}</span> : t.signedOutBody
+        }
+        media={PHOTO}
+        actions={<PillButton onClick={() => setAuthOpen(true)}>{t.signIn}</PillButton>}
+      />
+    );
+  } else if (!account.emailVerified) {
+    body = (
+      <PageHero
+        variant="photo"
+        title={t.verify.title}
+        subtitle={
+          <span className="[overflow-wrap:anywhere]">
+            {t.verify.body.replace("{email}", account.email)}
+          </span>
+        }
+        media={PHOTO}
+        actions={
+          <>
+            <PillButton onClick={resend} disabled={linkState === "sent"}>
+              {t.verify.resend}
+            </PillButton>
+            <button type="button" onClick={() => logout()} className={LOGOUT}>
+              {t.logout}
+            </button>
+            <p aria-live="polite" className="w-full text-sm empty:hidden">
+              {linkState === "sent" ? t.verify.sent : linkState === "error" ? t.errGeneric : null}
+            </p>
+          </>
+        }
+      />
     );
   } else {
     body = (
-      <>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <h1 className="font-display text-3xl font-semibold md:text-4xl">{t.greeting.replace("{name}", account.firstName)}</h1>
-          <Button variant="outline" onClick={() => logout()}>
-            {t.logout}
-          </Button>
+      <Tabs.Root
+        data-framed-hero=""
+        value={tab}
+        onValueChange={v => setTab(v as typeof tab)}
+        className={cn(FRAMED.section, "pb-4")}
+      >
+        <div className="mx-auto flex min-h-[calc(100svh-100px-var(--cookie-h,0px))] max-w-[1392px] flex-col gap-3 sm:gap-4 lg:min-h-[max(560px,min(860px,calc(100svh-108px-var(--cookie-h,0px))))]">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 md:flex-nowrap">
+            <h1 className="min-w-0 truncate font-heading text-[1.75rem] font-semibold leading-[1.15] tracking-[-0.03em] sm:text-4xl">
+              {t.greeting.replace("{name}", account.firstName)}
+            </h1>
+            <Tabs.List
+              aria-label={nav.myAccount}
+              className="relative grid w-full grid-cols-3 rounded-full bg-muted p-[4px] max-md:order-last md:ml-auto md:w-[380px] md:shrink-0 lg:w-[430px]"
+            >
+              <Pastilla
+                indice={TABS.indexOf(tab)}
+                total={3}
+                margen={4}
+                hueco={0}
+                className="rounded-full"
+              />
+              {TABS.map(v => (
+                <Tabs.Trigger
+                  key={v}
+                  value={v}
+                  className="relative min-h-[44px] rounded-full px-2 text-[13px] font-medium leading-tight text-muted-foreground transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cta data-[state=active]:text-foreground sm:text-sm"
+                >
+                  {t.tabs[v]}
+                </Tabs.Trigger>
+              ))}
+            </Tabs.List>
+            <button type="button" onClick={() => logout()} className={LOGOUT}>
+              {t.logout}
+            </button>
+          </div>
+          <Tabs.Content value="rentals" className={PANEL}>
+            <RentalsPanel />
+          </Tabs.Content>
+          <Tabs.Content value="school" className={PANEL}>
+            <SisterPanel destination="escuela" />
+          </Tabs.Content>
+          <Tabs.Content value="club" className={PANEL}>
+            <SisterPanel destination="club" />
+          </Tabs.Content>
         </div>
-
-        {!account.emailVerified ? (
-          <section className="mt-10 max-w-xl rounded-2xl border border-border p-6 sm:p-8" aria-labelledby="verify-title">
-            <h2 id="verify-title" className="font-display text-xl font-semibold">{t.verify.title}</h2>
-            <p className="mt-3 text-foreground/80">{t.verify.body.replace("{email}", account.email)}</p>
-            <Button className="mt-5" variant="outline" onClick={resend} disabled={linkState === "sent"}>
-              {t.verify.resend}
-            </Button>
-            <p aria-live="polite" className="mt-3 text-sm text-foreground/80">
-              {linkState === "sent" && t.verify.sent}
-              {linkState === "error" && t.errGeneric}
-            </p>
-          </section>
-        ) : (
-          <Tabs defaultValue="rentals" className="mt-8">
-            <TabsList className="h-auto w-full justify-start gap-7 overflow-x-auto rounded-none border-b border-border bg-transparent p-0">
-              <TabsTrigger value="rentals" className={tabClass}>{t.tabs.rentals}</TabsTrigger>
-              <TabsTrigger value="school" className={tabClass}>{t.tabs.school}</TabsTrigger>
-              <TabsTrigger value="club" className={tabClass}>{t.tabs.club}</TabsTrigger>
-            </TabsList>
-            <TabsContent value="rentals" className="mt-8"><RentalsPanel /></TabsContent>
-            <TabsContent value="school" className="mt-8"><SisterPanel destination="escuela" /></TabsContent>
-            <TabsContent value="club" className="mt-8"><SisterPanel destination="club" /></TabsContent>
-          </Tabs>
-        )}
-      </>
+      </Tabs.Root>
     );
   }
 
   return (
     <PageShell
       progress={false}
-      seo={<SEO title={`${nav.myAccount} | Costa Brava Rent a Boat`} description={t.signedOutBody} robots="noindex, nofollow" />}
+      seo={
+        <SEO
+          title={`${nav.myAccount} | Costa Brava Rent a Boat`}
+          description={t.signedOutBody}
+          robots="noindex, nofollow"
+        />
+      }
     >
-      <div className="mx-auto min-h-[70vh] max-w-3xl px-4 pb-24 pt-28 sm:px-6 md:pt-36">{body}</div>
+      {body}
       {authOpen && (
         <Suspense fallback={null}>
           <AuthDialog open={authOpen} onOpenChange={setAuthOpen} initialMode="login" />

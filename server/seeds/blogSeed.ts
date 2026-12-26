@@ -160,9 +160,9 @@ Amplia cala con servicios básicos en verano (chiringuito, hamacas). Perfecta si
 ### 15. Cala Morisca (Tossa de Mar)
 
 **Coordenadas GPS:** 41.7178°N, 2.9342°E
-**Acceso:** Solo por mar | **Dificultad:** Media | **Tiempo desde Blanes:** 55 min
+**Acceso:** Por mar, o a pie por un camino difícil | **Dificultad:** Media | **Tiempo desde Blanes:** 55 min
 
-Completamente salvaje y sin ningún tipo de servicio ni acceso terrestre practicable. Agua cristalina sobre fondo de roca. Es la definición de "cala secreta". Solo la encontrarás si vienes en barco.
+Salvaje, sin servicios y sin acceso por carretera. Agua cristalina sobre fondo de roca. Lo más cómodo es llegar en barco.
 
 ---
 

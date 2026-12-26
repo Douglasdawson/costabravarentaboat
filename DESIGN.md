@@ -327,3 +327,8 @@ Fuente única en código: `client/src/components/page/` (`import { ... } from "@
 - Elecciones con `choice()` y opciones cortas con `pill()` (`booking/kit.tsx`): panel `bg-muted`, y al elegir `bg-cielo` con aro `--cta`. Título con `StepHeader` (recibe el foco al cambiar de paso).
 - El calendario va siempre a la vista, propone el primer sábado de temporada (`nextSeasonSaturdayISO`) y no deja elegir días fuera de ella.
 - El fondo de todos los diálogos es navy al 62 %, no negro.
+
+## 9. Mi cuenta
+
+- Mismo lenguaje que `/cuenta` de la escuela. Piezas en `components/account/kit.tsx`: `Scene` (tarjeta `bg-cielo` con la foto fundida), tarjetas `bg-muted` y códigos en navy. Sin sesión o sin correo confirmado, `PageHero` `photo`.
+- Las tres secciones se cambian con `Pastilla` y cada una cabe entera en la pantalla; desde `lg` el historial largo se desplaza dentro de su tarjeta. Sin WhatsApp flotante: tapaba los precios.

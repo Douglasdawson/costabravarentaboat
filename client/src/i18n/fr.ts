@@ -2011,7 +2011,7 @@ export const fr: Translations = {
     ext: {
       lloretCenter: "Lloret centre et Cala Banys (après Fenals)",
       canyelles: "Cala Canyelles, petit port de plaisance",
-      morisca: "Cala Morisca, uniquement accessible par la mer",
+      morisca: "Cala Morisca : sans accès par la route, facile à rejoindre en bateau",
       tossa: "Tossa de Mar, Vila Vella médiévale depuis la mer (~30-45 min)",
       platjaAro: "Sant Feliu de Guíxols, S'Agaró, Platja d'Aro (demi-journée / journée complète)",
     },
