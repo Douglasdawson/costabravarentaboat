@@ -1,12 +1,12 @@
 import React, { lazy, memo, Suspense, useCallback, useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
-import { Anchor, Star, ThumbsUp } from "lucide-react";
+import { Anchor, ArrowRight, Star, ThumbsUp } from "lucide-react";
 import { useTranslations } from "@/lib/translations";
 import { useLanguage } from "@/hooks/use-language";
 import { isCaptainedBoat } from "@shared/boatData";
 import { trackEvent } from "@/utils/analytics";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
-import { useIsPhone } from "@/components/ui/phone-gallery";
+import { PILL_ARROW, PILL_CTA } from "@/components/page/cta";
+import { cn } from "@/lib/utils";
 
 // The quick view (Radix dialog + motion layout animation) is its own chunk; it is preloaded on hover/focus.
 const loadQuickView = () => import("./BoatQuickView");
@@ -37,14 +37,8 @@ interface BoatCardProps {
   onDetails: (boatId: string) => void;
 }
 
-/**
- * The two tile buttons must share one line on any phone, in any language ("Details anzeigen" + "Preis
- * ansehen" is the longest pair). So: no wrapping, type and padding that scale with the viewport, the hover-only
- * layer out of the width calculation (it is wider than the label and phones have no hover) and the
- * decorative dot dropped under 360px.
- */
-const PHONE_PAIR_BTN =
-  "min-w-0 whitespace-nowrap px-[clamp(10px,3.6vw,16px)] text-[length:calc(clamp(11px,3.4vw,14px)_-_var(--fs-cut))] max-sm:[&>span>span:nth-child(2)]:absolute max-sm:[&>span>span:nth-child(2)]:inset-0 max-[359px]:[&>span>span:first-child>span:first-child]:hidden";
+/** Wide on purpose: the photos are 4:3 and a taller crop cuts the boats in half. */
+const PHOTO = "relative w-full aspect-[3/2] bajo:aspect-[5/2] overflow-hidden rounded-[16px]";
 
 /** Memoized boat image with picture element and error fallback */
 const BoatCardImage = memo(function BoatCardImage({
@@ -66,14 +60,14 @@ const BoatCardImage = memo(function BoatCardImage({
 }) {
   if (imageError) {
     return (
-      <div className="w-full aspect-[5/4] sm:aspect-[4/5] flex items-center justify-center">
+      <div className={cn(PHOTO, "flex items-center justify-center bg-background")}>
         <Anchor className="w-12 h-12 text-muted-foreground/50" aria-hidden="true" />
       </div>
     );
   }
 
   return (
-    <div className="relative w-full aspect-[5/4] sm:aspect-[4/5] overflow-hidden boat-image-reveal">
+    <div className={cn(PHOTO, "boat-image-reveal")}>
       <picture>
         {imageMobile && (
           <source media="(max-width: 767px)" srcSet={imageMobile} type="image/webp" />
@@ -84,9 +78,9 @@ const BoatCardImage = memo(function BoatCardImage({
         <img
           src={image}
           srcSet={imageSrcSet || undefined}
-          sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 899px) calc(50vw - 20px), calc(25vw - 24px)"
+          sizes="(max-width: 639px) 88vw, (max-width: 1023px) 50vw, 340px"
           alt={imageAlt}
-          className="w-full h-full object-cover transition-[scale] duration-300 group-hover:[scale:1.03]"
+          className="w-full h-full object-cover object-[50%_60%] transition-[scale] duration-300 group-hover:[scale:1.03]"
           loading="lazy"
           decoding="async"
           width={400}
@@ -154,7 +148,6 @@ function BoatCard({
 }: BoatCardProps) {
   const t = useTranslations();
   const { localizedPath } = useLanguage();
-  const isPhone = useIsPhone();
   const [imageError, setImageError] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
   const [quickMounted, setQuickMounted] = useState(false);
@@ -221,192 +214,95 @@ function BoatCard({
     </Suspense>
   );
 
-  // Phones: Apple "product tile". Badge and name on top, the photo edge to edge, one line of facts,
-  // the price, then a filled pill plus a text link. Same handlers and test ids as the desktop card.
-  if (isPhone) {
-    return (
-      <Card
-        className={`flex h-full flex-col items-center overflow-hidden border-0 bg-muted text-center ${
-          isRecommended ? "ring-2 ring-cta" : ""
-        }`}
-      >
-        <div className="flex min-h-[7.25rem] w-full flex-col items-center px-5 pt-6">
-          <span className="inline-flex h-7 items-center rounded-full bg-background px-3 text-xs font-medium text-[hsl(215_45%_20%)]">
-            {isJetSki ? t.jetski?.fromLabel || t.boats.from : licenseLabel}
-          </span>
-          {/* One line always: 24px, shrunk by name length so the longest ("Excursión Privada con Capitán")
-              still fits the tile (88vw minus the page gutter and the tile padding). */}
-          <h3
-            className="mt-3 flex flex-1 items-center whitespace-nowrap font-heading text-2xl font-semibold leading-tight tracking-tight text-foreground"
-            style={{
-              fontSize: `calc(clamp(12px, calc((88vw - 68px) / ${(name.length * 0.56).toFixed(1)}), 24px) - var(--fs-cut))`,
-            }}
-          >
-            {name}
-          </h3>
-        </div>
-        <a
-          href={detailsHref}
-          onClick={handleDetailsClick}
-          onPointerEnter={preloadQuickView}
-          onFocus={preloadQuickView}
-          className="relative mx-4 mt-4 block w-[calc(100%-2rem)] cursor-pointer overflow-hidden rounded-2xl focus-visible:ring-2 focus-visible:ring-cta focus-visible:outline-none"
-          data-testid={`image-${id}`}
-          aria-label={isJetSki ? name : `${t.a11y.viewBoatDetails} ${name}`}
-        >
-          <BoatCardImage
-            image={image}
-            imageSrcSet={imageSrcSet}
-            imageTablet={imageTablet}
-            imageMobile={imageMobile}
-            imageAlt={imageAlt}
-            imageError={imageError}
-            onImageError={handleImageError}
-          />
-          {!isJetSki && (isRecommended || isPopular) && (
-            <span
-              className={`absolute right-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${
-                isRecommended
-                  ? "bg-cta text-primary-foreground dark:text-background"
-                  : "bg-popular text-popular-foreground"
-              }`}
-            >
-              {isRecommended ? (
-                <ThumbsUp className="h-3 w-3" aria-hidden="true" />
-              ) : (
-                <Star className="h-3 w-3 fill-popular-foreground" aria-hidden="true" />
-              )}
-              {isRecommended ? t.recommendation?.recommendedForYou : t.boats.mostPopular}
-            </span>
-          )}
-        </a>
-        <div className="flex w-full flex-col items-center px-5 pb-6 pt-4">
-          <p className="text-sm text-muted-foreground">
-            {capacity} {t.boats.people}
-            {enginePower ? ` · ${enginePower}` : ""}
-          </p>
-          <p className="mt-1 text-base text-foreground">
-            {isJetSki ? t.jetski?.fromLabel || t.boats.from : t.boats.from}{" "}
-            <span className="font-heading text-xl font-semibold tabular-nums">{basePrice}&euro;</span>
-          </p>
-          <div className="-mx-3 mt-4 flex flex-nowrap items-center justify-center gap-2">
-            <InteractiveHoverButton
-              tone="dark"
-              onClick={handleBooking}
-              className={PHONE_PAIR_BTN}
-              data-testid={`button-book-${id}`}
-            >
-              {isJetSki ? t.jetski?.requestCta || t.boats.book : t.boats.book}
-            </InteractiveHoverButton>
-            <InteractiveHoverButton
-              tone="light"
-              href={detailsHref}
-              onClick={handleDetailsClick}
-              onPointerEnter={preloadQuickView}
-              className={PHONE_PAIR_BTN}
-            >
-              {t.boats.viewDetails}
-            </InteractiveHoverButton>
-          </div>
-        </div>
-        {quickView}
-      </Card>
-    );
-  }
-
+  // One card for every size: whole boat in the photo, facts under it, and price and button always in sight (never on hover).
   return (
     <Card
-      className={`group/card flex h-full flex-col overflow-hidden transition-[transform,border-color] duration-300 motion-safe:hover:-translate-y-1 ${
-        isRecommended ? "border-2 border-cta" : "hover:border-cta/40"
-      }`}
+      className={cn(
+        "flex h-full flex-col rounded-[24px] border-0 bg-muted p-[8px] text-left",
+        isRecommended && "ring-2 ring-cta"
+      )}
     >
-      <div className="relative">
-        <a
-          href={detailsHref}
-          onClick={handleDetailsClick}
-          onPointerEnter={preloadQuickView}
-          onFocus={preloadQuickView}
-          className="relative block cursor-pointer group bg-muted focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 focus-visible:outline-none"
-          data-testid={`image-${id}`}
-          aria-label={isJetSki ? name : `${t.a11y.viewBoatDetails} ${name}`}
-        >
-          <BoatCardImage
-            image={image}
-            imageSrcSet={imageSrcSet}
-            imageTablet={imageTablet}
-            imageMobile={imageMobile}
-            imageAlt={imageAlt}
-            imageError={imageError}
-            onImageError={handleImageError}
-          />
-          {/* Bottom scrim so the white text reads on any photo. */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/85 via-black/45 to-transparent"
-          />
-          {!isJetSki && (
-            <span
-              className={`absolute left-3 top-3 z-10 truncate rounded-full ${isRecommended || isPopular ? "max-w-[55%]" : "max-w-[calc(100%-1.5rem)]"} bg-white px-3.5 py-1.5 text-xs font-medium text-[hsl(215_45%_20%)]`}
-            >
-              {licenseLabel}
-            </span>
-          )}
-          {!isJetSki && (isRecommended || isPopular) && (
-            <div className="absolute top-3 left-3 right-3 z-10 flex items-start justify-end gap-2">
-              <span
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${
-                  isRecommended
-                    ? "bg-cta text-primary-foreground dark:text-background"
-                    : "bg-popular text-popular-foreground"
-                }`}
-              >
-                {isRecommended ? (
-                  <ThumbsUp className="w-3 h-3" aria-hidden="true" />
-                ) : (
-                  <Star className="w-3 h-3 fill-popular-foreground" aria-hidden="true" />
-                )}
-                {isRecommended ? t.recommendation?.recommendedForYou : t.boats.mostPopular}
-              </span>
-            </div>
-          )}
-          {/* Name + facts. With a mouse it rests at the bottom and slides up when the price row is revealed;
-              on touch there is no hover, so it always sits above the price row. */}
-          <div className="absolute inset-x-0 bottom-[5.5rem] z-10 px-4 transition-transform duration-500 ease-out motion-reduce:transition-none [@media(hover:hover)]:translate-y-[4.5rem] [@media(hover:hover)]:group-hover/card:translate-y-0 [@media(hover:hover)]:group-focus-within/card:translate-y-0">
-            <h3 className="font-heading text-xl xl:text-2xl font-semibold leading-tight tracking-tight text-white">
-              {name}
-            </h3>
-            <p className="mt-1 text-sm text-white/85">
-              {capacity} {t.boats.people}
-              {enginePower ? ` · ${enginePower}` : ""}
-            </p>
-            {description && (
-              <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-white/85 max-sm:hidden">
-                {description}
-              </p>
+      <a
+        href={detailsHref}
+        onClick={handleDetailsClick}
+        onPointerEnter={preloadQuickView}
+        onFocus={preloadQuickView}
+        className="group relative block cursor-pointer rounded-[16px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cta"
+        data-testid={`image-${id}`}
+        aria-label={isJetSki ? name : `${t.a11y.viewBoatDetails} ${name}`}
+      >
+        <BoatCardImage
+          image={image}
+          imageSrcSet={imageSrcSet}
+          imageTablet={imageTablet}
+          imageMobile={imageMobile}
+          imageAlt={imageAlt}
+          imageError={imageError}
+          onImageError={handleImageError}
+        />
+        {!isJetSki && (isRecommended || isPopular) && (
+          <span
+            className={cn(
+              "absolute right-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold",
+              isRecommended
+                ? "bg-cta text-primary-foreground dark:text-background"
+                : "bg-popular text-popular-foreground"
             )}
-          </div>
-        </a>
-
-        {/* Price + CTA: always visible on touch, revealed on hover/focus with a mouse. Sibling of the link
-            (a button inside an anchor is invalid); only the button takes clicks, the rest falls through to the photo. */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-3 p-4 transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none [@media(hover:hover)]:translate-y-3 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/card:translate-y-0 [@media(hover:hover)]:group-hover/card:opacity-100 [@media(hover:hover)]:group-focus-within/card:translate-y-0 [@media(hover:hover)]:group-focus-within/card:opacity-100">
-          <div className="min-w-0 leading-none text-white">
-            <div className="mb-1 text-xs text-white/85">
-              {isJetSki ? t.jetski?.fromLabel || t.boats.from : t.boats.from}
-            </div>
-            <div className="font-heading text-2xl xl:text-3xl font-semibold tracking-tight tabular-nums">
-              {basePrice}&euro;
-            </div>
-          </div>
-          <InteractiveHoverButton
-            tone="light"
-            onClick={handleBooking}
-            className="pointer-events-auto flex-shrink-0 px-4 text-sm xl:px-5 xl:text-base focus-visible:ring-white focus-visible:ring-offset-black/40"
-            data-testid={`button-book-${id}`}
           >
-            {isJetSki ? t.jetski?.requestCta || t.boats.book : t.boats.book}
-          </InteractiveHoverButton>
+            {isRecommended ? (
+              <ThumbsUp className="h-3 w-3" aria-hidden="true" />
+            ) : (
+              <Star className="h-3 w-3 fill-popular-foreground" aria-hidden="true" />
+            )}
+            {isRecommended ? t.recommendation?.recommendedForYou : t.boats.mostPopular}
+          </span>
+        )}
+      </a>
+
+      <div className="flex grow flex-col px-[10px] pb-[10px] pt-4 bajo:pt-3">
+        <h3 className="text-balance font-heading text-[21px] font-semibold leading-[1.1] tracking-[-0.02em] text-foreground xl:text-[23px]">
+          {name}
+        </h3>
+        <p className="mt-2 text-sm leading-snug text-foreground">
+          {!isJetSki && <span className="block">{licenseLabel}</span>}
+          <span className="block">
+            {capacity} {t.boats.people}
+            {enginePower ? ` · ${enginePower}` : ""}
+          </span>
+        </p>
+        {description && (
+          <p className="mt-2 text-pretty text-sm leading-snug text-muted-foreground bajo:hidden">
+            {description}
+          </p>
+        )}
+
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-x-3 pt-4 bajo:pt-2">
+          <p className="whitespace-nowrap text-sm text-muted-foreground">
+            {isJetSki ? t.jetski?.fromLabel || t.boats.from : t.boats.from}{" "}
+            <span className="font-heading text-[28px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-foreground">
+              {basePrice}&euro;
+            </span>
+          </p>
+          <a
+            href={detailsHref}
+            onClick={handleDetailsClick}
+            onPointerEnter={preloadQuickView}
+            aria-label={`${t.boats.viewDetails}: ${name}`}
+            className="-my-2 inline-flex min-h-[44px] items-center whitespace-nowrap text-sm font-medium text-foreground underline underline-offset-4 hover:decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cta"
+          >
+            {t.boats.viewDetails}
+          </a>
         </div>
+        {/* "Book", not t.boats.book ("See price" in seven languages): the price is right above. */}
+        <button
+          type="button"
+          onClick={handleBooking}
+          className={cn(PILL_CTA, "mt-3 h-[52px] pl-[20px] pr-[16px] text-[16px] bajo:mt-2 bajo:h-[44px]")}
+          data-testid={`button-book-${id}`}
+        >
+          {isJetSki ? t.jetski?.requestCta || t.boats.book : t.availability.book}
+          <ArrowRight className={cn("h-[20px] w-[20px] shrink-0", PILL_ARROW)} aria-hidden="true" />
+        </button>
       </div>
 
       {quickView}

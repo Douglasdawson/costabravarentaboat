@@ -29,18 +29,16 @@ import type { PageKey } from "@shared/i18n-routes";
 import JetSkiRequestModal from "./JetSkiRequestModal";
 import { translateBoatText } from "@shared/boatTextTranslations";
 
-/** Skeleton that mirrors BoatCard: one photo tile with the name chip on top and the price pill below */
+/** Skeleton that mirrors BoatCard: photo, facts, price and button */
 function BoatCardSkeleton() {
   return (
-    <Card className="overflow-hidden">
-      <div className="relative w-full aspect-[5/4] sm:aspect-[4/5] bg-muted">
-        <Skeleton className="w-full h-full rounded-none" />
-        <div className="absolute top-3 left-3">
-          <Skeleton className="h-8 w-32 rounded-full" />
-        </div>
-        <div className="absolute bottom-3 left-3 right-3">
-          <Skeleton className="h-[76px] w-full rounded-2xl" />
-        </div>
+    <Card className="rounded-[24px] border-0 bg-muted p-[8px]">
+      <Skeleton className="aspect-[3/2] w-full rounded-[16px]" />
+      <div className="space-y-3 px-[10px] pb-[10px] pt-4">
+        <Skeleton className="h-6 w-2/3" />
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-7 w-1/3" />
+        <Skeleton className="h-[52px] w-full rounded-full" />
       </div>
     </Card>
   );
@@ -63,6 +61,10 @@ function getCurrentSeason(): "BAJA" | "MEDIA" | "ALTA" | null {
   if ((month >= 4 && month <= 6) || (month >= 9 && month <= 10)) return "BAJA";
   return null;
 }
+
+/** The trip with skipper is on the Pacific Craft: same boat, at anchor, so the row does not show one photo twice. */
+const CAPTAINED_PHOTO =
+  "/images/boats/pacific-craft/alquiler-barco-pacific-craft-625-rent-a-boat-costa-brava-blanes-cala-costa-brava.webp";
 
 /** Estimated height of a single boat card row (px). Used by the virtualizer. */
 const BOAT_ROW_HEIGHT = 520;
@@ -155,7 +157,7 @@ const VirtualizedBoatGrid = React.memo(function VirtualizedBoatGrid({
         {virtualizer.getVirtualItems().map(virtualRow => (
           <div
             key={virtualRow.key}
-            className="absolute left-0 w-full grid grid-cols-1 sm:grid-cols-2 min-[900px]:grid-cols-3 gap-4 sm:gap-6 xl:gap-8"
+            className="absolute left-0 w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
             style={{
               top: `${virtualRow.start}px`,
               height: `${virtualRow.size}px`,
@@ -265,11 +267,13 @@ function FleetSection({ excludeActivities = false }: FleetSectionProps) {
               ? getBoatImage(jsk.image)
               : boat.imageGallery?.[0]?.trim()
                 ? getBoatImage(boat.imageGallery[0].trim())
-                : boat.imageUrl
-                  ? getBoatImage(boat.imageUrl)
-                  : "/placeholder-boat.jpg",
+                : isCaptainedBoat(boat.id)
+                  ? CAPTAINED_PHOTO
+                  : boat.imageUrl
+                    ? getBoatImage(boat.imageUrl)
+                    : "/placeholder-boat.jpg",
             imageSrcSet:
-              jsk || boat.imageGallery?.[0]?.trim()
+              jsk || boat.imageGallery?.[0]?.trim() || isCaptainedBoat(boat.id)
                 ? ""
                 : boat.imageUrl
                   ? getBoatImageSrcSet(boat.imageUrl)
@@ -386,7 +390,7 @@ function FleetSection({ excludeActivities = false }: FleetSectionProps) {
       className={`pt-8 sm:pt-12 lg:pt-14 ${excludeActivities ? "pb-8 sm:pb-10 lg:pb-12" : "pb-16 sm:pb-24 lg:pb-32"} bg-background transition-[opacity,filter] duration-500 ${isVisible ? "opacity-100 blur-none" : "opacity-0 blur-[2px]"}`}
       id="fleet"
     >
-      <div className="container mx-auto px-4 max-w-7xl">
+      <div className="mx-auto max-w-[1424px] px-4">
         <div className="text-center mb-6 sm:mb-8 lg:mb-10">
           <h2 className="font-heading text-h2 font-semibold text-foreground tracking-tight mb-2 sm:mb-3 lg:mb-4 px-1 sm:px-2 text-balance">
             {t.fleet.title}
@@ -462,7 +466,7 @@ function FleetSection({ excludeActivities = false }: FleetSectionProps) {
 
         {isLoading ? (
           <div
-            className={`grid grid-cols-1 sm:grid-cols-2 ${sortedBoats.length % 3 === 0 ? "min-[900px]:grid-cols-3" : "min-[900px]:grid-cols-4"} gap-4 sm:gap-6 xl:gap-8 mb-10 sm:mb-14 lg:mb-16 ${PHONE_SCROLLER}`}
+            className={`grid grid-cols-1 sm:grid-cols-2 ${sortedBoats.length % 3 === 0 ? "lg:grid-cols-3" : "lg:grid-cols-4"} gap-4 mb-10 sm:mb-4 ${PHONE_SCROLLER}`}
           >
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className={PHONE_ITEM}>
@@ -479,7 +483,7 @@ function FleetSection({ excludeActivities = false }: FleetSectionProps) {
           />
         ) : (
           <div
-            className={`grid grid-cols-1 sm:grid-cols-2 ${sortedBoats.length % 3 === 0 ? "min-[900px]:grid-cols-3" : "min-[900px]:grid-cols-4"} gap-4 sm:gap-6 xl:gap-8 mb-3 sm:mb-14 lg:mb-16 ${PHONE_SCROLLER}`}
+            className={`grid grid-cols-1 sm:grid-cols-2 ${sortedBoats.length % 3 === 0 ? "lg:grid-cols-3" : "lg:grid-cols-4"} gap-4 mb-3 sm:mb-4 ${PHONE_SCROLLER}`}
             ref={gallery.ref}
             onScroll={gallery.onScroll}
           >
@@ -528,7 +532,7 @@ function FleetSection({ excludeActivities = false }: FleetSectionProps) {
           const btn =
             "inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-[calc(14.67px*var(--rs,1))] px-6 py-3 text-sm sm:text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background focus-visible:ring-offset-2 focus-visible:ring-offset-cta";
           return (
-            <div className="rounded-2xl bg-cta p-6 sm:p-8 lg:px-10 lg:py-9 text-primary-foreground dark:text-background flex flex-col items-center gap-6">
+            <div className="rounded-[24px] bg-cta p-6 sm:p-8 lg:px-10 lg:py-9 text-primary-foreground dark:text-background flex flex-col items-center gap-6">
               <div className="text-center">
                 <h3 className="font-heading text-2xl sm:text-3xl font-semibold tracking-tight text-balance">
                   {headline}

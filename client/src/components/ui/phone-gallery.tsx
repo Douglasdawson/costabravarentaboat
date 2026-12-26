@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
  * Phone-only horizontal scroll-snap gallery (the Apple "card set" pattern): a row of tiles with the
@@ -8,20 +8,6 @@ export const PHONE_SCROLLER =
   "max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:gap-3 max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-1 max-sm:scroll-px-4 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden";
 /** Width of one tile in the row; `82%` leaves a sliver of the next one visible. */
 export const PHONE_ITEM = "max-sm:w-[82%] max-sm:shrink-0 max-sm:snap-start";
-
-const PHONE_QUERY = "(max-width: 639px)";
-const subscribePhone = (cb: () => void) => {
-  const mql = window.matchMedia(PHONE_QUERY);
-  mql.addEventListener("change", cb);
-  return () => mql.removeEventListener("change", cb);
-};
-/** True under Tailwind's `sm` (640px). Only used by client-rendered lists, so no hydration flash. */
-export const useIsPhone = () =>
-  useSyncExternalStore(
-    subscribePhone,
-    () => window.matchMedia(PHONE_QUERY).matches,
-    () => false
-  );
 
 /**
  * Tracks which tile is in view and lets the dots jump to one. With `autoplayMs` it also advances by
