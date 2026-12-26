@@ -18,12 +18,7 @@ export function csrfProtection(req: Request, res: Response, next: NextFunction):
     return next();
   }
 
-  // Skip for the CRM DAMAR bridge (senal-link and its /deactivate): server-to-server
-  // fetch authenticated with x-api-key (CRM_API_KEY), so no cookie and no Origin.
-  if (req.path.startsWith("/api/crm/senal-link")) {
-    return next();
-  }
-  // Same contract for the sister school pushing alumni codes and using the account bridge (x-api-key = CRM_API_KEY).
+  // Skip for the sister school pushing alumni codes and using the account bridge (x-api-key = CRM_API_KEY).
   if (req.path === "/api/crm/alumni-code" || req.path.startsWith("/api/crm/cuenta/")) {
     return next();
   }

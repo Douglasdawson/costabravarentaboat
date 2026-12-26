@@ -195,7 +195,7 @@ POST /api/boats/:id/check-availability
 POST /api/quote                    # Cotización + hold temporal
 GET  /api/bookings/:id             # Detalle reserva
 POST /api/booking-inquiries        # Solicitud de reserva (acaba en WhatsApp)
-POST /api/stripe-webhook           # Webhook Stripe (tienda y senal del CRM)
+POST /api/stripe-webhook           # Webhook Stripe (tienda y tarjetas regalo)
 GET  /api/testimonials             # Testimonios verificados
 GET  /api/blog                     # Posts publicados
 GET  /api/blog/:slug               # Post por slug
@@ -328,7 +328,7 @@ draft → hold → pending_payment → confirmed
 
 No hay pago con tarjeta de una reserva: los endpoints que lo hacían se borraron el
 22-sep-2026 (nadie los llamaba y estaban públicos sin auth). Stripe se usa en la tienda
-(`/api/shop/*`) y en la señal del CRM DAMAR (`/api/crm/senal-link`).
+(`/api/shop/*`).
 
 ### 7.3 Buffer de Disponibilidad
 - Desarrollo: 5 minutos

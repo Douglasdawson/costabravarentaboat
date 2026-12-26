@@ -877,7 +877,7 @@ Calcula descuentos automaticos basados en fecha y ocupacion.
 > (`create-payment-intent`, `create-checkout-session`, su gemelo `-mock` y
 > `simulate-payment-success`) se borraron el 22-sep-2026: no los llamaba nadie desde el
 > cliente, estaban publicos sin autenticacion y creaban cargos reales. Stripe se usa en la
-> **tienda** (`/api/shop/*`) y en la **senal del CRM DAMAR** (`/api/crm/senal-link`).
+> **tienda** (`/api/shop/*`).
 
 ### `POST /api/stripe-webhook`
 

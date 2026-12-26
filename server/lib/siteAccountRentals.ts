@@ -1,10 +1,9 @@
-import { neon } from "@neondatabase/serverless";
 import { logger } from "./logger";
 
-// Read-only look at the CRM (crmdamar) rentals of ONE customer, keyed by their VERIFIED email.
-// Phone is deliberately not a key: it is typed at sign-up and never verified, so matching on it
-// would let anyone read someone else's rentals. rentals_real has no client id, only client_dni,
-// so we go email -> clients_real.dni -> rentals_real.client_dni (same bridge as crmDamarStats).
+// Rentals of ONE customer, asked to NauticFlow (the CRM) by their VERIFIED email. Phone is
+// deliberately not a key: it is typed at sign-up and never verified, so matching on it would let
+// anyone read someone else's rentals. The CRM does the matching and returns no personal data.
+// Contract: POST /api/cuenta/alquileres-web, server/cuenta.ts in the nauticflow repo.
 
 export type RentalStatus = "completed" | "upcoming" | "pending" | "cancelled";
 
@@ -27,68 +26,56 @@ export interface AccountRentals {
   eligibleCount: number;
 }
 
-interface Row {
+export interface CrmRental {
   id: number;
-  boat_type: string;
-  d: string | null;
-  start_time: string;
-  duration: number;
-  persons: number;
+  barco: string;
+  fecha: string;
+  hora: string;
+  minutos: number;
+  personas: number;
   total: number;
-  estado_reserva: string;
-  cancelled: boolean;
-  is_past: boolean;
+  pagado: boolean;
+  cancelado: boolean;
+  noShow: boolean;
 }
 
-export function rowToRental(r: Row): AccountRental {
-  const paid = r.estado_reserva === "reserva_pagada";
-  const status: RentalStatus = r.cancelled
+export function toAccountRental(r: CrmRental, today: string): AccountRental {
+  const status: RentalStatus = r.cancelado || r.noShow
     ? "cancelled"
-    : !paid
+    : !r.pagado
       ? "pending"
-      : r.is_past
+      : r.fecha < today
         ? "completed"
         : "upcoming";
   return {
     id: r.id,
-    boat: r.boat_type,
-    date: r.d ?? "",
-    startTime: r.start_time,
-    durationHours: r.duration,
-    persons: r.persons,
-    total: Number(r.total),
+    boat: r.barco,
+    date: r.fecha,
+    startTime: r.hora,
+    durationHours: r.minutos / 60,
+    persons: r.personas,
+    total: r.total,
     status,
-    earnsCredit: status === "completed" && Number(r.total) > 0,
+    earnsCredit: status === "completed" && r.total > 0,
   };
 }
 
+/** null = the CRM could not be asked. Never an empty list: that would read as "you have no rentals". */
 export async function getAccountRentals(verifiedEmail: string): Promise<AccountRentals | null> {
-  const url = process.env.CRMDAMAR_DATABASE_URL;
-  if (!url) return null;
+  const base = process.env.CLUB_SSO_URL;
+  const key = process.env.CLUB_SSO_KEY;
+  if (!base || !key) return null;
   try {
-    const sql = neon(url);
-    // date is TEXT with mixed formats (DD/MM/YYYY and ISO); unparseable rows are dropped by the
-    // CASE returning NULL, never guessed.
-    const rows = (await sql`
-      WITH me AS (
-        SELECT dni FROM clients_real
-        WHERE lower(trim(email)) = ${verifiedEmail}
-          AND dni NOT IN ('', 'PENDIENTE', 'ANONIMIZADO')
-      ), r AS (
-        SELECT id, boat_type, start_time, duration, persons, total, estado_reserva,
-               (cancelled_rain OR cancelled_sea OR cancelled_wind OR cancelled_breakdown OR cancelled_overbooking) AS cancelled,
-               CASE WHEN date ~ '^[0-9]{2}/[0-9]{2}/[0-9]{4}$' THEN to_date(date, 'DD/MM/YYYY')
-                    WHEN date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN left(date, 10)::date END AS dd
-        FROM rentals_real
-        WHERE client_dni IN (SELECT dni FROM me)
-      )
-      SELECT id, boat_type, to_char(dd, 'YYYY-MM-DD') AS d, start_time, duration, persons, total,
-             estado_reserva, cancelled,
-             (dd < (now() AT TIME ZONE 'Europe/Madrid')::date) AS is_past
-      FROM r WHERE dd IS NOT NULL
-      ORDER BY dd DESC, start_time DESC
-    `) as unknown as Row[];
-    const rentals = rows.map(rowToRental);
+    const res = await fetch(`${base.replace(/\/$/, "")}/api/cuenta/alquileres-web`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-key": key },
+      body: JSON.stringify({ email: verifiedEmail }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) throw new Error(`status ${res.status}`);
+    const { alquileres } = (await res.json()) as { alquileres: CrmRental[] };
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
+    const rentals = alquileres.map((r) => toAccountRental(r, today));
     return { rentals, eligibleCount: rentals.filter((x) => x.earnsCredit).length };
   } catch (err) {
     logger.error("[SiteAccount] CRM rentals lookup failed", { error: err instanceof Error ? err.message : String(err) });
