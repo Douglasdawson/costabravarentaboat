@@ -1798,7 +1798,7 @@ export const en: Translations = {
         id: "hasta-donde",
         question: "How far can I navigate?",
         answer:
-          "You can explore the entire coast between Blanes and Tossa de Mar. We recommend the coves of Sa Forcanera, Cala Bona and Cala Sant Francesc, accessible only by sea.",
+          "North as far as Sant Feliu de Guíxols; south, with no limit. We recommend the coves of Sa Forcanera, Cala Bona and Cala Sant Francesc, accessible only by sea.",
       },
       // Comparative questions
       {
@@ -3132,7 +3132,7 @@ export const en: Translations = {
       hastaDondeNavegar: {
         question: "How far can I navigate from Blanes?",
         answer:
-          "You can explore the entire coast between Blanes and Tossa de Mar. We recommend the coves of Sa Forcanera, Cala Bona and Cala Sant Francesc, accessible only by sea.",
+          "North as far as Sant Feliu de Guíxols; south, with no limit. We recommend the coves of Sa Forcanera, Cala Bona and Cala Sant Francesc, accessible only by sea.",
       },
       mascotas: {
         question: "Can I bring pets on board?",

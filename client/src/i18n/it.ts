@@ -1808,7 +1808,7 @@ export const it: Translations = {
         id: "hasta-donde",
         question: "Fino a dove posso navigare?",
         answer:
-          "Puoi esplorare tutta la costa tra Blanes e Tossa de Mar. Ti consigliamo le calette di Sa Forcanera, Cala Bona e Cala Sant Francesc, accessibili solo via mare.",
+          "A nord fino a Sant Feliu de Guíxols; a sud, senza limiti. Ti consigliamo le calette di Sa Forcanera, Cala Bona e Cala Sant Francesc, accessibili solo via mare.",
       },
     ],
   },
@@ -3092,7 +3092,7 @@ export const it: Translations = {
       hastaDondeNavegar: {
         question: "Fino a dove posso navigare da Blanes?",
         answer:
-          "Puoi esplorare tutta la costa tra Blanes e Tossa de Mar. Ti consigliamo le calette di Sa Forcanera, Cala Bona e Cala Sant Francesc, accessibili solo via mare.",
+          "A nord fino a Sant Feliu de Guíxols; a sud, senza limiti. Ti consigliamo le calette di Sa Forcanera, Cala Bona e Cala Sant Francesc, accessibili solo via mare.",
       },
       mascotas: {
         question: "Posso portare animali domestici a bordo?",

@@ -1814,7 +1814,7 @@ export const fr: Translations = {
         id: "hasta-donde",
         question: "Jusqu'où puis-je naviguer ?",
         answer:
-          "Vous pouvez explorer toute la côte entre Blanes et Tossa de Mar. Nous vous recommandons les criques de Sa Forcanera, Cala Bona et Cala Sant Francesc, accessibles uniquement par la mer.",
+          "Au nord, jusqu'à Sant Feliu de Guíxols ; au sud, sans limite. Nous vous recommandons les criques de Sa Forcanera, Cala Bona et Cala Sant Francesc, accessibles uniquement par la mer.",
       },
     ],
   },
@@ -3098,7 +3098,7 @@ export const fr: Translations = {
       hastaDondeNavegar: {
         question: "Jusqu'où puis-je naviguer depuis Blanes ?",
         answer:
-          "Vous pouvez explorer toute la côte entre Blanes et Tossa de Mar. Nous vous recommandons les criques de Sa Forcanera, Cala Bona et Cala Sant Francesc, accessibles uniquement par la mer.",
+          "Au nord, jusqu'à Sant Feliu de Guíxols ; au sud, sans limite. Nous vous recommandons les criques de Sa Forcanera, Cala Bona et Cala Sant Francesc, accessibles uniquement par la mer.",
       },
       mascotas: {
         question: "Puis-je emmener des animaux à bord ?",

@@ -1811,7 +1811,7 @@ export const nl: Translations = {
         id: "hasta-donde",
         question: "Hoe ver kan ik varen?",
         answer:
-          "Je kunt de hele kust tussen Blanes en Tossa de Mar verkennen. We raden de baaien van Sa Forcanera, Cala Bona en Cala Sant Francesc aan, alleen bereikbaar vanaf zee.",
+          "Naar het noorden tot Sant Feliu de Guíxols, naar het zuiden zonder limiet. We raden de baaien van Sa Forcanera, Cala Bona en Cala Sant Francesc aan, alleen bereikbaar vanaf zee.",
       },
     ],
   },
@@ -3094,7 +3094,7 @@ export const nl: Translations = {
       hastaDondeNavegar: {
         question: "Hoe ver kan ik varen vanaf Blanes?",
         answer:
-          "Je kunt de hele kust verkennen tussen Blanes en Tossa de Mar. We raden de baaien Sa Forcanera, Cala Bona en Cala Sant Francesc aan, alleen bereikbaar per boot.",
+          "Naar het noorden tot Sant Feliu de Guíxols, naar het zuiden zonder limiet. We raden de baaien Sa Forcanera, Cala Bona en Cala Sant Francesc aan, alleen bereikbaar per boot.",
       },
       mascotas: {
         question: "Kan ik huisdieren meenemen aan boord?",

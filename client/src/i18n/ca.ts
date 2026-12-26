@@ -1806,7 +1806,7 @@ export const ca: Translations = {
         id: "hasta-donde",
         question: "Fins on puc navegar?",
         answer:
-          "Pots explorar tota la costa entre Blanes i Tossa de Mar. Et recomanem les cales de Sa Forcanera, Cala Bona i Cala Sant Francesc, accessibles només per mar.",
+          "Al nord, fins a Sant Feliu de Guíxols; al sud, sense límit. Et recomanem les cales de Sa Forcanera, Cala Bona i Cala Sant Francesc, accessibles només per mar.",
       },
     ],
   },
@@ -3084,7 +3084,7 @@ export const ca: Translations = {
       hastaDondeNavegar: {
         question: "Fins on puc navegar des de Blanes?",
         answer:
-          "Pots explorar tota la costa entre Blanes i Tossa de Mar. Et recomanem les cales de Sa Forcanera, Cala Bona i Cala Sant Francesc, accessibles només per mar.",
+          "Al nord, fins a Sant Feliu de Guíxols; al sud, sense límit. Et recomanem les cales de Sa Forcanera, Cala Bona i Cala Sant Francesc, accessibles només per mar.",
       },
       mascotas: {
         question: "Puc portar mascotes a bord?",
