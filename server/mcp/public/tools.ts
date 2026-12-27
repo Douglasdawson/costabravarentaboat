@@ -216,7 +216,7 @@ export function registerPublicTools(server: McpServer, ctx: ToolContext): void {
     "check_availability",
     {
       title: "Check availability",
-      description: "Free departure times of one boat on one date, with the longest rental in hours from each. Reads the live reservations. The team still confirms every request, so say 'free right now', not 'booked'. Season: April to October.",
+      description: "Free departure times of one boat on one date, with the longest rental in hours from each. Reads the live reservations. A free time is not a booking: the team confirms every request. Season: April to October.",
       inputSchema: {
       boatId: z.string().min(1).max(64).describe("Boat id, exactly as returned by search_boats"),
       date: DATE,
@@ -461,7 +461,7 @@ export function registerPublicTools(server: McpServer, ctx: ToolContext): void {
     "get_glossary",
     {
       title: "Get nautical glossary",
-      description: "Return the 18-term nautical glossary (LNB, PER, milla náutica, fondear, eslora, cala, etc.) with full definitions in Spanish. Useful for answering 'what is X' style queries with authoritative wording.",
+      description: "Nautical glossary (licence types, nautical mile, anchoring, boat length, cove, etc.) with full definitions in Spanish.",
       inputSchema: {},
       annotations: { title: "Get nautical glossary", ...READ_ONLY },
     },

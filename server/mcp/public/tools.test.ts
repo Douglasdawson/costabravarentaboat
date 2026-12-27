@@ -58,6 +58,11 @@ describe("public MCP tools", () => {
     expect(tools.map((t) => t.name)).not.toContain("request_booking_hold");
   });
 
+  it("descriptions never tell the model how to behave (directory policy)", async () => {
+    const { tools } = await (await (await connect())("get_glossary")).list();
+    for (const t of tools) expect(t.description, t.name).not.toMatch(/\b(say|tell|always|never|must|should|prefer|instead of|ignore)\b/i);
+  });
+
   it("check_availability offers only departures long enough to sell", async () => {
     getDailyBookings.mockResolvedValue([{ startTime: new Date(`${DATE}T10:00:00Z`), endTime: new Date(`${DATE}T18:00:00Z`) }]); // 12-20 Madrid
     const r = JSON.parse((await (await connect())("check_availability", { boatId: "pacific-craft-625", date: DATE })).text);
