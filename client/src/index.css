@@ -518,8 +518,25 @@ html.crm {
     visibility: hidden;
   }
 
-  .booking-step {
-    animation: booking-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* Each block of the step comes in from the side the step is on, the lower ones from a bit further. */
+  .booking-step > * > * {
+    --from: 28px;
+    animation: step-in 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .booking-step > * > :nth-child(2) {
+    --from: 42px;
+  }
+  .booking-step > * > :nth-child(n + 3) {
+    --from: 56px;
+  }
+  .booking-step.is-back > * > * {
+    --side: -1;
+  }
+  @keyframes step-in {
+    from {
+      opacity: 0;
+      translate: calc(var(--from) * var(--side, 1)) 0;
+    }
   }
   /* Booking modal entrance. shadcn's default slides it in from the top-left corner; this one fades and rises
      at every size (the modal is a floating card, not a sheet). Opacity-only under reduced motion. */
@@ -529,6 +546,65 @@ html.crm {
   .booking-modal[data-state="closed"] {
     animation: booking-out 160ms ease-in both !important;
   }
+  /* Windows that grow out of their button (lib/clickEffects.ts): a veil does the travelling, the window only shows
+     while it is covered. */
+  [data-grow][data-state="open"] {
+    animation: grow-in 480ms linear both !important;
+  }
+  [data-grow][data-state="closed"] {
+    animation: grow-out 380ms linear both !important;
+  }
+  @keyframes grow-in {
+    0%,
+    38% {
+      opacity: 0;
+    }
+    42%,
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes grow-out {
+    0%,
+    24% {
+      opacity: 1;
+    }
+    25%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .draw-check path {
+    stroke-dasharray: 24;
+    animation: draw-check 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  @keyframes draw-check {
+    from {
+      stroke-dashoffset: 24;
+    }
+  }
+
+  /* A copied code is marked as if selected. */
+  .copy-mark {
+    position: relative;
+    isolation: isolate;
+  }
+  .copy-mark::before {
+    content: "";
+    position: absolute;
+    inset: -2px -6px;
+    z-index: -1;
+    border-radius: 6px;
+    background: hsl(210 60% 60% / 0.4);
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .copy-mark.is-copied::before {
+    scale: 1 1;
+  }
+
   @keyframes booking-in {
     from {
       opacity: 0;
@@ -822,6 +898,13 @@ html.crm {
   .social-proof-transition {
     transition: none !important;
   }
+}
+
+/* Theme change: only the new theme moves (a circle from the button, drawn in use-theme.tsx). */
+[data-theme-reveal]::view-transition-old(root),
+[data-theme-reveal]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 @media print {

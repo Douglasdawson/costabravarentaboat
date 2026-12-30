@@ -72,7 +72,7 @@ export default function SlotConflictBanner({
               key={alt.time}
               type="button"
               onClick={() => onPickAlternative(alt.time)}
-              className="rounded-full border border-foreground/30 bg-background px-3 py-1.5 text-sm font-semibold text-primary dark:text-chart-1 hover:bg-primary/10 active:scale-95 transition-all min-h-9"
+              className="rounded-full border border-foreground/30 bg-background px-3 py-1.5 text-sm font-semibold text-primary dark:text-chart-1 hover:bg-primary/10 transition-all min-h-9"
             >
               {alt.time}
               {timeSuffix}

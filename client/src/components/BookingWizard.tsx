@@ -1,3 +1,4 @@
+import { floodWhatsApp } from "@/lib/clickEffects";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Loader2, X } from "lucide-react";
 import type { Boat } from "@shared/schema";
@@ -223,6 +224,18 @@ export default function BookingWizard(props: BookingWizardProps) {
   ];
   const price = props.getBookingPrice();
 
+  // Steps come in from the side they are on: next from the right, back from the left.
+  const trail = useRef({ now: currentStep, backwards: false });
+  if (trail.current.now !== currentStep) {
+    trail.current = { now: currentStep, backwards: currentStep < trail.current.now };
+  }
+  const { backwards } = trail.current;
+
+  const sendRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (busy && sendRef.current) floodWhatsApp(sendRef.current);
+  }, [busy]);
+
   return (
     <div className="flex h-full min-h-0" role="form" aria-label={t.a11y.bookingForm}>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -295,7 +308,7 @@ export default function BookingWizard(props: BookingWizardProps) {
           ref={scrollRef}
           className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-5 pb-5 pt-3 sm:px-8 sm:pt-5 [@media(max-height:700px)]:pb-3 [@media(max-height:700px)]:pt-1 bajo:!pt-1"
         >
-          <div key={currentStep} className="booking-step">
+          <div key={currentStep} className={cn("booking-step", backwards && "is-back")}>
             {currentStep === 1 && <StepWhenWho {...props} />}
             {currentStep === 2 && <StepBoat {...props} />}
             {currentStep === 3 && (
@@ -376,6 +389,7 @@ export default function BookingWizard(props: BookingWizardProps) {
                     "Te respondemos en menos de 2 horas. Sin pago online, sin compromiso."}
                 </p>
                 <button
+                  ref={sendRef}
                   type="button"
                   onClick={async () => {
                     setIsSubmitting(true);
@@ -384,17 +398,20 @@ export default function BookingWizard(props: BookingWizardProps) {
                   }}
                   disabled={busy}
                   className={cn(
-                    "flex min-h-[52px] min-w-0 flex-1 items-center gap-3 rounded-full bg-whatsapp py-2 pl-5 pr-5 text-left text-base font-semibold leading-tight text-[hsl(240_53%_11%)] max-[359px]:pl-4 max-[359px]:text-[15px] transition-transform active:scale-[0.98] disabled:opacity-60 motion-reduce:transition-none sm:flex-none",
+                    "flex min-h-[52px] min-w-0 flex-1 items-center gap-3 rounded-full bg-whatsapp py-2 pl-5 pr-5 text-left text-base font-semibold leading-tight text-[hsl(240_53%_11%)] max-[359px]:pl-4 max-[359px]:text-[15px] transition-transform disabled:cursor-default motion-reduce:transition-none sm:flex-none",
                     FOCUS
                   )}
                 >
+                  <SiWhatsapp className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  <span className="min-w-0 flex-1">{t.booking.sendBookingRequest}</span>
                   {busy ? (
                     <Loader2 className="h-5 w-5 shrink-0 animate-spin" aria-hidden="true" />
                   ) : (
-                    <SiWhatsapp className="h-5 w-5 shrink-0" aria-hidden="true" />
+                    <ArrowRight
+                      className="h-5 w-5 shrink-0 max-[359px]:hidden"
+                      aria-hidden="true"
+                    />
                   )}
-                  <span className="min-w-0 flex-1">{t.booking.sendBookingRequest}</span>
-                  <ArrowRight className="h-5 w-5 shrink-0 max-[359px]:hidden" aria-hidden="true" />
                 </button>
                 <span role="status" aria-live="polite" className="sr-only">
                   {busy ? (t.a11y.sendingBooking ?? "") : ""}

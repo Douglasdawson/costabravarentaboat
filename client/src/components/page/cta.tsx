@@ -8,7 +8,7 @@ export const PILL_ARROW =
 
 /** Main action of the framed hero and the closing band: full-width navy pill, label left and arrow right. */
 export const PILL_CTA =
-  "group flex h-[56px] w-full items-center justify-between gap-3 rounded-full bg-cta pl-[24px] pr-[20px] text-left text-[length:clamp(14.5px,4.5vw,17px)] font-medium leading-tight text-balance text-cta-foreground transition-transform duration-200 active:scale-[0.98] motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cta dark:text-background";
+  "group flex h-[56px] w-full items-center justify-between gap-3 rounded-full bg-cta pl-[24px] pr-[20px] text-left text-[length:clamp(14.5px,4.5vw,17px)] font-medium leading-tight text-balance text-cta-foreground transition-transform duration-200 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cta dark:text-background";
 
 /**
  * Closing block of a page: a navy card, title and text on the left and one or two pills on the right (stacked below

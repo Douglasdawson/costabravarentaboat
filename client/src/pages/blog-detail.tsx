@@ -1,3 +1,4 @@
+import { CopyIcon, Roll } from "@/components/ui/click-effects";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams, useLocation } from "wouter";
 import ReactMarkdown from "react-markdown";
@@ -7,17 +8,7 @@ import { SEO } from "@/components/SEO";
 import { PillButton } from "@/components/ui/pill-button";
 import { CtaSheet, H2, PageHero, PageShell, PILL_ON_NAVY, Rise, Sheet } from "@/components/page";
 import { cn } from "@/lib/utils";
-import {
-  Clock,
-  Tag,
-  Share2,
-  Copy,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  List,
-  Anchor,
-} from "lucide-react";
+import { Clock, Tag, Share2, ChevronLeft, ChevronRight, List, Anchor } from "lucide-react";
 import { AuthorByline } from "@/components/blog/AuthorByline";
 import type React from "react";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
@@ -460,8 +451,8 @@ function ShareButtons({
           onClick={handleCopy}
           className="inline-flex min-h-11 items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border border-border text-foreground [@media(hover:hover)]:hover:bg-muted transition-colors motion-reduce:transition-none"
         >
-          {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-          {copied ? bd.linkCopied : bd.copyLink}
+          <CopyIcon copied={copied} className="size-4" />
+          <Roll value={copied ? bd.linkCopied : bd.copyLink} />
         </button>
         {typeof navigator !== "undefined" && "share" in navigator && (
           <button

@@ -2497,6 +2497,11 @@ export interface Translations {
     continueToStep: string;
     submitBookingWhatsApp: string;
     sendingBooking?: string;
+    openingWhatsApp?: string;
+    retry?: string;
+    sending?: string;
+    maxPeople?: string;
+    minPeople?: string;
     filterByLicense: string;
     phonePrefix: string;
     scrollToTop: string;

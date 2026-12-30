@@ -346,7 +346,7 @@ export function PlansTiers({
                   href={waitlistUrl}
                   data-testid={`cta-plan-${i}`}
                   aria-label={`${cta}: ${p.name}`}
-                  className={`group flex h-[52px] w-full items-center justify-between gap-2 rounded-full pl-[22px] pr-[18px] text-left text-[15px] font-medium leading-tight transition-transform duration-200 active:scale-[0.98] motion-reduce:transition-none min-[740px]:max-lg:pl-[16px] min-[740px]:max-lg:pr-[12px] min-[740px]:max-lg:text-[14px] ${
+                  className={`group flex h-[52px] w-full items-center justify-between gap-2 rounded-full pl-[22px] pr-[18px] text-left text-[15px] font-medium leading-tight transition-transform duration-200 motion-reduce:transition-none min-[740px]:max-lg:pl-[16px] min-[740px]:max-lg:pr-[12px] min-[740px]:max-lg:text-[14px] ${
                     p.featured
                       ? "bg-background text-foreground shadow-hundida"
                       : "bg-cta text-cta-foreground"
@@ -400,7 +400,7 @@ export function PlansTiers({
             </p>
             <Link
               href={getLocalizedPath("categoryLicensed", lang)}
-              className="mt-5 inline-flex h-[44px] w-fit items-center gap-2 rounded-full bg-background px-[18px] text-sm font-medium text-foreground shadow-hundida transition-transform duration-200 active:scale-[0.98] motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+              className="mt-5 inline-flex h-[44px] w-fit items-center gap-2 rounded-full bg-background px-[18px] text-sm font-medium text-foreground shadow-hundida transition-transform duration-200 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
             >
               {b.rental.link}
               <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />

@@ -159,7 +159,11 @@ export default function StepExtras({
                   )}
                 >
                   {on ? (
-                    <Check className="h-4 w-4 shrink-0" strokeWidth={3} aria-hidden="true" />
+                    <Check
+                      className="draw-check h-4 w-4 shrink-0"
+                      strokeWidth={3}
+                      aria-hidden="true"
+                    />
                   ) : (
                     <ExtraIcon className="h-4 w-4 shrink-0" />
                   )}

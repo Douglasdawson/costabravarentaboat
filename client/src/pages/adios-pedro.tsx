@@ -1,6 +1,8 @@
+import { cn } from "@/lib/utils";
+import { CopyIcon, SendContent } from "@/components/ui/click-effects";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll } from "motion/react";
-import { Check, Copy } from "lucide-react";
+import {} from "lucide-react";
 import { PillButton } from "@/components/ui/pill-button";
 import { FaqList, H2, PageShell, PILL_SECONDARY, Rise, Sheet } from "@/components/page";
 import { SiInstagram, SiWhatsapp } from "@/components/icons/BrandIcons";
@@ -353,7 +355,7 @@ export default function AdiosPedroPage() {
               <p className="mt-6 text-sm text-muted-foreground">{s.success.codeLabel}</p>
               <div className="mt-2 flex items-center justify-center gap-2">
                 <span className="whitespace-nowrap font-heading text-[length:calc(clamp(1.05rem,5vw,1.9rem)_-_var(--fs-cut))] font-bold tracking-[0.03em] text-foreground">
-                  {code}
+                  <span className={cn("copy-mark", copied && "is-copied")}>{code}</span>
                 </span>
                 <button
                   type="button"
@@ -361,11 +363,7 @@ export default function AdiosPedroPage() {
                   aria-label={copied ? s.success.copied : s.success.copy}
                   className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-cta transition-opacity hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta"
                 >
-                  {copied ? (
-                    <Check className="h-5 w-5" aria-hidden="true" />
-                  ) : (
-                    <Copy className="h-5 w-5" aria-hidden="true" />
-                  )}
+                  <CopyIcon copied={copied} className="h-5 w-5" />
                 </button>
               </div>
               <div className="mt-8 flex flex-col items-center gap-3">
@@ -541,7 +539,13 @@ export default function AdiosPedroPage() {
                   disabled={status === "submitting"}
                   className={`${FORM_CTA_CLASS} w-full`}
                 >
-                  {status === "submitting" ? s.form.submitting : s.form.submit}
+                  <SendContent
+                    state={
+                      status === "submitting" ? "sending" : status === "error" ? "error" : "idle"
+                    }
+                    label={s.form.submit}
+                    sending={s.form.submitting}
+                  />
                 </button>
 
                 <p className="text-xs leading-relaxed text-white/70 text-pretty">

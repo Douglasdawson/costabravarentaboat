@@ -1,5 +1,6 @@
+import { SendContent } from "@/components/ui/click-effects";
 import { useState } from "react";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -98,7 +99,8 @@ export default function JetSkiRequestModal({ product, onClose }: JetSkiRequestMo
 
   const selectedSlot = product.slots.find(s => s.id === slotId) ?? product.slots[0];
   const wa = language === "es" ? WA_COPY.es : WA_COPY.en;
-  const waProductName = language === "es" ? product.name : (PRODUCT_NAME_EN[product.id] ?? product.name);
+  const waProductName =
+    language === "es" ? product.name : (PRODUCT_NAME_EN[product.id] ?? product.name);
 
   // Effective price for the chosen party size: some slots (the 15-min circuit)
   // are priced per person (65€ for 1, 80€ for 2). Per-craft slots ignore this.
@@ -299,7 +301,12 @@ export default function JetSkiRequestModal({ product, onClose }: JetSkiRequestMo
                             {slot.label}
                             {slot.price2 && t.jetskiLanding?.pricePerTwo && (
                               <span className="ml-1 text-xs font-normal text-muted-foreground">
-                                ({t.jetskiLanding.pricePerTwo.replace("{price}", String(slot.price2))})
+                                (
+                                {t.jetskiLanding.pricePerTwo.replace(
+                                  "{price}",
+                                  String(slot.price2)
+                                )}
+                                )
                               </span>
                             )}
                           </span>
@@ -439,10 +446,17 @@ export default function JetSkiRequestModal({ product, onClose }: JetSkiRequestMo
                 disabled={status === "submitting"}
                 className={`${CTA_CLASS} min-h-12 w-full px-8 text-base`}
               >
-                {status === "submitting"
-                  ? m?.submitting || "Enviando..."
-                  : m?.submit || "Enviar solicitud"}
-                {status !== "submitting" && <ArrowRight className="h-5 w-5" />}
+                <SendContent
+                  state={
+                    status === "submitting"
+                      ? "sending"
+                      : status === "error" && firstName.trim() && phoneNumber.trim()
+                        ? "error"
+                        : "idle"
+                  }
+                  label={m?.submit || "Enviar solicitud"}
+                  sending={m?.submitting || "Enviando..."}
+                />
               </button>
 
               <button

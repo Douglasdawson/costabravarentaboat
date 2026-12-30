@@ -139,7 +139,7 @@ export default function FeaturesSection() {
                 >
                   <a
                     href={link.href}
-                    className="group/link inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-background pl-4 pr-3 text-sm font-medium text-foreground transition-[background-color,color,border-color,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 active:scale-[0.98] [@media(hover:hover)]:hover:border-cta [@media(hover:hover)]:hover:bg-cta [@media(hover:hover)]:hover:text-cta-foreground"
+                    className="group/link inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-background pl-4 pr-3 text-sm font-medium text-foreground transition-[background-color,color,border-color,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 [@media(hover:hover)]:hover:border-cta [@media(hover:hover)]:hover:bg-cta [@media(hover:hover)]:hover:text-cta-foreground"
                   >
                     {link.label}
                     <ArrowUpRight

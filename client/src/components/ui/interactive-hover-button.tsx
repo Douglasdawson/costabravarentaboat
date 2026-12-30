@@ -50,7 +50,7 @@ export function InteractiveHoverButton({
       {...extra}
       {...props}
       className={cn(
-        "group/ihb relative inline-flex min-h-11 cursor-pointer items-center justify-center overflow-hidden whitespace-normal rounded-[calc(15px*var(--rs,1))] border px-6 py-2.5 text-center max-w-full text-sm font-medium active:scale-[0.97] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+        "group/ihb relative inline-flex min-h-11 cursor-pointer items-center justify-center overflow-hidden whitespace-normal rounded-[calc(15px*var(--rs,1))] border px-6 py-2.5 text-center max-w-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
         t.base,
         className
       )}

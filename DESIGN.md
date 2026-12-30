@@ -199,6 +199,12 @@ All shadow values use the foreground hue (navy-tinted), never pure black. In dar
 
 Cualquier nuevo elemento sticky/fijo que se proponga debe (a) tener una razón estructural análoga (legibilidad sobre scroll), (b) declararse explícitamente aquí. Si solo es "para destacar", aplicar la pauta `Cómo destacar sin shadow` en su lugar.
 
+### Click effects
+
+- One press for every button plus one gesture per action, from a single listener: `client/src/lib/clickEffects.ts` (mounted by `<ClickEffects />`). It recognises the action by the icon, `aria-pressed` or the wa.me link, so a new button needs nothing. Never add `active:scale-*`; opt out with `data-no-effect`. The CRM is excluded.
+- Pieces in `components/ui/click-effects.tsx`: `SendContent` (every submit), `Roll` (numbers and labels that change), `CopyIcon`, `GrowFromButton` (inside any window not built on `DialogContent` / `SheetContent`).
+- The two cookie buttons always share the same effect (AEPD).
+
 ## 5. Components
 
 ### Buttons

@@ -1,3 +1,4 @@
+import { SendContent } from "@/components/ui/click-effects";
 import { useState, useEffect } from "react";
 import { useRoute } from "wouter";
 import { Loader2 } from "lucide-react";
@@ -180,8 +181,11 @@ export default function CancelBookingPage({ token: tokenProp }: { token?: string
             disabled={cancelling}
             className="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-semibold"
           >
-            {cancelling ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-            Confirmar cancelación
+            <SendContent
+              state={cancelling ? "sending" : "idle"}
+              label={"Confirmar cancelación"}
+              sending={"Confirmar cancelación"}
+            />
           </Button>
           <a
             href={localizedPath("home")}

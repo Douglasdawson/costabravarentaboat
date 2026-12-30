@@ -1,3 +1,6 @@
+import { useRef, useState } from "react";
+import { Roll } from "@/components/ui/click-effects";
+import { shake } from "@/lib/clickEffects";
 import { Minus, Plus } from "lucide-react";
 import type { Locale } from "date-fns";
 import { ca } from "date-fns/locale/ca";
@@ -38,7 +41,7 @@ const toISO = (d: Date): string =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 const STEP_BUTTON = cn(
-  "flex size-[48px] items-center justify-center rounded-full bg-background text-foreground shadow-hundida transition-colors disabled:opacity-40",
+  "flex size-[48px] items-center justify-center rounded-full bg-background text-foreground shadow-hundida transition-colors aria-disabled:opacity-40",
   FOCUS
 );
 
@@ -69,7 +72,15 @@ export default function StepWhenWho({
     return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
   };
 
+  const countRef = useRef<HTMLSpanElement>(null);
+  const [limit, setLimit] = useState<"min" | "max" | null>(null);
+  /** The buttons stay alive at the limits: the number says no and a line says why. */
+  const refuse = (which: "min" | "max") => {
+    shake(countRef.current);
+    setLimit(which);
+  };
   const setPeople = (next: number) => {
+    setLimit(null);
     setNumberOfPeople(String(next));
     handleBlur("people");
   };
@@ -142,8 +153,8 @@ export default function StepWhenWho({
             <div className="flex shrink-0 items-center justify-between gap-1">
               <button
                 type="button"
-                onClick={() => people > 1 && setPeople(people - 1)}
-                disabled={people <= 1}
+                onClick={() => (people > 1 ? setPeople(people - 1) : refuse("min"))}
+                aria-disabled={people <= 1}
                 aria-label={t.a11y.decreasePeople}
                 className={STEP_BUTTON}
               >
@@ -153,12 +164,14 @@ export default function StepWhenWho({
                 className="w-12 text-center font-heading text-[26px] font-semibold leading-none tabular-nums"
                 aria-live="polite"
               >
-                {people}
+                <span ref={countRef} className="inline-block">
+                  <Roll value={people} />
+                </span>
               </p>
               <button
                 type="button"
-                onClick={() => people < PEOPLE_CAP && setPeople(people + 1)}
-                disabled={people >= PEOPLE_CAP}
+                onClick={() => (people < PEOPLE_CAP ? setPeople(people + 1) : refuse("max"))}
+                aria-disabled={people >= PEOPLE_CAP}
                 aria-label={t.a11y.increasePeople}
                 className={STEP_BUTTON}
               >
@@ -166,6 +179,10 @@ export default function StepWhenWho({
               </button>
             </div>
           </div>
+          <p role="status" className={cn("text-sm text-muted-foreground", limit && "mt-1.5")}>
+            {limit === "max" && t.a11y.maxPeople?.replace("{max}", String(PEOPLE_CAP))}
+            {limit === "min" && t.a11y.minPeople}
+          </p>
           {showFieldError("people") && (
             <p id="error-people" className="mt-1.5 text-sm text-destructive">
               {getFieldError("people")}

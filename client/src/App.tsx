@@ -1,3 +1,4 @@
+import { ClickEffects } from "@/components/ui/click-effects";
 import { useState, useEffect, useRef, lazy, Suspense, Component } from "react";
 import { Switch, Route, useSearch, useLocation, useParams, Redirect } from "wouter";
 import { queryClient } from "./lib/queryClient";
@@ -641,6 +642,7 @@ function App() {
           <BookingModalProvider>
             <TooltipProvider>
               <Toaster />
+              <ClickEffects />
               <RouteProgressBar />
               <Router />
               <Suspense fallback={null}>

@@ -1,3 +1,4 @@
+import { Roll } from "@/components/ui/click-effects";
 import { CheckCircle } from "lucide-react";
 import type { BookingWizardProps } from "@/components/BookingWizard";
 import { formatBookingDate } from "@/utils/intl-helpers";
@@ -84,7 +85,7 @@ export default function BookingAside(props: BookingWizardProps) {
             <p className="flex items-baseline justify-between gap-3" aria-live="polite">
               <span className="text-sm">{t.priceSummary?.total || "Total"}</span>
               <span className="font-heading text-[34px] font-semibold leading-none tabular-nums">
-                {total}€
+                <Roll value={`${total}€`} />
               </span>
             </p>
           ) : (

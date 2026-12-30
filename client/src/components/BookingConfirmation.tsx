@@ -1,5 +1,6 @@
+import { CopyIcon, Roll } from "@/components/ui/click-effects";
 import { useState, useEffect, useRef } from "react";
-import { Check, Copy, Gift, X, Clock, MapPin } from "lucide-react";
+import { Check, Gift, X, Clock, MapPin } from "lucide-react";
 import { SiWhatsapp } from "@/components/icons/BrandIcons";
 import { useTranslations } from "@/lib/translations";
 import { useLanguage } from "@/hooks/use-language";
@@ -45,6 +46,15 @@ export function BookingConfirmation({
   const ap = t.activitiesPage;
 
   // Initialize checklist
+  const [copied, setCopied] = useState<"link" | "code" | null>(null);
+  const copiedTimer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
+  const flagCopied = (what: "link" | "code") => {
+    setCopied(what);
+    window.clearTimeout(copiedTimer.current);
+    copiedTimer.current = window.setTimeout(() => setCopied(null), 2000);
+  };
+
   useEffect(() => {
     if (ct?.checklistItems) {
       setCheckedItems(new Array(ct.checklistItems.length).fill(false));
@@ -100,11 +110,7 @@ export function BookingConfirmation({
   const handleCopyLink = () => {
     navigator.clipboard
       .writeText("https://www.costabravarentaboat.com")
-      .then(() => {
-        toast({
-          title: ct.linkCopied,
-        });
-      })
+      .then(() => flagCopied("link"))
       .catch(() => {
         toast({
           title: ct.copyError || "Error al copiar",
@@ -120,7 +126,7 @@ export function BookingConfirmation({
   const copyCode = () => {
     navigator.clipboard
       .writeText(REPEAT_DISCOUNT_CODE)
-      .then(() => toast({ title: ct.linkCopied }))
+      .then(() => flagCopied("code"))
       .catch(() =>
         toast({
           title: ct.copyError || "Error al copiar",
@@ -274,6 +280,7 @@ export function BookingConfirmation({
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
+                    data-whatsapp
                     onClick={handleShareWhatsApp}
                     className={`inline-flex min-h-11 min-w-[10rem] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-success px-5 text-sm font-medium text-success-foreground transition-colors hover:bg-success/90 ${focus}`}
                   >
@@ -285,8 +292,10 @@ export function BookingConfirmation({
                     onClick={handleCopyLink}
                     className={`inline-flex min-h-11 min-w-[10rem] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-border bg-background px-5 text-sm font-medium text-foreground transition-colors hover:bg-muted ${focus}`}
                   >
-                    <Copy className="h-4 w-4" aria-hidden="true" />
-                    {ct.copyLink}
+                    <CopyIcon copied={copied === "link"} className="size-4" />
+                    <span aria-live="polite">
+                      <Roll value={copied === "link" ? ct.linkCopied : ct.copyLink} />
+                    </span>
                   </button>
                 </div>
               </section>
@@ -309,7 +318,9 @@ export function BookingConfirmation({
                     {ct.discountCode}
                   </span>
                   <span className="font-mono text-sm font-bold tracking-wider">
-                    {REPEAT_DISCOUNT_CODE}
+                    <span className={`copy-mark ${copied === "code" ? "is-copied" : ""}`}>
+                      {REPEAT_DISCOUNT_CODE}
+                    </span>
                   </span>
                   <button
                     type="button"
@@ -317,7 +328,10 @@ export function BookingConfirmation({
                     aria-label={ct.copyCode || "Copiar código"}
                     className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/20 transition-colors hover:bg-white/30 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
                   >
-                    <Copy className="h-4 w-4" aria-hidden="true" />
+                    <CopyIcon copied={copied === "code"} className="size-4" />
+                    <span className="sr-only" aria-live="polite">
+                      {copied === "code" ? ct.linkCopied : ""}
+                    </span>
                   </button>
                 </div>
               </section>

@@ -1,5 +1,6 @@
+import { SendContent } from "@/components/ui/click-effects";
 import { useState } from "react";
-import { ArrowRight, ChevronDown, Fuel, Gift, Loader2, Pencil, Tag, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Fuel, Gift, Pencil, Tag, X } from "lucide-react";
 import { EXTRA_PACKS, boatIncludesFuel } from "@shared/boatData";
 import { joinFullName } from "@/lib/fullName";
 import { cn } from "@/lib/utils";
@@ -375,15 +376,15 @@ export default function StepConfirm(props: BookingWizardProps) {
                         onClick={handleValidateCode}
                         disabled={isValidatingCode || !codeInput.trim()}
                         className={cn(
-                          "inline-flex h-[52px] shrink-0 items-center justify-center rounded-full bg-cta px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-cta/90 disabled:opacity-50 dark:text-background",
+                          "inline-flex h-[52px] shrink-0 items-center justify-center gap-2 rounded-full bg-cta px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-cta/90 disabled:opacity-50 dark:text-background",
                           FOCUS
                         )}
                       >
-                        {isValidatingCode ? (
-                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                        ) : (
-                          t.codeValidation.apply
-                        )}
+                        <SendContent
+                          state={isValidatingCode ? "sending" : "idle"}
+                          label={t.codeValidation.apply}
+                          sending={t.codeValidation.apply}
+                        />
                       </button>
                     </div>
                     {codeError && <p className="mt-1.5 text-sm text-destructive">{codeError}</p>}

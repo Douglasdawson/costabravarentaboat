@@ -1,5 +1,6 @@
+import { SendContent } from "@/components/ui/click-effects";
 import { useEffect, useState } from "react";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -38,7 +39,11 @@ const inputClass =
  * guard lets it through. The licence answer and chosen plan travel in `notes`, in Spanish,
  * because the owner reads the CRM, not the visitor's language.
  */
-export default function BoatClubWaitlistModal({ open, plan = -1, onClose }: BoatClubWaitlistModalProps) {
+export default function BoatClubWaitlistModal({
+  open,
+  plan = -1,
+  onClose,
+}: BoatClubWaitlistModalProps) {
   const { language, localizedPath } = useLanguage();
   const t = useTranslations();
   const w = t.boatClubPage.waitlist;
@@ -90,7 +95,9 @@ export default function BoatClubWaitlistModal({ open, plan = -1, onClose }: Boat
         }),
       });
       if (!res.ok) throw new Error("submit failed");
-      trackEvent("boat_club_waitlist_submit", { plan: planIndex >= 0 ? (plans[planIndex]?.name ?? "") : "none" });
+      trackEvent("boat_club_waitlist_submit", {
+        plan: planIndex >= 0 ? (plans[planIndex]?.name ?? "") : "none",
+      });
       setStatus("success");
     } catch {
       setStatus("error");
@@ -140,7 +147,10 @@ export default function BoatClubWaitlistModal({ open, plan = -1, onClose }: Boat
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="bc-firstname" className="mb-1 block text-sm font-medium text-muted-foreground">
+                  <label
+                    htmlFor="bc-firstname"
+                    className="mb-1 block text-sm font-medium text-muted-foreground"
+                  >
                     {w.firstName}
                   </label>
                   <input
@@ -152,7 +162,10 @@ export default function BoatClubWaitlistModal({ open, plan = -1, onClose }: Boat
                   />
                 </div>
                 <div>
-                  <label htmlFor="bc-lastname" className="mb-1 block text-sm font-medium text-muted-foreground">
+                  <label
+                    htmlFor="bc-lastname"
+                    className="mb-1 block text-sm font-medium text-muted-foreground"
+                  >
                     {w.lastName}
                   </label>
                   <input
@@ -166,7 +179,10 @@ export default function BoatClubWaitlistModal({ open, plan = -1, onClose }: Boat
               </div>
 
               <div>
-                <label htmlFor="bc-phone" className="mb-1 block text-sm font-medium text-muted-foreground">
+                <label
+                  htmlFor="bc-phone"
+                  className="mb-1 block text-sm font-medium text-muted-foreground"
+                >
                   {w.phone}
                 </label>
                 <div className="flex gap-2">
@@ -195,7 +211,10 @@ export default function BoatClubWaitlistModal({ open, plan = -1, onClose }: Boat
               </div>
 
               <div>
-                <label htmlFor="bc-email" className="mb-1 block text-sm font-medium text-muted-foreground">
+                <label
+                  htmlFor="bc-email"
+                  className="mb-1 block text-sm font-medium text-muted-foreground"
+                >
                   {w.email}
                 </label>
                 <input
@@ -217,7 +236,9 @@ export default function BoatClubWaitlistModal({ open, plan = -1, onClose }: Boat
                     <label
                       key={v}
                       className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 pointer-coarse:min-h-11 transition-colors ${
-                        hasLicense === v ? "border-cta bg-cta/5" : "border-border hover:border-cta/50"
+                        hasLicense === v
+                          ? "border-cta bg-cta/5"
+                          : "border-border hover:border-cta/50"
                       }`}
                     >
                       <input
@@ -237,7 +258,10 @@ export default function BoatClubWaitlistModal({ open, plan = -1, onClose }: Boat
               </fieldset>
 
               <div>
-                <label htmlFor="bc-plan" className="mb-1 block text-sm font-medium text-muted-foreground">
+                <label
+                  htmlFor="bc-plan"
+                  className="mb-1 block text-sm font-medium text-muted-foreground"
+                >
                   {w.planLabel}
                 </label>
                 <select
@@ -266,8 +290,13 @@ export default function BoatClubWaitlistModal({ open, plan = -1, onClose }: Boat
                 disabled={status === "submitting"}
                 className={`${CTA_CLASS} min-h-12 w-full px-8 text-base`}
               >
-                {status === "submitting" ? w.submitting : w.submit}
-                {status !== "submitting" && <ArrowRight className="h-5 w-5" />}
+                <SendContent
+                  state={
+                    status === "submitting" ? "sending" : status === "error" ? "error" : "idle"
+                  }
+                  label={w.submit}
+                  sending={w.submitting}
+                />
               </button>
               <p className="text-center text-xs text-muted-foreground">
                 {w.privacy}{" "}

@@ -4,7 +4,12 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import BoatCard from "./BoatCard";
 import { Skeleton } from "@/components/ui/skeleton";
-import { GalleryDots, PHONE_ITEM, PHONE_SCROLLER, usePhoneGallery } from "@/components/ui/phone-gallery";
+import {
+  GalleryDots,
+  PHONE_ITEM,
+  PHONE_SCROLLER,
+  usePhoneGallery,
+} from "@/components/ui/phone-gallery";
 import { Card } from "@/components/ui/card";
 import { PILL_ARROW } from "@/components/page/cta";
 import { openWhatsApp } from "@/utils/whatsapp";
@@ -531,7 +536,7 @@ function FleetSection({ excludeActivities = false }: FleetSectionProps) {
           const headline = q > -1 ? t.fleet.helpText.slice(0, q + 1) : t.fleet.helpText;
           const sub = q > -1 ? t.fleet.helpText.slice(q + 1).trim() : "";
           const btn =
-            "group flex h-[56px] w-full items-center gap-3 whitespace-nowrap rounded-full pl-[20px] pr-[18px] text-[16px] font-medium transition-transform duration-200 active:scale-[0.98] motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current sm:w-auto";
+            "group flex h-[56px] w-full items-center gap-3 whitespace-nowrap rounded-full pl-[20px] pr-[18px] text-[16px] font-medium transition-transform duration-200 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current sm:w-auto";
           return (
             <div className="rounded-[24px] bg-cta p-6 sm:p-8 lg:px-10 lg:py-9 text-primary-foreground dark:text-background flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div>
@@ -551,7 +556,10 @@ function FleetSection({ excludeActivities = false }: FleetSectionProps) {
                 >
                   <SiWhatsapp className="w-5 h-5" aria-hidden="true" />
                   {t.contact.whatsapp}
-                  <ArrowRight className={`ml-auto h-[20px] w-[20px] shrink-0 sm:ml-3 ${PILL_ARROW}`} aria-hidden="true" />
+                  <ArrowRight
+                    className={`ml-auto h-[20px] w-[20px] shrink-0 sm:ml-3 ${PILL_ARROW}`}
+                    aria-hidden="true"
+                  />
                 </button>
                 <button
                   className={`${btn} border border-current`}

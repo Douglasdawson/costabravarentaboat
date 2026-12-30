@@ -14,7 +14,7 @@ import { ROUTE_SLUGS } from "@shared/i18n-routes";
 const BOOKING_SLUGS = new Set<string>(Object.values(ROUTE_SLUGS.booking));
 
 const CHOICE =
-  "min-h-[44px] cursor-pointer rounded-full bg-white px-3 py-2 text-[14px] font-medium leading-tight text-[#1a1a3e] shadow-hundida transition-transform duration-200 active:scale-[0.98] motion-reduce:transition-none sm:px-5 lg:whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+  "min-h-[44px] cursor-pointer rounded-full bg-white px-3 py-2 text-[14px] font-medium leading-tight text-[#1a1a3e] shadow-hundida transition-transform duration-200 motion-reduce:transition-none sm:px-5 lg:whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 function updateGTMConsent(granted: boolean) {
   if (typeof window !== "undefined" && typeof window.gtag === "function") {
@@ -60,6 +60,7 @@ export default function CookieBanner() {
   const cb = t.cookieBanner;
   const [visible, setVisible] = useState(false);
   const [animateIn, setAnimateIn] = useState(false);
+  const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
     const show = () => {
@@ -81,11 +82,13 @@ export default function CookieBanner() {
   }, []);
 
   const dismiss = (action: () => void) => {
-    setAnimateIn(false);
+    setLeaving(true);
     setTimeout(() => {
       action();
       setVisible(false);
-    }, 200);
+      setLeaving(false);
+      setAnimateIn(false);
+    }, 340);
   };
 
   const handleAcceptAll = () =>
@@ -154,7 +157,7 @@ export default function CookieBanner() {
         dockTop
           ? "top-[max(0.75rem,env(safe-area-inset-top))]"
           : "bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] bajo:!bottom-2"
-      } ${animateIn ? "translate-y-0 opacity-100" : dockTop ? "-translate-y-4 opacity-0" : "translate-y-4 opacity-0"}`}
+      } ${leaving ? (dockTop ? "!duration-300 !ease-in -translate-y-[140%]" : "!duration-300 !ease-in translate-y-[140%]") : animateIn ? "translate-y-0 opacity-100" : dockTop ? "-translate-y-4 opacity-0" : "translate-y-4 opacity-0"}`}
     >
       <div className="min-w-0">
         {cb?.wink && (

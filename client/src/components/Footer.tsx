@@ -1,3 +1,4 @@
+import { SendContent } from "@/components/ui/click-effects";
 import { useState } from "react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import { eraCopy, isLicenseFreeEraActive } from "@shared/constants";
@@ -281,9 +282,19 @@ export default function Footer() {
                 <button
                   type="submit"
                   disabled={newsletterState === "loading"}
-                  className={`bg-background text-foreground hover:bg-background/90 rounded-[calc(14.67px*var(--rs,1))] px-6 py-3 min-h-12 text-sm font-semibold whitespace-nowrap transition-colors disabled:opacity-50 ${ring}`}
+                  className={`bg-background text-foreground hover:bg-background/90 rounded-[calc(14.67px*var(--rs,1))] inline-flex items-center justify-center gap-2 px-6 py-3 min-h-12 text-sm font-semibold whitespace-nowrap transition-colors disabled:opacity-50 ${ring}`}
                 >
-                  {newsletterState === "loading" ? "..." : t.locationPages.newsletter.button}
+                  <SendContent
+                    state={
+                      newsletterState === "loading"
+                        ? "sending"
+                        : newsletterState === "error"
+                          ? "error"
+                          : "idle"
+                    }
+                    label={t.locationPages.newsletter.button}
+                    sending={t.a11y.sending ?? "..."}
+                  />
                 </button>
               </form>
             )}
@@ -314,7 +325,9 @@ export default function Footer() {
               aria-label={col.title}
               className={`min-w-0 ${col.cls}`}
             >
-              <h3 className={`${colText} font-medium leading-6 text-primary-foreground`}>{col.title}</h3>
+              <h3 className={`${colText} font-medium leading-6 text-primary-foreground`}>
+                {col.title}
+              </h3>
               <ul className={`mt-2.5 flex flex-col gap-1 ${col.list}`}>
                 {col.links.map(l => (
                   <li key={`${l.to ?? l.href}-${l.label}`}>
@@ -331,8 +344,13 @@ export default function Footer() {
             </motion.nav>
           ))}
 
-          <motion.div variants={rise} className="col-span-2 min-w-0 max-sm:order-4 sm:col-span-3 lg:col-span-2">
-            <h3 className={`${colText} font-medium leading-6 text-primary-foreground`}>{t.footer.contact}</h3>
+          <motion.div
+            variants={rise}
+            className="col-span-2 min-w-0 max-sm:order-4 sm:col-span-3 lg:col-span-2"
+          >
+            <h3 className={`${colText} font-medium leading-6 text-primary-foreground`}>
+              {t.footer.contact}
+            </h3>
             <div className="mt-2.5 space-y-5">
               <div>
                 <a

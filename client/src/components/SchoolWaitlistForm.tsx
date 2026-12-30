@@ -1,3 +1,4 @@
+import { SendContent } from "@/components/ui/click-effects";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { SiWhatsapp } from "@/components/icons/BrandIcons";
@@ -350,6 +351,13 @@ export function SchoolWaitlistForm({
         disabled={status === "submitting"}
         className="sm:w-full"
         data-testid="school-waitlist-submit"
+        content={
+          <SendContent
+            state={status === "submitting" ? "sending" : formError ? "error" : "idle"}
+            label={copy.submit}
+            sending={copy.submitting}
+          />
+        }
       >
         {status === "submitting" ? copy.submitting : copy.submit}
       </PillButton>

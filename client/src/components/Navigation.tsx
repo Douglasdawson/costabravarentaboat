@@ -1,3 +1,4 @@
+import { Roll } from "@/components/ui/click-effects";
 import {
   lazy,
   Suspense,
@@ -37,7 +38,7 @@ const FOCUS_ON_NAVY =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 const SOFT_EASE = "ease-out-quint";
 const ICON_BUTTON =
-  "flex size-[44px] cursor-pointer items-center justify-center rounded-full transition-colors duration-200 active:scale-[0.97] motion-reduce:transition-none";
+  "flex size-[44px] cursor-pointer items-center justify-center rounded-full transition-colors duration-200 motion-reduce:transition-none";
 // Same margins on the bar and on the menu's own header, which lands exactly on top of it.
 const MARGINS =
   "pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))] pt-[max(1rem,env(safe-area-inset-top))] sm:pt-5 lg:pt-6";
@@ -462,7 +463,7 @@ export default function Navigation({ cartCount = 0, onCartClick }: NavigationPro
       <ShoppingBag className="h-5 w-5" aria-hidden="true" />
       {cartCount > 0 && (
         <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-cta px-1 text-[length:calc(10px_-_var(--fs-cut))] font-bold text-primary-foreground dark:text-background">
-          {cartCount}
+          <Roll value={cartCount} />
         </span>
       )}
     </button>
@@ -601,7 +602,7 @@ export default function Navigation({ cartCount = 0, onCartClick }: NavigationPro
               onClick={() => handleNavigation("#booking", t.nav.bookNow)}
               data-testid={isDesktop ? "desktop-button-book" : "mobile-button-book"}
               aria-label={t.a11y.bookBoatNow}
-              className="h-[44px] rounded-full px-[14px] text-[14px] leading-none active:scale-[0.97] max-[359px]:px-[9px] max-[359px]:text-[12.5px] sm:px-[20px]"
+              className="h-[44px] rounded-full px-[14px] text-[14px] leading-none max-[359px]:px-[9px] max-[359px]:text-[12.5px] sm:px-[20px]"
             >
               {/* The short label the hero uses on phones: the long one touched the logo in six languages. */}
               {isPhone ? (t.hero.findYourBoatShort ?? t.nav.bookNow) : t.nav.bookNow}
@@ -685,7 +686,7 @@ export default function Navigation({ cartCount = 0, onCartClick }: NavigationPro
                   type="button"
                   onClick={() => handleNavigation("#booking", t.nav.bookNow)}
                   data-testid="mobile-menu-button-book"
-                  className={`mt-4 flex h-[56px] w-full cursor-pointer items-center justify-between rounded-full bg-white pl-6 pr-5 text-[17px] font-medium text-[#1a1a3e] shadow-hundida transition-transform active:scale-[0.98] motion-reduce:transition-none sm:max-w-[420px] ${FOCUS_ON_NAVY}`}
+                  className={`mt-4 flex h-[56px] w-full cursor-pointer items-center justify-between rounded-full bg-white pl-6 pr-5 text-[17px] font-medium text-[#1a1a3e] shadow-hundida transition-transform motion-reduce:transition-none sm:max-w-[420px] ${FOCUS_ON_NAVY}`}
                 >
                   {t.nav.bookNow}
                   <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />

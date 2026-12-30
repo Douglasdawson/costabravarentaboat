@@ -94,9 +94,9 @@ export function Fold({
         <div className="overflow-hidden">
           <div
             className={cn(
-              "max-w-[70ch] px-5 pb-6 pt-1 text-base leading-relaxed text-muted-foreground text-pretty",
+              "max-w-[70ch] px-5 pb-6 pt-1 text-base leading-relaxed text-muted-foreground text-pretty transition-[translate] duration-300 ease-out-quint motion-reduce:transition-none",
               flat && "sm:px-6",
-              !open && "invisible"
+              !open && "invisible [translate:0_-12px]"
             )}
           >
             {children}

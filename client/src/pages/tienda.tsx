@@ -1,3 +1,5 @@
+import { SendContent } from "@/components/ui/click-effects";
+import { flyToBag, lastButton, setWindowOrigin } from "@/lib/clickEffects";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -311,12 +313,19 @@ export default function TiendaPage() {
     product.colors.map(color => ({ product, color }))
   );
 
-  /** Adding opens the cart: silent adds are the main reason people add twice. */
+  /** Adding flies the piece to the bag and opens the cart: silent adds are the main reason people add twice. */
   const handleAdd = (sku: string) => {
     cart.addItem(sku);
     setCheckoutError(null);
     setAnnouncement(`${s.cart.added}: ${itemLabel(sku)}`);
-    setCartOpen(true);
+    const img = lastButton()?.closest("article")?.querySelector("img") ?? null;
+    const bag = [...document.querySelectorAll<HTMLElement>('[data-testid$="-button-cart"]')].find(
+      b => b.offsetWidth > 0
+    );
+    void flyToBag(img, bag ?? null).then(() => {
+      if (bag) setWindowOrigin(bag);
+      setCartOpen(true);
+    });
   };
 
   const teePrice = priceOf(SHOP_PRODUCTS[0]);
@@ -1132,17 +1141,12 @@ function CartPanel({
           onClick={onCheckout}
           className={`${NAVY_CTA} mt-4 min-h-12 w-full px-6 text-base`}
         >
-          {checkoutLoading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              {s.cart.checkoutLoading}
-            </>
-          ) : (
-            <>
-              {s.cart.checkout}
-              <ExternalLink className="h-4 w-4" />
-            </>
-          )}
+          <SendContent
+            state={checkoutLoading ? "sending" : checkoutError ? "error" : "idle"}
+            label={s.cart.checkout}
+            sending={s.cart.checkoutLoading}
+            icon={ExternalLink}
+          />
         </button>
         <p className="mt-2 text-center text-xs text-muted-foreground">{s.cart.securePayment}</p>
         <p className="mt-1 text-center text-xs text-muted-foreground">

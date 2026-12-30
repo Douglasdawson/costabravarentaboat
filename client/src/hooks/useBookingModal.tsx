@@ -1,3 +1,4 @@
+import { GrowFromButton } from "@/components/ui/click-effects";
 import { useState, useCallback, useMemo, lazy, Suspense } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
@@ -87,6 +88,7 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
               "max-w-none md:max-w-4xl lg:max-w-5xl"
             )}
           >
+            <GrowFromButton />
             <DialogTitle className="sr-only">{t.booking.title}</DialogTitle>
             <DialogDescription className="sr-only">{t.booking.modalSubtitle}</DialogDescription>
             <Suspense

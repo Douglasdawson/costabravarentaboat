@@ -1,3 +1,4 @@
+import { SendContent } from "@/components/ui/click-effects";
 import { forwardRef, useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ChevronDown, Eye, EyeOff, Mail, X } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -410,8 +411,11 @@ export default function AuthDialog({
                   </button>
                 )}
                 <button type="submit" className={cn(PILL_CTA, "disabled:opacity-60 bajo:h-[48px]")} disabled={busy}>
-                  {busy ? t.working : !register ? t.submitLogin : step === 1 ? booking.continue : t.submitRegister}
-                  <ArrowRight className={cn("h-[20px] w-[20px] shrink-0", PILL_ARROW)} aria-hidden="true" />
+<SendContent
+ state={busy ? "sending" : "idle"}
+ label={!register ? t.submitLogin : step === 1 ? booking.continue : t.submitRegister}
+ sending={t.working}
+ />
                 </button>
                 {!register && (
                   <button

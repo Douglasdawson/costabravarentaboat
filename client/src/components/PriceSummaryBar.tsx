@@ -1,3 +1,4 @@
+import { Roll } from "@/components/ui/click-effects";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import type { Translations } from "@/lib/translations";
@@ -70,7 +71,7 @@ export default function PriceSummaryBar({
         </span>
         <span className="flex shrink-0 items-center gap-1.5 font-heading text-xl font-semibold tabular-nums">
           <span className="sr-only">{ps?.total || "Total"}: </span>
-          {basePrice + extrasPrice - discount}€
+          <Roll value={`${basePrice + extrasPrice - discount}€`} />
           {hasBreakdown && (
             <ChevronDown
               className={cn(

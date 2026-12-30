@@ -1,3 +1,4 @@
+import { SendContent } from "@/components/ui/click-effects";
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { PillButton } from "@/components/ui/pill-button";
@@ -407,6 +408,15 @@ export default function SharedSailingPage() {
                   type="submit"
                   disabled={status === "submitting"}
                   className="sm:w-full"
+                  content={
+                    <SendContent
+                      state={
+                        status === "submitting" ? "sending" : status === "error" ? "error" : "idle"
+                      }
+                      label={s.form.submit}
+                      sending={s.form.submitting}
+                    />
+                  }
                 >
                   {status === "submitting" ? s.form.submitting : s.form.submit}
                 </PillButton>

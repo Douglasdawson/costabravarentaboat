@@ -1,3 +1,4 @@
+import { SendContent } from "@/components/ui/click-effects";
 import { useCallback, useEffect, useMemo, useRef, useState, useDeferredValue, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import {
   CheckCircle2,
@@ -6,7 +7,6 @@ import {
   Info,
   Search,
   ChevronDown,
-  Loader2,
   WifiOff,
   ExternalLink,
 } from "lucide-react";
@@ -212,7 +212,7 @@ export default function LicenseVerifierPanel({ verifier, onSwitchToUnlicensed }:
           aria-expanded={countryOpen}
           aria-haspopup={isMobile ? "dialog" : "listbox"}
           className={[
-            "flex w-full items-center justify-between gap-3 border border-input bg-background px-5 h-12 text-[length:calc(15px_-_var(--fs-cut))] text-foreground hover:border-foreground/30 rounded-full active:scale-[0.99] transform-gpu",
+            "flex w-full items-center justify-between gap-3 border border-input bg-background px-5 h-12 text-[length:calc(15px_-_var(--fs-cut))] text-foreground hover:border-foreground/30 rounded-full transform-gpu",
             FOCUS_RING,
             COLOR_TRANSITION,
           ].join(" ")}
@@ -290,7 +290,7 @@ export default function LicenseVerifierPanel({ verifier, onSwitchToUnlicensed }:
                   onClick={() => setLicenseCode(lic.code)}
                   aria-label={lic.label}
                   className={[
-                    "inline-flex items-center text-left px-4 min-h-11 rounded-full leading-snug active:scale-[0.98] transform-gpu",
+                    "inline-flex items-center text-left px-4 min-h-11 rounded-full leading-snug transform-gpu",
                     selected
                       ? "bg-cta text-primary-foreground dark:text-background border border-cta"
                       : "bg-background text-foreground/85 border border-border hover:border-foreground/25",
@@ -347,14 +347,11 @@ export default function LicenseVerifierPanel({ verifier, onSwitchToUnlicensed }:
           disabled={!canVerify || isVerifying}
           className="rounded-full px-7 min-h-12 w-full sm:w-auto font-semibold transition-opacity duration-150"
         >
-          {isVerifying ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin mr-2" aria-hidden />
-              {tv?.verify ?? "Verificar"}
-            </>
-          ) : (
-            tv?.verify ?? "Verificar"
-          )}
+          <SendContent
+            state={isVerifying ? "sending" : "idle"}
+            label={tv?.verify ?? "Verificar"}
+            sending={tv?.verify ?? "Verificar"}
+          />
         </Button>
       </div>
 
@@ -531,7 +528,7 @@ function SummaryView({
           <button
             type="button"
             onClick={onSwitchToUnlicensed}
-            className={`flex items-center justify-center gap-2 w-full h-11 rounded-full bg-cta hover:bg-cta/90 text-primary-foreground text-sm font-semibold active:scale-[0.98] transform-gpu transition-transform ${FOCUS_RING} ${COLOR_TRANSITION}`}
+            className={`flex items-center justify-center gap-2 w-full h-11 rounded-full bg-cta hover:bg-cta/90 text-primary-foreground text-sm font-semibold transform-gpu transition-transform ${FOCUS_RING} ${COLOR_TRANSITION}`}
           >
             {tv?.ctaSwitchToUnlicensed ?? "Ver barcos sin licencia"}
           </button>
@@ -553,7 +550,7 @@ function SummaryView({
           <button
             type="button"
             onClick={handleWhatsApp}
-            className={`flex items-center justify-center gap-2 w-full h-11 rounded-full bg-[#25D366] hover:bg-[#1FB759] text-white text-sm font-semibold active:scale-[0.98] transform-gpu transition-transform ${FOCUS_RING} ${COLOR_TRANSITION}`}
+            className={`flex items-center justify-center gap-2 w-full h-11 rounded-full bg-[#25D366] hover:bg-[#1FB759] text-white text-sm font-semibold transform-gpu transition-transform ${FOCUS_RING} ${COLOR_TRANSITION}`}
           >
             <SiWhatsapp className="w-4 h-4" />
             {tv?.ctaWhatsApp ?? "Contactar por WhatsApp"}
@@ -595,7 +592,7 @@ function SegmentButton({
       aria-checked={selected}
       onClick={onClick}
       className={[
-        "h-11 rounded-full text-sm font-semibold active:scale-[0.97] transform-gpu",
+        "h-11 rounded-full text-sm font-semibold transform-gpu",
         selected
           ? "bg-cta text-primary-foreground dark:text-background"
           : "bg-transparent text-foreground/70 hover:text-foreground",
@@ -992,7 +989,7 @@ function CountryRow({
       onClick={() => onSelect(iso2)}
       onMouseDown={(e) => e.preventDefault()}
       className={[
-        "flex w-full items-center gap-2.5 px-4 py-3 text-left text-[length:calc(15px_-_var(--fs-cut))] min-h-11 rounded-full active:scale-[0.99] transform-gpu",
+        "flex w-full items-center gap-2.5 px-4 py-3 text-left text-[length:calc(15px_-_var(--fs-cut))] min-h-11 rounded-full transform-gpu",
         isSelected
           ? "bg-cta/10 text-foreground font-medium"
           : isActive
