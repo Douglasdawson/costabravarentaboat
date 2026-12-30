@@ -244,7 +244,7 @@ export default function StepConfirm(props: BookingWizardProps) {
                       />
                     )}
                     <span>{phonePrefix}</span>
-                    <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                    <ChevronDown className="chevron-fold h-4 w-4 text-muted-foreground" aria-hidden="true" />
                   </button>
                   {showPrefixDropdown && (
                     <div className="absolute left-0 top-full z-50 mt-2 max-h-64 w-72 max-w-[calc(100vw-3rem)] overflow-y-auto rounded-[14px] border border-border bg-popover p-2 shadow-lg animate-in fade-in slide-in-from-top-1 duration-150">
@@ -343,10 +343,7 @@ export default function StepConfirm(props: BookingWizardProps) {
                 )}
               </span>
               <ChevronDown
-                className={cn(
-                  "h-4 w-4 shrink-0 text-muted-foreground transition-transform",
-                  showCodeSection && "rotate-180"
-                )}
+                className="chevron-fold h-4 w-4 shrink-0 text-muted-foreground"
                 aria-hidden="true"
               />
             </button>

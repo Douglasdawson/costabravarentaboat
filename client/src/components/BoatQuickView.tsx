@@ -1,9 +1,11 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useRef, useState } from "react";
-import { ArrowRight, Check, ChevronLeft, ChevronRight, User, X } from "lucide-react";
+import { useLayoutEffect, useRef } from "react";
+import { ArrowRight, Check, User, X } from "lucide-react";
 import { boatIncludesFuel } from "@shared/boatData";
 import { getBoatGalleryPaths } from "@shared/boatImages";
+import { PhotoArrow, usePhotoTrack } from "@/components/PhotoTrack";
+import { flyCopy } from "@/lib/photoFlight";
 import { useTranslations } from "@/lib/translations";
 
 export interface BoatQuickViewProps {
@@ -32,6 +34,13 @@ const MAX_FEATURES = 8;
 
 // i18n spec labels are written as "Motor:"; here they label a tile, so the colon goes.
 const stripColon = (label: string): string => label.replace(/:\s*$/, "");
+
+/** Mounted with the window: runs `fly` once its photo is laid out. */
+function OnMount({ fly }: { fly: () => void }) {
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(fly, []);
+  return null;
+}
 
 /**
  * Quick view opened from a fleet card: photo + the data the card already has, with a real link to the full
@@ -66,11 +75,24 @@ export default function BoatQuickView({
   // Cover first (it carries the card's srcSet), then the rest of the boat's photos.
   const extra = getBoatGalleryPaths(id).filter(src => src !== image);
   const slides = [image, ...extra];
-  const track = useRef<HTMLDivElement>(null);
-  const [slide, setSlide] = useState(0);
-  const go = (dir: -1 | 1) => {
-    const el = track.current;
-    if (el) el.scrollBy({ left: dir * el.clientWidth, behavior: reduced ? "auto" : "smooth" });
+  const { ref: track, index: slide, onScroll, step } = usePhotoTrack(slides.length);
+
+  // The card's photo travels to the window, and back when it is closed on that same photo.
+  const cover = useRef<HTMLImageElement>(null);
+  const land = useRef(() => {});
+  const cardPhoto = () =>
+    returnFocusRef?.current
+      ?.closest("[data-boat-card]")
+      ?.querySelector<HTMLElement>("[data-card-photo]") ?? null;
+  const fly = (back: boolean) => {
+    land.current();
+    const box = cardPhoto();
+    if (!reduced && box && cover.current)
+      land.current = flyCopy(cover.current, box, { back, focusY: 0.6 });
+  };
+  const handleOpenChange = (next: boolean) => {
+    if (!next && slide === 0) fly(true);
+    onOpenChange(next);
   };
 
   const handleBooking = () => {
@@ -88,7 +110,7 @@ export default function BoatQuickView({
   };
 
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
+    <DialogPrimitive.Root open={open} onOpenChange={handleOpenChange}>
       <AnimatePresence>
         {open && (
           <DialogPrimitive.Portal forceMount>
@@ -118,17 +140,18 @@ export default function BoatQuickView({
               <motion.div
                 data-testid={`quickview-${id}`}
                 className="fixed inset-3 z-50 m-auto flex h-fit max-h-[calc(100dvh-1.5rem)] max-w-4xl flex-col overflow-hidden rounded-[20px] bg-panel text-card-foreground focus:outline-none md:inset-6 md:h-fit md:max-h-[calc(100dvh-3rem)] md:flex-row"
-                initial={{ opacity: 0, y: reduced ? 0 : 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: reduced ? 0 : 8 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
                 transition={fade}
               >
-                <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-muted md:aspect-[4/5] md:w-1/2">
+                <div
+                  data-photo-track
+                  className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-muted md:aspect-[4/5] md:w-1/2"
+                >
                   <div
                     ref={track}
-                    onScroll={e =>
-                      setSlide(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))
-                    }
+                    onScroll={onScroll}
                     className="scrollbar-hide absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
                   >
                     {slides.map((src, i) => (
@@ -141,6 +164,7 @@ export default function BoatQuickView({
                         />
                         <div className="absolute inset-0 flex items-center">
                           <img
+                            ref={i === 0 ? cover : undefined}
                             src={src}
                             srcSet={i === 0 ? imageSrcSet || undefined : undefined}
                             sizes="(min-width: 768px) 448px, 100vw"
@@ -156,35 +180,20 @@ export default function BoatQuickView({
                   </div>
                   {slides.length > 1 && (
                     <>
-                      <button
-                        type="button"
-                        onClick={() => go(-1)}
-                        disabled={slide === 0}
-                        aria-label={t.photoLightbox.previous}
-                        className="absolute left-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 text-foreground transition-opacity hover:bg-background disabled:pointer-events-none disabled:opacity-0"
-                      >
-                        <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => go(1)}
-                        disabled={slide === slides.length - 1}
-                        aria-label={t.photoLightbox.next}
-                        className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 text-foreground transition-opacity hover:bg-background disabled:pointer-events-none disabled:opacity-0"
-                      >
-                        <ChevronRight className="h-5 w-5" aria-hidden="true" />
-                      </button>
-                      <div
-                        className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5"
-                        aria-hidden="true"
-                      >
-                        {slides.map((src, i) => (
-                          <span
-                            key={src}
-                            className={`h-1.5 rounded-full bg-white shadow-sm transition-all ${i === slide ? "w-5" : "w-1.5 opacity-60"}`}
-                          />
-                        ))}
-                      </div>
+                      <PhotoArrow
+                        dir={-1}
+                        label={t.photoLightbox.previous}
+                        end={slide === 0}
+                        onClick={() => step(-1)}
+                        className="absolute bottom-3 right-[4.25rem]"
+                      />
+                      <PhotoArrow
+                        dir={1}
+                        label={t.photoLightbox.next}
+                        end={slide === slides.length - 1}
+                        onClick={() => step(1)}
+                        className="absolute bottom-3 right-3"
+                      />
                     </>
                   )}
                 </div>
@@ -294,7 +303,7 @@ export default function BoatQuickView({
                       >
                         {t.boats.viewDetails}
                         <ArrowRight
-                          className="h-4 w-4 transition-transform duration-200 group-hover/details:translate-x-0.5 motion-reduce:transition-none"
+                          className="h-4 w-4 arrow-stretch"
                           aria-hidden="true"
                         />
                       </a>
@@ -308,6 +317,8 @@ export default function BoatQuickView({
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </DialogPrimitive.Close>
+                {/* Last child: refs above are attached by the time it runs. */}
+                <OnMount fly={() => fly(false)} />
               </motion.div>
             </DialogPrimitive.Content>
           </DialogPrimitive.Portal>

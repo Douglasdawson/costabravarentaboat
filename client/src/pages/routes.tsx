@@ -329,7 +329,7 @@ function RoutesPage() {
                       </span>
                     </span>
                     <ArrowRight
-                      className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none [@media(hover:hover)]:group-hover:translate-x-0.5"
+                      className="h-4 w-4 shrink-0 text-muted-foreground arrow-stretch"
                       aria-hidden="true"
                     />
                   </a>

@@ -2,7 +2,6 @@ import { Roll } from "@/components/ui/click-effects";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import type { Translations } from "@/lib/translations";
-import { cn } from "@/lib/utils";
 
 interface PriceSummaryBarProps {
   boatName: string;
@@ -74,10 +73,7 @@ export default function PriceSummaryBar({
           <Roll value={`${basePrice + extrasPrice - discount}€`} />
           {hasBreakdown && (
             <ChevronDown
-              className={cn(
-                "h-4 w-4 transition-transform motion-reduce:transition-none",
-                !expanded && "rotate-180"
-              )}
+              className="chevron-fold chevron-fold-up h-4 w-4"
               aria-hidden="true"
             />
           )}

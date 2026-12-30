@@ -185,7 +185,7 @@ export default function JetSkiBlanesHub() {
                     </span>
                     <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary dark:text-chart-1">
                       {t.jetskiLanding?.ctaRequest || "Ver"}
-                      <ArrowRight className="h-4 w-4 transition-transform duration-300 motion-reduce:transition-none group-hover:translate-x-1" />
+                      <ArrowRight className="h-4 w-4 arrow-stretch" />
                     </span>
                   </div>
                 </div>
@@ -231,7 +231,7 @@ export default function JetSkiBlanesHub() {
                   >
                     {p.title}
                     <ArrowRight
-                      className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none [@media(hover:hover)]:group-hover:translate-x-0.5"
+                      className="h-4 w-4 shrink-0 text-muted-foreground arrow-stretch"
                       aria-hidden="true"
                     />
                   </a>

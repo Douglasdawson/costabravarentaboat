@@ -45,7 +45,7 @@ export function PillButton({
         <>
           <span className="inline-flex min-w-0 items-center text-balance">{children}</span>
           <Arrow
-            className="h-5 w-5 shrink-0 transition-transform duration-300 ease-out motion-reduce:transition-none [@media(hover:hover)]:group-hover/pill:translate-x-1"
+            className="h-5 w-5 shrink-0 arrow-stretch"
             aria-hidden="true"
           />
         </>

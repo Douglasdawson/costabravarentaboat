@@ -42,7 +42,7 @@ export default function LicenseVerifierInline({ className = "" }: { className?: 
         <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
         {tv?.discoverCta ?? "¿Te vale tu licencia? Compruébalo en 1 minuto"}
         <ChevronDown
-          className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          className="chevron-fold w-3.5 h-3.5 shrink-0"
           aria-hidden="true"
         />
       </button>

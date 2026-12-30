@@ -512,6 +512,57 @@ html.crm {
     border-color: rgb(255 255 255 / 0.9);
   }
 
+  /* Link arrow. ArrowRight (shaft + head) grows longer instead of sliding; any other icon just moves a little. */
+  .arrow-stretch {
+    overflow: visible;
+    transition: translate 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .arrow-stretch path {
+    transform-origin: 5px 12px;
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :is(.group, a, button):active .lucide-arrow-right.arrow-stretch path:first-child {
+    transform: scaleX(1.4);
+  }
+  :is(.group, a, button):active .lucide-arrow-right.arrow-stretch path:last-child {
+    transform: translateX(5.6px);
+  }
+  :is(.group, a, button):active .arrow-stretch:not(.lucide-arrow-right) {
+    translate: 2px 0;
+  }
+  @media (hover: hover) {
+    :is(.group, a, button):hover .lucide-arrow-right.arrow-stretch path:first-child {
+      transform: scaleX(1.4);
+    }
+    :is(.group, a, button):hover .lucide-arrow-right.arrow-stretch path:last-child {
+      transform: translateX(5.6px);
+    }
+    :is(.group, a, button):hover .arrow-stretch:not(.lucide-arrow-right) {
+      translate: 2px 0;
+    }
+  }
+
+  /* Dropdown chevron: the tip folds from down to up (a flip is the same drawing as moving its three points).
+     `-up` is for panels that open upwards, `-hover` for menus that also open on hover. */
+  .chevron-fold path {
+    transform-origin: 12px 12px;
+    transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+    vector-effect: non-scaling-stroke;
+    stroke-width: 1.3px;
+  }
+  .chevron-fold-up path,
+  [aria-expanded="true"] .chevron-fold:not(.chevron-fold-up) path {
+    transform: scaleY(-1);
+  }
+  [aria-expanded="true"] .chevron-fold-up path {
+    transform: none;
+  }
+  @media (hover: hover) {
+    .group:hover .chevron-fold-hover path {
+      transform: scaleY(-1);
+    }
+  }
+
   /* Radix makes everything outside an open dialog inert: the notice would sit on its buttons and could not be
      dismissed. It waits underneath and is back when the dialog closes (nothing is tracked meanwhile). */
   body:has([role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]) .cookie-banner {

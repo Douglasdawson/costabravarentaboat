@@ -60,7 +60,7 @@ const ROW =
 const NAME =
   "block font-semibold leading-snug text-foreground [@media(hover:hover)]:group-hover:text-primary dark:[@media(hover:hover)]:group-hover:text-chart-1";
 const ARROW =
-  "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none [@media(hover:hover)]:group-hover:translate-x-0.5";
+  "h-4 w-4 shrink-0 text-muted-foreground arrow-stretch";
 
 function Column({
   title,

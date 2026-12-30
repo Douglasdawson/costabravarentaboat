@@ -4,7 +4,7 @@ import { H2, Rise, SHEET, TONE_BG, type Tone } from "./primitives";
 
 /** Arrow of a pill: moves on hover of its `group`. */
 export const PILL_ARROW =
-  "transition-transform duration-300 ease-out motion-reduce:transition-none [@media(hover:hover)]:group-hover:translate-x-1";
+  "arrow-stretch";
 
 /** Main action of the framed hero and the closing band: full-width navy pill, label left and arrow right. */
 export const PILL_CTA =

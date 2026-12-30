@@ -205,6 +205,14 @@ Cualquier nuevo elemento sticky/fijo que se proponga debe (a) tener una razón e
 - Pieces in `components/ui/click-effects.tsx`: `SendContent` (every submit), `Roll` (numbers and labels that change), `CopyIcon`, `GrowFromButton` (inside any window not built on `DialogContent` / `SheetContent`).
 - The two cookie buttons always share the same effect (AEPD).
 
+### Photos, chevrons and arrows
+
+- Photo rows: `usePhotoTrack` + `PhotoArrow` (`components/PhotoTrack.tsx`). The finger is native scroll-snap; the ring on the forward arrow is the progress; the ends bounce, they never wrap round. Opt the slides out of the press with `data-no-effect`.
+- Full screen: only `PhotoViewer`. It grows from the photo on the page (`getOrigin`) and folds back into it.
+- Shared photo between two boxes: `lib/photoFlight.ts`, transform and clip-path only.
+- Dropdown chevron: `chevron-fold` inside the element with `aria-expanded` (`chevron-fold-up` if the panel opens upwards). Link arrow: `arrow-stretch` on the lucide `ArrowRight`. Never `rotate-180` or `translate-x` by hand.
+- Boat photos live in `shared/boatImages.ts`: none with the Barcelona skyline.
+
 ## 5. Components
 
 ### Buttons

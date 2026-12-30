@@ -79,7 +79,7 @@ export default function LanguageSelector({
             data-testid="button-language-selector"
           >
             {language}
-            <ChevronDown className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
+            <ChevronDown className="chevron-fold h-3.5 w-3.5 opacity-60" aria-hidden="true" />
             <span className="sr-only">{t.nav.changeLanguage}</span>
           </Button>
         </DropdownMenuTrigger>

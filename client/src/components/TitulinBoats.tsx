@@ -131,7 +131,7 @@ export default function TitulinBoats({ heading, lead }: { heading: ReactNode; le
                 <h3 className="flex items-end justify-between gap-3 font-heading text-[clamp(1.25rem,6.2vw,1.75rem)] font-semibold leading-[1.05] tracking-[-0.02em] text-balance xl:text-[2rem] bajo:!text-[1.5rem]">
                   {c.name}
                   <ArrowRight
-                    className="mb-1 h-5 w-5 shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
+                    className="mb-1 h-5 w-5 shrink-0 arrow-stretch"
                     aria-hidden="true"
                   />
                 </h3>

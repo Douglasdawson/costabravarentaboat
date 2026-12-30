@@ -3,7 +3,7 @@
 // Google only trusts lastmod if it moves with real edits.
 
 /** subir a mano al cambiar el contenido de las fichas de barco */
-export const BOAT_PAGES_LASTMOD = "2026-11-24";
+export const BOAT_PAGES_LASTMOD = "2026-12-31";
 
 /** Landings del segmento con licencia: subir a mano al cambiar su contenido. */
 export const LICENSED_LANDING_LASTMOD = "2026-11-24";

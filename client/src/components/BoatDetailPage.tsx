@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useLocation } from "wouter";
@@ -22,9 +22,7 @@ import {
   Sun,
   Clock,
   Settings,
-  ChevronLeft,
   ChevronRight,
-  X,
 } from "lucide-react";
 import SnorkelIcon from "@/components/icons/SnorkelIcon";
 import SeascooterIcon from "@/components/icons/SeascooterIcon";
@@ -54,6 +52,8 @@ const EXTRA_ICONS: Record<string, React.ComponentType<{ className?: string }>> =
 };
 import { getBoatImage, getBoatImageSrcSet, getBoatAltText } from "@/utils/boatImages";
 import { useResponsiveGallery } from "@/hooks/useResponsiveGallery";
+import { getBoatPhotos } from "@shared/boatImages";
+import { BoatPhotos } from "@/components/BoatPhotos";
 import { useThrottledScroll } from "@/hooks/useThrottledScroll";
 import Navigation from "./Navigation";
 import LicenseVerifierInline from "@/components/booking/LicenseVerifierInline";
@@ -86,7 +86,6 @@ import AvailabilityUrgency from "./AvailabilityUrgency";
 import { LiveInterestIndicator } from "./LiveInterestIndicator";
 import { BoatHeroChips } from "./BoatHeroChips";
 import { boatIncludesFuel, isCaptainedBoat, isPubliclyListed } from "@shared/boatData";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
 import type { BookingPrefillData } from "@/hooks/bookingModalContext";
 import { trackGoogleAdsRemarketing } from "@/utils/google-ads";
 import { trackMetaViewContent } from "@/utils/meta-pixel";
@@ -102,21 +101,13 @@ interface BoatDetailPageProps {
 }
 
 export default function BoatDetailPage({ boatId = "solar-450", onBack }: BoatDetailPageProps) {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [, setLocation] = useLocation();
   const { openBookingModal, isOpen: isBookingModalOpen } = useBookingModal();
   const [showStickyCTA, setShowStickyCTA] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-  const touchStartX = useRef<number | null>(null);
   const { language, localizedPath } = useLanguage();
   const t = useTranslations();
   useScrollDepthTracking("boat_detail");
-
-  // Reset image index when boat changes
-  useEffect(() => {
-    setCurrentImageIndex(0);
-  }, [boatId]);
 
   // Track boat views for session-aware exit intent
   useEffect(() => {
@@ -156,7 +147,8 @@ export default function BoatDetailPage({ boatId = "solar-450", onBack }: BoatDet
   });
 
   // Image gallery handling - uses responsive gallery with fallback chain (must be before early returns)
-  const displayImages = useResponsiveGallery(boatData);
+  const storedImages = useResponsiveGallery(boatData);
+  const displayImages = getBoatPhotos(boatId, storedImages);
 
   // Google Ads remarketing + Meta Pixel view tracking for product page
   useEffect(() => {
@@ -305,14 +297,6 @@ export default function BoatDetailPage({ boatId = "solar-450", onBack }: BoatDet
     openWhatsApp(message);
   };
 
-  const nextImage = () => {
-    setCurrentImageIndex(prev => (prev + 1) % displayImages.length);
-  };
-
-  const prevImage = () => {
-    setCurrentImageIndex(prev => (prev - 1 + displayImages.length) % displayImages.length);
-  };
-
   const requiresLicense =
     boatData.subtitle?.toLowerCase().includes("con licencia") ?? boatData.requiresLicense;
   const fuelNotIncluded =
@@ -348,7 +332,7 @@ export default function BoatDetailPage({ boatId = "solar-450", onBack }: BoatDet
     return `${window.location.origin}/${resolved}`;
   };
 
-  const absoluteImages = displayImages.map(makeAbsoluteUrl);
+  const absoluteImages = displayImages.filter(p => !p.startsWith("/objects/")).map(makeAbsoluteUrl);
 
   // Adapt boat data for enhanced schema
   const adaptedBoatData = {
@@ -553,130 +537,13 @@ export default function BoatDetailPage({ boatId = "solar-450", onBack }: BoatDet
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 mb-6 sm:mb-8">
                 {/* Left Column - Image Gallery Carousel */}
                 <div className="bg-panel rounded-[20px] overflow-hidden">
-                  <div
-                    className="relative group"
-                    onTouchStart={e => {
-                      touchStartX.current = e.touches[0].clientX;
-                    }}
-                    onTouchEnd={e => {
-                      if (touchStartX.current === null || displayImages.length <= 1) return;
-                      const delta = touchStartX.current - e.changedTouches[0].clientX;
-                      if (Math.abs(delta) > 50) {
-                        if (delta > 0) {
-                          nextImage();
-                        } else {
-                          prevImage();
-                        }
-                      }
-                      touchStartX.current = null;
-                    }}
-                  >
-                    <img
-                      src={getBoatImage(displayImages[currentImageIndex])}
-                      srcSet={getBoatImageSrcSet(displayImages[currentImageIndex]) || undefined}
-                      sizes="(max-width: 767px) 100vw, 800px"
-                      alt={getBoatAltText(boatName, currentImageIndex)}
-                      className="w-full aspect-[4/3] object-cover cursor-zoom-in boat-image-reveal"
-                      width={800}
-                      height={600}
-                      loading="lazy"
-                      decoding="async"
-                      data-testid="img-boat-main"
-                      onClick={() => setLightboxOpen(true)}
-                    />
-                    {/* Zoom hint */}
-                    <div className="absolute top-2 left-2 bg-foreground/50 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
-                      <Eye className="w-3 h-3 inline mr-1" />
-                      {t.boatDetail.imageAria}
-                    </div>
-
-                    {/* Navigation arrows - only show if more than one image */}
-                    {displayImages.length > 1 && (
-                      <>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={prevImage}
-                          className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white/90 opacity-100 md:opacity-0 md:group-hover:opacity-100 pointer-coarse:md:opacity-100 transition-opacity duration-200"
-                          data-testid="button-prev-image"
-                          aria-label="Previous image"
-                        >
-                          <ChevronLeft className="w-6 h-6" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={nextImage}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white/90 opacity-100 md:opacity-0 md:group-hover:opacity-100 pointer-coarse:md:opacity-100 transition-opacity duration-200"
-                          data-testid="button-next-image"
-                          aria-label="Next image"
-                        >
-                          <ChevronRight className="w-6 h-6" />
-                        </Button>
-                      </>
-                    )}
-
-                    {/* Image counter */}
-                    {displayImages.length > 1 && (
-                      <div className="absolute bottom-2 right-2 bg-foreground/70 text-white px-3 py-1 rounded-full text-sm">
-                        {currentImageIndex + 1} / {displayImages.length}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Thumbnails: dots on mobile, image strip on desktop */}
-                  {displayImages.length > 1 && (
-                    <div className="bg-muted px-4 py-3">
-                      {/* Mobile: dots (44x44 hit area, 12px visual) */}
-                      <div className="flex justify-center md:hidden">
-                        {displayImages.map((_, index) => (
-                          <button
-                            key={index}
-                            onClick={() => setCurrentImageIndex(index)}
-                            className="min-h-11 min-w-11 inline-flex items-center justify-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-1 rounded-full"
-                            aria-label={`${t.boatDetail.imageAria} ${index + 1}`}
-                            data-testid={`button-thumbnail-${index}`}
-                          >
-                            <span
-                              className={`block h-3 rounded-full transition-all ${
-                                index === currentImageIndex
-                                  ? "bg-primary w-8"
-                                  : "w-3 bg-muted-foreground/30 group-hover:bg-muted-foreground/50"
-                              }`}
-                              aria-hidden="true"
-                            />
-                          </button>
-                        ))}
-                      </div>
-                      {/* Desktop: image thumbnails */}
-                      <div className="hidden md:flex gap-2 overflow-x-auto">
-                        {displayImages.map((image, index) => (
-                          <button
-                            key={index}
-                            onClick={() => setCurrentImageIndex(index)}
-                            className={`flex-shrink-0 w-20 h-14 rounded overflow-hidden border-2 transition-all ${
-                              index === currentImageIndex
-                                ? "border-primary ring-2 ring-primary/30"
-                                : "border-transparent hover:border-muted-foreground/30 opacity-70 hover:opacity-100"
-                            }`}
-                            aria-label={`${t.boatDetail.imageAria} ${index + 1}`}
-                            data-testid={`button-thumbnail-${index}`}
-                          >
-                            <img
-                              src={getBoatImage(image)}
-                              alt={getBoatAltText(boatName, index)}
-                              className="w-full h-full object-cover"
-                              width={200}
-                              height={150}
-                              loading="lazy"
-                              decoding="async"
-                            />
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  <div className="px-4 py-2 text-center border-t border-border">
+                  <BoatPhotos
+                    key={boatId}
+                    photos={displayImages}
+                    coverSrcSet={getBoatImageSrcSet(boatData.imageUrl ?? "")}
+                    boatName={boatName}
+                  />
+                  <div className="mt-3 border-t border-border px-4 py-2 text-center">
                     <a
                       href={localizedPath("gallery")}
                       className="text-sm text-primary dark:text-chart-1 hover:underline pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
@@ -1183,56 +1050,6 @@ export default function BoatDetailPage({ boatId = "solar-450", onBack }: BoatDet
       {/* The floating desktop pricing card that used to live here (fixed, right-6,
           top-24) was removed on 2026-07-26 by the owner: it overlapped the page
           content. The mobile sticky CTA bar above stays. */}
-
-      {/* Lightbox for gallery images */}
-      <Dialog open={lightboxOpen} onOpenChange={setLightboxOpen}>
-        <DialogContent className="max-w-4xl w-[95vw] p-0 gap-0 bg-foreground/95 border-none [&>button]:hidden">
-          <div className="relative">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="absolute top-2 right-2 z-10 text-white hover:bg-white/20 transition-colors"
-              onClick={() => setLightboxOpen(false)}
-              aria-label="Close lightbox"
-            >
-              <X className="w-5 h-5" />
-            </Button>
-            <div className="flex items-center justify-center min-h-[50vh] max-h-[85vh]">
-              <img
-                src={getBoatImage(displayImages[currentImageIndex])}
-                alt={getBoatAltText(boatName, currentImageIndex)}
-                decoding="async"
-                className="max-w-full max-h-[85vh] object-contain"
-              />
-            </div>
-            {displayImages.length > 1 && (
-              <>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="absolute left-2 top-1/2 -translate-y-1/2 text-white hover:bg-white/20 transition-colors"
-                  onClick={prevImage}
-                  aria-label="Previous image"
-                >
-                  <ChevronLeft className="w-8 h-8" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-white hover:bg-white/20 transition-colors"
-                  onClick={nextImage}
-                  aria-label="Next image"
-                >
-                  <ChevronRight className="w-8 h-8" />
-                </Button>
-              </>
-            )}
-            <div className="p-3 text-white/60 text-sm text-center">
-              {currentImageIndex + 1} / {displayImages.length}
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

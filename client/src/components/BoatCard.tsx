@@ -67,7 +67,7 @@ const BoatCardImage = memo(function BoatCardImage({
   }
 
   return (
-    <div className={cn(PHOTO, "boat-image-reveal")}>
+    <div data-card-photo className={cn(PHOTO, "boat-image-reveal")}>
       <picture>
         {imageMobile && (
           <source media="(max-width: 767px)" srcSet={imageMobile} type="image/webp" />
@@ -217,6 +217,7 @@ function BoatCard({
   // One card for every size: whole boat in the photo, facts under it, and price and button always in sight (never on hover).
   return (
     <Card
+      data-boat-card
       className={cn(
         "flex h-full flex-col rounded-[24px] border-0 bg-muted p-[8px] text-left",
         isRecommended && "ring-2 ring-cta"

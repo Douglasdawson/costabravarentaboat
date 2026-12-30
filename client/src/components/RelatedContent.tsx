@@ -578,7 +578,7 @@ export default function RelatedContent({ currentPage, variant = "cards" }: Relat
                 >
                   {rcItems?.[index]?.title ?? item.title}
                   <ArrowRight
-                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+                    className="h-3.5 w-3.5 arrow-stretch"
                     aria-hidden="true"
                   />
                 </a>
@@ -618,7 +618,7 @@ export default function RelatedContent({ currentPage, variant = "cards" }: Relat
                     </span>
                   </span>
                   <ArrowRight
-                    className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none [@media(hover:hover)]:group-hover:translate-x-0.5"
+                    className="h-4 w-4 shrink-0 text-muted-foreground arrow-stretch"
                     aria-hidden="true"
                   />
                 </a>

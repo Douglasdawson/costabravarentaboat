@@ -321,6 +321,7 @@ export default function GalleryPage() {
                   >
                     <div className="overflow-hidden rounded-[20px] bg-panel">
                       <img
+                        data-gallery-photo={index}
                         src={photo.imageUrl}
                         alt={photo.caption || `Photo by ${photo.customerName}`}
                         className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out motion-reduce:transition-none [@media(hover:hover)]:group-hover:scale-[1.03]"
@@ -367,6 +368,7 @@ export default function GalleryPage() {
           initialIndex={lightboxIndex}
           open={lightboxOpen}
           onOpenChange={setLightboxOpen}
+          getOrigin={i => document.querySelector<HTMLElement>(`[data-gallery-photo="${i}"]`)}
         />
 
         <PhotoSubmissionForm

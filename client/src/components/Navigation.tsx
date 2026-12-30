@@ -550,7 +550,7 @@ export default function Navigation({ cartCount = 0, onCartClick }: NavigationPro
                       >
                         {entry.label}
                         <ChevronDown
-                          className={`h-3.5 w-3.5 opacity-60 transition-transform duration-200 motion-reduce:transition-none [@media(hover:hover)]:group-hover:rotate-180 ${open ? "rotate-180" : ""}`}
+                          className="chevron-fold chevron-fold-hover h-3.5 w-3.5 opacity-60"
                           aria-hidden="true"
                         />
                       </button>

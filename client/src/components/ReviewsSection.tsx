@@ -231,7 +231,7 @@ function ReviewsSection({ wrapperClassName = "bg-muted/40" }: ReviewsSectionProp
               >
                 {totalReviewCount} {t.reviews.opinions} {t.reviews.googleReviews ?? ""}
                 <ArrowRight
-                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                  className="h-4 w-4 arrow-stretch"
                   aria-hidden="true"
                 />
               </a>
@@ -268,7 +268,7 @@ function ReviewsSection({ wrapperClassName = "bg-muted/40" }: ReviewsSectionProp
               >
                 {t.reviews.viewAll}
                 <ArrowRight
-                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                  className="h-4 w-4 arrow-stretch"
                   aria-hidden="true"
                 />
               </a>
