@@ -127,12 +127,16 @@ export default function BookingFrame({
         <div
           ref={scrollRef}
           className={cn(
-            "min-h-0 flex-1",
+            "min-h-0 flex-1 max-lg:flex max-lg:flex-col",
             !inPage && "overflow-y-auto overflow-x-hidden overscroll-contain",
             "px-5 pb-5 pt-3 sm:px-8 sm:pt-5 [@media(max-height:700px)]:pb-3 [@media(max-height:700px)]:pt-1 bajo:!pt-1"
           )}
         >
-          <div key={currentStep} className={cn("booking-step", backwards && "is-back")}>
+          {/* A short step sits in the middle; my-auto (not justify-center) keeps a long one scrollable. */}
+          <div
+            key={currentStep}
+            className={cn("booking-step max-lg:my-auto", backwards && "is-back")}
+          >
             {children}
           </div>
         </div>
