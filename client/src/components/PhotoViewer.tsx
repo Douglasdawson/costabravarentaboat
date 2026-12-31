@@ -292,6 +292,21 @@ function Stage({
       const r = photo().getBoundingClientRect();
       return p.x < r.left || p.x > r.right || p.y < r.top || p.y > r.bottom;
     };
+    let toggledAt = 0;
+    const toggleZoom = (e: MouseEvent) => {
+      tappedAt = 0;
+      toggledAt = performance.now();
+      if (z > 1.01) return zoomTo(1, 0, 0);
+      const cx = e.clientX - box.clientWidth / 2;
+      const cy = e.clientY - box.clientHeight / 2;
+      zoomTo(ZOOM, cx * (1 - ZOOM), cy * (1 - ZOOM));
+    };
+    // iPhone Safari keeps the second tap to itself: no pointer events, only dblclick.
+    // Elsewhere both arrive, so the one that comes right after the pointer is dropped.
+    const twice = (e: MouseEvent) => {
+      if (closing || (e.target as Element).closest("button, a")) return;
+      if (performance.now() - toggledAt > 500) toggleZoom(e);
+    };
     const up = (e: PointerEvent) => {
       if (!fingers.delete(e.pointerId) || !g || closing) return;
       const { kind, from, at, start } = g;
@@ -319,13 +334,7 @@ function Stage({
       if (Math.abs(start.row + i * page()) > 1) return show(i);
       if (cancelled) return;
       const now = performance.now();
-      if (now - tappedAt < 320) {
-        tappedAt = 0;
-        if (z > 1.01) return zoomTo(1, 0, 0);
-        const cx = e.clientX - box.clientWidth / 2;
-        const cy = e.clientY - box.clientHeight / 2;
-        return zoomTo(ZOOM, cx * (1 - ZOOM), cy * (1 - ZOOM));
-      }
+      if (now - tappedAt < 320) return toggleZoom(e);
       tappedAt = now;
       if (z <= 1.01 && offPhoto({ x: e.clientX, y: e.clientY })) leave();
     };
@@ -359,6 +368,7 @@ function Stage({
     box.addEventListener("pointermove", move);
     box.addEventListener("pointerup", up);
     box.addEventListener("pointercancel", up);
+    box.addEventListener("dblclick", twice);
     box.addEventListener("wheel", wheel, { passive: false });
     // iOS Safari zooms the whole page unless its own gestures are cancelled.
     box.addEventListener("touchmove", block, { passive: false });
@@ -386,6 +396,7 @@ function Stage({
       box.removeEventListener("pointermove", move);
       box.removeEventListener("pointerup", up);
       box.removeEventListener("pointercancel", up);
+      box.removeEventListener("dblclick", twice);
       box.removeEventListener("wheel", wheel);
       box.removeEventListener("touchmove", block);
       box.removeEventListener("gesturestart", block);

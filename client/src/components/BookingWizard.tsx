@@ -1,12 +1,9 @@
-import { floodWhatsApp } from "@/lib/clickEffects";
-import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Loader2, X } from "lucide-react";
+import { useState } from "react";
+import { X } from "lucide-react";
 import type { Boat } from "@shared/schema";
 import type { Translations } from "@/lib/translations";
 import { cn } from "@/lib/utils";
-import { SiWhatsapp } from "@/components/icons/BrandIcons";
-import { PillButton } from "@/components/ui/pill-button";
-import BookingProgressBar from "@/components/BookingProgressBar";
+import BookingFrame from "@/components/booking/BookingFrame";
 import HoldCountdown from "@/components/HoldCountdown";
 import PriceSummaryBar from "@/components/PriceSummaryBar";
 import BookingAside from "@/components/booking/BookingAside";
@@ -186,10 +183,7 @@ export interface BookingWizardProps {
   nextSaturdayISO: string;
 }
 
-/**
- * The booking window, one layout for every screen: progress, the step, and the buttons. From `lg` a side summary with
- * the running total stands next to the first five steps; below that the total sits over the buttons.
- */
+/** The boat request: six steps inside the shared frame. */
 export default function BookingWizard(props: BookingWizardProps) {
   const { currentStep, onNext, onBack, handleBookingSearch, t } = props;
   // Number of steps comes from the widget (single source of truth).
@@ -200,19 +194,6 @@ export default function BookingWizard(props: BookingWizardProps) {
   const nextLabel = (skipsCoverages && t.booking.coverages.noneCta) || t.booking.next;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const busy = isSubmitting || props.isValidatingCode;
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const firstRender = useRef(true);
-
-  // A new step starts at its top, with the focus on its title so a screen reader announces it.
-  useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
-    scrollRef.current?.scrollTo({ top: 0, behavior: "instant" });
-    scrollRef.current?.querySelector("h2")?.focus({ preventScroll: true });
-  }, [currentStep]);
-
   const steps = t.bookingWizard?.steps;
   const stepLabels = [
     steps?.whenWhoShort || steps?.whenWho || "Cuándo",
@@ -224,204 +205,113 @@ export default function BookingWizard(props: BookingWizardProps) {
   ];
   const price = props.getBookingPrice();
 
-  // Steps come in from the side they are on: next from the right, back from the left.
-  const trail = useRef({ now: currentStep, backwards: false });
-  if (trail.current.now !== currentStep) {
-    trail.current = { now: currentStep, backwards: currentStep < trail.current.now };
-  }
-  const { backwards } = trail.current;
-
-  const sendRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (busy && sendRef.current) floodWhatsApp(sendRef.current);
-  }, [busy]);
-
   return (
-    <div className="flex h-full min-h-0" role="form" aria-label={t.a11y.bookingForm}>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex shrink-0 items-start gap-3 px-5 pb-1 pt-4 sm:px-8 sm:pt-6 bajo:!pt-2">
-          <div className="min-w-0 flex-1 pt-1">
-            <BookingProgressBar
-              currentStep={currentStep}
-              stepLabels={stepLabels}
-              of={t.a11y.stepOf}
-              onGoToStep={props.onGoToStep}
-              lockedStep={props.preSelectedBoatId ? 2 : undefined}
-            />
-          </div>
-          {props.onClose && (
-            <button
-              type="button"
-              onClick={props.onClose}
-              aria-label={t.booking.close ?? "Cerrar"}
-              className={cn(
-                "-mr-1.5 flex size-11 shrink-0 items-center justify-center rounded-full bg-muted text-foreground transition-colors hover:bg-cielo sm:-mr-2",
-                FOCUS
-              )}
-            >
-              <X className="h-5 w-5" aria-hidden="true" />
-            </button>
-          )}
-        </div>
-
-        {/* P1.10: sessionStorage restore banner */}
-        {props.restoredFromStorage && (
-          <div className="mx-5 mb-2 mt-2 flex shrink-0 items-center gap-2 rounded-[20px] bg-cielo pl-4 text-sm leading-tight sm:mx-8">
-            <span className="min-w-0 flex-1 py-2">
-              {t.bookingWizard?.restoreBanner?.message ?? "Continuamos donde lo dejaste"}
-            </span>
-            <button
-              type="button"
-              onClick={() => props.onDismissRestoreBanner(true)}
-              className={cn(
-                "min-h-11 shrink-0 rounded-full font-semibold underline underline-offset-4",
-                FOCUS
-              )}
-            >
-              {t.bookingWizard?.restoreBanner?.startOver ?? "Empezar nuevo"}
-            </button>
-            <button
-              type="button"
-              onClick={() => props.onDismissRestoreBanner(false)}
-              aria-label={t.booking.close ?? "Cerrar"}
-              className={cn(
-                "flex size-11 shrink-0 items-center justify-center rounded-full",
-                FOCUS
-              )}
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
-        )}
-        {props.holdExpiresAt && isLastStep && (
-          <div className="shrink-0 px-5 pt-2 sm:px-8">
-            <HoldCountdown
-              expiresAt={props.holdExpiresAt}
-              onExpired={props.onHoldExpired}
-              softExpiry
-              onVerify={props.onHoldVerify}
-            />
-          </div>
-        )}
-
-        <div
-          ref={scrollRef}
-          className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-5 pb-5 pt-3 sm:px-8 sm:pt-5 [@media(max-height:700px)]:pb-3 [@media(max-height:700px)]:pt-1 bajo:!pt-1"
-        >
-          <div key={currentStep} className={cn("booking-step", backwards && "is-back")}>
-            {currentStep === 1 && <StepWhenWho {...props} />}
-            {currentStep === 2 && <StepBoat {...props} />}
-            {currentStep === 3 && (
-              <StepDeparture
-                {...props}
-                durationOptions={props.getDurationOptions()}
-                maxCapacity={props.getMaxCapacity()}
-              />
-            )}
-            {currentStep === 4 && <StepExtras {...props} />}
-            {currentStep === 5 && (
-              <StepCoverages
-                coverages={props.coverages}
-                weatherPrice={props.coverages.find(c => c.key === "weather")?.price}
-                t={t}
-              />
-            )}
-            {currentStep === 6 && <StepConfirm {...props} />}
-          </div>
-        </div>
-
-        <div className="shrink-0 border-t border-border px-5 pb-4 pt-2 sm:px-8 sm:pb-6 sm:pt-4 bajo:flex bajo:items-center bajo:justify-end bajo:gap-5 bajo:!py-2">
-          {currentStep >= 2 &&
-            price !== null &&
-            props.selectedBoatInfo &&
-            props.selectedDuration && (
-              <div
-                className={cn("bajo:min-w-0 bajo:flex-1", isLastStep ? "md:hidden" : "lg:hidden")}
-              >
-                <PriceSummaryBar
-                  boatName={boatsLabel(
-                    props.selectedBoatInfo,
-                    props.selectedSecondaryBoat,
-                    props.filteredBoats,
-                    props.language
-                  )}
-                  duration={props.selectedDuration}
-                  basePrice={price}
-                  extrasPrice={props.totalExtrasPrice}
-                  coveragesPrice={props.coveragesPrice}
-                  coveragesLabel={t.booking.coverages.title}
-                  discount={props.getCodeDiscount()}
-                  discountLabel={
-                    props.validatedCode?.percentage
-                      ? `${props.validatedCode.code} (${props.validatedCode.percentage}%)`
-                      : undefined
-                  }
-                  t={t}
-                />
-              </div>
-            )}
-          <div className="flex items-center gap-2.5 pt-1 sm:justify-between">
-            {currentStep > 1 && (
+    <BookingFrame
+      currentStep={currentStep}
+      stepLabels={stepLabels}
+      lockedStep={props.preSelectedBoatId ? 2 : undefined}
+      onGoToStep={props.onGoToStep}
+      onNext={onNext}
+      onBack={onBack}
+      onClose={props.onClose}
+      nextLabel={nextLabel}
+      onSend={async () => {
+        setIsSubmitting(true);
+        await handleBookingSearch();
+        setIsSubmitting(false);
+      }}
+      busy={busy}
+      t={t}
+      banner={
+        <>
+          {/* P1.10: sessionStorage restore banner */}
+          {props.restoredFromStorage && (
+            <div className="mx-5 mb-2 mt-2 flex shrink-0 items-center gap-2 rounded-[20px] bg-cielo pl-4 text-sm leading-tight sm:mx-8">
+              <span className="min-w-0 flex-1 py-2">
+                {t.bookingWizard?.restoreBanner?.message ?? "Continuamos donde lo dejaste"}
+              </span>
               <button
                 type="button"
-                onClick={onBack}
-                aria-label={`${t.booking.back}: ${t.a11y.goBackToStep} (${currentStep - 1} ${t.a11y.stepOf} ${totalSteps})`}
+                onClick={() => props.onDismissRestoreBanner(true)}
                 className={cn(
-                  "flex size-[52px] shrink-0 items-center justify-center rounded-full border border-foreground/30 text-foreground transition-colors hover:bg-foreground/[0.06]",
+                  "min-h-11 shrink-0 rounded-full font-semibold underline underline-offset-4",
                   FOCUS
                 )}
               >
-                <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+                {t.bookingWizard?.restoreBanner?.startOver ?? "Empezar nuevo"}
               </button>
-            )}
-            {!isLastStep ? (
-              <PillButton
-                onClick={onNext}
-                aria-label={`${nextLabel}: ${t.a11y.continueToStep} (${currentStep + 1} ${t.a11y.stepOf} ${totalSteps})`}
-                className="min-w-0 flex-1 max-sm:max-w-none sm:ml-auto sm:min-w-[240px] sm:flex-none"
+              <button
+                type="button"
+                onClick={() => props.onDismissRestoreBanner(false)}
+                aria-label={t.booking.close ?? "Cerrar"}
+                className={cn(
+                  "flex size-11 shrink-0 items-center justify-center rounded-full",
+                  FOCUS
+                )}
               >
-                {nextLabel}
-              </PillButton>
-            ) : (
-              <>
-                <p className="hidden min-w-0 flex-1 text-[13px] leading-snug text-muted-foreground sm:block">
-                  {t.bookingWizard?.hints?.submitReassurance ||
-                    "Te respondemos en menos de 2 horas. Sin pago online, sin compromiso."}
-                </p>
-                <button
-                  ref={sendRef}
-                  type="button"
-                  onClick={async () => {
-                    setIsSubmitting(true);
-                    await handleBookingSearch();
-                    setIsSubmitting(false);
-                  }}
-                  disabled={busy}
-                  className={cn(
-                    "flex min-h-[52px] min-w-0 flex-1 items-center gap-3 rounded-full bg-whatsapp py-2 pl-5 pr-5 text-left text-base font-semibold leading-tight text-[hsl(240_53%_11%)] max-[359px]:pl-4 max-[359px]:text-[15px] transition-transform disabled:cursor-default motion-reduce:transition-none sm:flex-none",
-                    FOCUS
-                  )}
-                >
-                  <SiWhatsapp className="h-5 w-5 shrink-0" aria-hidden="true" />
-                  <span className="min-w-0 flex-1">{t.booking.sendBookingRequest}</span>
-                  {busy ? (
-                    <Loader2 className="h-5 w-5 shrink-0 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <ArrowRight
-                      className="h-5 w-5 shrink-0 max-[359px]:hidden"
-                      aria-hidden="true"
-                    />
-                  )}
-                </button>
-                <span role="status" aria-live="polite" className="sr-only">
-                  {busy ? (t.a11y.sendingBooking ?? "") : ""}
-                </span>
-              </>
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+          {props.holdExpiresAt && isLastStep && (
+            <div className="shrink-0 px-5 pt-2 sm:px-8">
+              <HoldCountdown
+                expiresAt={props.holdExpiresAt}
+                onExpired={props.onHoldExpired}
+                softExpiry
+                onVerify={props.onHoldVerify}
+              />
+            </div>
+          )}
+        </>
+      }
+      summary={
+        currentStep >= 2 &&
+        price !== null &&
+        props.selectedBoatInfo &&
+        props.selectedDuration && (
+          <PriceSummaryBar
+            boatName={boatsLabel(
+              props.selectedBoatInfo,
+              props.selectedSecondaryBoat,
+              props.filteredBoats,
+              props.language
             )}
-          </div>
-        </div>
-      </div>
-      {!isLastStep && <BookingAside {...props} />}
-    </div>
+            duration={props.selectedDuration}
+            basePrice={price}
+            extrasPrice={props.totalExtrasPrice}
+            coveragesPrice={props.coveragesPrice}
+            coveragesLabel={t.booking.coverages.title}
+            discount={props.getCodeDiscount()}
+            discountLabel={
+              props.validatedCode?.percentage
+                ? `${props.validatedCode.code} (${props.validatedCode.percentage}%)`
+                : undefined
+            }
+            t={t}
+          />
+        )
+      }
+      aside={<BookingAside {...props} />}
+    >
+      {currentStep === 1 && <StepWhenWho {...props} />}
+      {currentStep === 2 && <StepBoat {...props} />}
+      {currentStep === 3 && (
+        <StepDeparture
+          {...props}
+          durationOptions={props.getDurationOptions()}
+          maxCapacity={props.getMaxCapacity()}
+        />
+      )}
+      {currentStep === 4 && <StepExtras {...props} />}
+      {currentStep === 5 && (
+        <StepCoverages
+          coverages={props.coverages}
+          weatherPrice={props.coverages.find(c => c.key === "weather")?.price}
+          t={t}
+        />
+      )}
+      {currentStep === 6 && <StepConfirm {...props} />}
+    </BookingFrame>
   );
 }

@@ -115,6 +115,8 @@ export default function RouteMap({ routes, selectedRouteId, onRouteSelect }: Rou
       zoom={12}
       className="w-full h-[400px] sm:h-[500px] rounded-lg z-0"
       scrollWheelZoom={false}
+      // One finger scrolls the page, not the map: two fingers still zoom it.
+      dragging={!L.Browser.mobile}
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'

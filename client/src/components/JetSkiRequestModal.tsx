@@ -1,23 +1,44 @@
-import { SendContent } from "@/components/ui/click-effects";
-import { useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check } from "lucide-react";
 import {
   Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
+  DialogOverlay,
+  DialogPortal,
+  DialogTitle,
 } from "@/components/ui/dialog";
+import { PillButton } from "@/components/ui/pill-button";
+import { Roll } from "@/components/ui/click-effects";
+import PriceSummaryBar from "@/components/PriceSummaryBar";
+import BookingFrame from "@/components/booking/BookingFrame";
+import { BookingWindow } from "@/components/booking/BookingWindow";
+import { SummaryAside } from "@/components/booking/BookingAside";
+import SummaryCard from "@/components/booking/SummaryCard";
+import ContactFields from "@/components/booking/ContactFields";
+import StepWhenWho from "@/components/booking/StepWhenWho";
+import { FOCUS, StepHeader, choice } from "@/components/booking/kit";
 import { useLanguage } from "@/hooks/use-language";
 import { useTranslations } from "@/lib/translations";
+import { cn } from "@/lib/utils";
+import { splitFullName } from "@/lib/fullName";
 import { getAttribution } from "@/utils/attribution";
 import {
+  getLocalISODate,
+  isValidEmail,
+  validatePhone,
+  validateRequired,
+} from "@/utils/booking-validation";
+import { formatBookingDate } from "@/utils/intl-helpers";
+import {
   PHONE_PREFIXES,
-  flagEmojiToIso2,
+  filterPhonePrefixes,
+  findPrefixByCode,
   getDefaultPhonePrefixForLanguage,
 } from "@/utils/phone-prefixes";
 import { openWhatsApp } from "@/utils/whatsapp";
 import { trackWhatsAppClick } from "@/utils/analytics";
+import { translateBoatText } from "@shared/boatTextTranslations";
+import { nextSeasonSaturdayISO } from "@shared/pricing";
 import type { JetSkiProduct } from "@shared/jetskiProducts";
 
 type SubmitStatus = "idle" | "submitting" | "success" | "error";
@@ -27,9 +48,6 @@ interface JetSkiRequestModalProps {
   product: JetSkiProduct | null;
   onClose: () => void;
 }
-
-const CTA_CLASS =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-cta text-cta-foreground hover:bg-cta/90 font-semibold btn-elevated transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 disabled:opacity-60 disabled:pointer-events-none";
 
 // The WhatsApp message goes to the owner: Spanish when the visitor browses in
 // Spanish, English for every other locale (the owner reads both, not the rest).
@@ -71,32 +89,71 @@ const PRODUCT_NAME_EN: Record<string, string> = {
   "efoil-blanes": "eFoil in Blanes",
 };
 
-const inputClass =
-  "w-full rounded-lg border border-border bg-background px-3 py-3 text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring";
+const STEPS = 3;
 
-export default function JetSkiRequestModal({ product, onClose }: JetSkiRequestModalProps) {
-  const { language } = useLanguage();
+/** Jet ski and eFoil request: the same window and steps as the boats, with closed slots instead of boat and hours. */
+export default function JetSkiRequestModal({ product: asked, onClose }: JetSkiRequestModalProps) {
+  const { language, localizedPath } = useLanguage();
   const t = useTranslations();
   const m = t.jetski?.modal;
 
-  // Local YYYY-MM-DD for the date picker's min (no past dates). Using a native
-  // <input type="date"> renders the OS-native calendar on Android/iOS/Windows/macOS.
-  const now = new Date();
-  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-
+  const [step, setStep] = useState(1);
   const [slotId, setSlotId] = useState<string>("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phonePrefix, setPhonePrefix] = useState(getDefaultPhonePrefixForLanguage(language));
+  const [showPrefixDropdown, setShowPrefixDropdown] = useState(false);
+  const [prefixSearch, setPrefixSearch] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [email, setEmail] = useState("");
   const [people, setPeople] = useState(1);
-  const [when, setWhen] = useState("");
+  const [when, setWhen] = useState(nextSeasonSaturdayISO);
   const [website, setWebsite] = useState(""); // honeypot
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [status, setStatus] = useState<SubmitStatus>("idle");
+  const prefixDropdownRef = useRef<HTMLDivElement>(null);
+
+  // The product stays on screen while the window folds away.
+  const last = useRef(asked);
+  if (asked) last.current = asked;
+  const product = asked ?? last.current;
+
+  // Each product opens at the start; what was typed about the person stays.
+  const askedId = asked?.id;
+  const capacity = asked?.capacity ?? 1;
+  useEffect(() => {
+    if (!askedId) return;
+    setStep(1);
+    setStatus("idle");
+    setPeople(n => Math.min(n, capacity));
+  }, [askedId, capacity]);
+
+  useEffect(() => {
+    if (!showPrefixDropdown) return;
+    const close = (e: MouseEvent) => {
+      if (!prefixDropdownRef.current?.contains(e.target as Node)) setShowPrefixDropdown(false);
+    };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [showPrefixDropdown]);
 
   if (!product) return null;
 
+  const getFieldError = (field: string): string => {
+    const v = t.validation;
+    if (field === "firstName") return validateRequired(firstName) ? (v.addName ?? v.required) : "";
+    if (field === "email") return !email.trim() || isValidEmail(email) ? "" : v.invalidEmail;
+    if (field === "phone") {
+      const error = validatePhone(phoneNumber);
+      if (error === "required") return v.addPhone ?? v.required;
+      return error ? v.invalidPhone : "";
+    }
+    return "";
+  };
+  const showFieldError = (field: string) => !!touched[field] && !!getFieldError(field);
+  const handleBlur = (field: string) => setTouched(prev => ({ ...prev, [field]: true }));
+
+  const productName = translateBoatText(product.name, language);
   const selectedSlot = product.slots.find(s => s.id === slotId) ?? product.slots[0];
   const wa = language === "es" ? WA_COPY.es : WA_COPY.en;
   const waProductName =
@@ -107,12 +164,14 @@ export default function JetSkiRequestModal({ product, onClose }: JetSkiRequestMo
   const effectivePrice =
     people >= 2 && selectedSlot.price2 ? selectedSlot.price2 : selectedSlot.price;
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
     if (status === "submitting") return;
 
-    if (!firstName.trim() || !phoneNumber.trim()) {
-      setStatus("error");
+    const wrong = ["firstName", "phone", "email"].find(getFieldError);
+    if (wrong) {
+      setTouched({ firstName: true, phone: true, email: true });
+      const id = wrong === "firstName" ? "confirm-fullname" : `confirm-${wrong}`;
+      document.getElementById(id)?.focus();
       return;
     }
 
@@ -233,254 +292,227 @@ export default function JetSkiRequestModal({ product, onClose }: JetSkiRequestMo
     openWhatsApp(lines.join("\n"));
   };
 
+  const rows = [
+    { step: 1, label: t.booking.date, value: when ? formatBookingDate(when, language) : "" },
+    { step: 1, label: t.booking.people, value: String(people) },
+    { step: 2, label: t.wizard.duration, value: step >= 2 ? selectedSlot.label : "" },
+  ];
+  const price2Note = (price: number) =>
+    t.jetskiLanding?.pricePerTwo?.replace("{price}", String(price));
+
   return (
-    <Dialog open={!!product} onOpenChange={open => !open && onClose()}>
-      <DialogContent className="w-[calc(100%-2rem)] max-w-md max-h-[90vh] overflow-y-auto overflow-x-hidden">
-        {status === "success" ? (
-          <div role="status" className="py-6 text-center">
-            <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-[hsl(var(--ring))]" />
-            <DialogTitle className="mb-2 font-heading text-2xl font-bold text-foreground">
-              {m?.successTitle || "¡Solicitud enviada!"}
-            </DialogTitle>
-            <p className="text-muted-foreground">
-              {m?.successText || "Gracias. Te contactamos enseguida para confirmar tu jet ski."}
-            </p>
-          </div>
-        ) : (
-          <>
-            <DialogHeader>
-              <DialogTitle className="font-heading text-xl font-bold text-foreground">
-                {product.name}
-              </DialogTitle>
-              <DialogDescription>
-                {m?.subtitle ||
-                  "Elige la franja y te confirmamos disponibilidad. Sin pagos online."}
-              </DialogDescription>
-            </DialogHeader>
-
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-              {/* Honeypot */}
-              <div className="hidden" aria-hidden="true">
-                <label htmlFor="js-website">Website</label>
-                <input
-                  id="js-website"
-                  name="website"
-                  type="text"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  value={website}
-                  onChange={e => setWebsite(e.target.value)}
+    <Dialog open={!!asked} onOpenChange={open => !open && onClose()}>
+      <DialogPortal>
+        <DialogOverlay />
+        <BookingWindow>
+          <DialogTitle className="sr-only">{productName}</DialogTitle>
+          <DialogDescription className="sr-only">{m?.subtitle}</DialogDescription>
+          {status === "success" ? (
+            <div
+              role="status"
+              className="flex flex-1 flex-col items-center justify-center bg-cielo px-6 text-center"
+            >
+              <span className="mb-5 flex size-14 items-center justify-center rounded-full bg-cta text-cta-foreground dark:text-background">
+                <Check className="h-7 w-7" strokeWidth={3} aria-hidden="true" />
+              </span>
+              <h2 className="font-heading text-2xl font-semibold leading-tight tracking-tight text-balance sm:text-3xl">
+                {m?.successTitle}
+              </h2>
+              <p className="mt-3 max-w-md text-pretty">{m?.successText}</p>
+              <PillButton onClick={onClose} className="mt-7">
+                {t.booking.close}
+              </PillButton>
+            </div>
+          ) : (
+            <BookingFrame
+              currentStep={step}
+              stepLabels={[
+                t.bookingWizard?.steps?.whenWhoShort ?? t.booking.date,
+                t.wizard.duration,
+                t.wizard.stepConfirm,
+              ]}
+              onGoToStep={setStep}
+              onNext={() => setStep(s => Math.min(STEPS, s + 1))}
+              onBack={() => setStep(s => Math.max(1, s - 1))}
+              onClose={onClose}
+              nextLabel={t.booking.next}
+              onSend={() => void handleSubmit()}
+              busy={status === "submitting"}
+              t={t}
+              summary={
+                step > 1 && (
+                  <PriceSummaryBar
+                    boatName={productName}
+                    duration={selectedSlot.label}
+                    basePrice={effectivePrice}
+                    extrasPrice={0}
+                    discount={0}
+                    t={t}
+                  />
+                )
+              }
+              aside={
+                <SummaryAside
+                  image={product.image}
+                  rows={rows}
+                  total={effectivePrice}
+                  currentStep={step}
+                  onGoToStep={setStep}
+                  t={t}
                 />
-              </div>
-
-              {/* Slot picker */}
-              <fieldset>
-                <legend className="mb-1.5 block text-sm font-medium text-muted-foreground">
-                  {m?.slot || "Franja"}
-                </legend>
-                <div className="space-y-2">
-                  {product.slots.map(slot => {
-                    const checked = slot.id === selectedSlot.id;
-                    return (
-                      <label
+              }
+            >
+              {step === 1 && (
+                <StepWhenWho
+                  selectedDate={when}
+                  onDateSelectFromUser={setWhen}
+                  getLocalISODate={getLocalISODate}
+                  nextSaturdayISO={when}
+                  numberOfPeople={String(people)}
+                  setNumberOfPeople={n => setPeople(Number(n))}
+                  maxPeople={product.capacity}
+                  showFieldError={showFieldError}
+                  getFieldError={getFieldError}
+                  handleBlur={handleBlur}
+                  language={language}
+                  t={t}
+                />
+              )}
+              {step === 2 && (
+                <div className="space-y-4 sm:space-y-6">
+                  <StepHeader title={t.wizard.duration} text={t.wizard.howLongHowMany} />
+                  <div role="radiogroup" aria-label={t.wizard.duration} className="grid gap-2.5">
+                    {product.slots.map(slot => (
+                      <button
                         key={slot.id}
-                        className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-3 py-2.5 pointer-coarse:min-h-11 transition-colors ${
-                          checked ? "border-cta bg-cta/5" : "border-border hover:border-cta/50"
-                        }`}
+                        type="button"
+                        role="radio"
+                        aria-checked={slot.id === selectedSlot.id}
+                        onClick={() => setSlotId(slot.id)}
+                        className={cn(
+                          choice(slot.id === selectedSlot.id),
+                          "flex min-h-[72px] items-center justify-between gap-3 px-5 py-2.5"
+                        )}
                       >
-                        <span className="flex items-center gap-2">
-                          <input
-                            type="radio"
-                            name="jetski-slot"
-                            value={slot.id}
-                            checked={checked}
-                            onChange={() => setSlotId(slot.id)}
-                            className="accent-cta"
-                          />
-                          <span className="text-sm font-medium text-foreground">
+                        <span className="min-w-0">
+                          <span className="block text-[17px] font-semibold leading-tight text-foreground">
                             {slot.label}
-                            {slot.price2 && t.jetskiLanding?.pricePerTwo && (
-                              <span className="ml-1 text-xs font-normal text-muted-foreground">
-                                (
-                                {t.jetskiLanding.pricePerTwo.replace(
-                                  "{price}",
-                                  String(slot.price2)
-                                )}
-                                )
-                              </span>
-                            )}
                           </span>
+                          {slot.price2 && people < 2 && (
+                            <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground tabular-nums">
+                              {price2Note(slot.price2)}
+                            </span>
+                          )}
                         </span>
-                        <span className="text-sm font-semibold text-cta">{slot.price}&euro;</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </fieldset>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="js-date"
-                    className="mb-1 block text-sm font-medium text-muted-foreground"
-                  >
-                    {m?.date || "Fecha preferida"}
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="js-date"
-                      type="date"
-                      min={todayStr}
-                      className={inputClass}
-                      value={when}
-                      onChange={e => setWhen(e.target.value)}
-                    />
-                    {/* iOS leaves an empty date field blank; the other browsers write their own mask */}
-                    {!when && (
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-y-0 left-3 hidden items-center text-base text-muted-foreground supports-[-webkit-touch-callout:none]:flex"
-                      >
-                        {t.validation.pickDate}
-                      </span>
-                    )}
+                        <span className="shrink-0 font-heading text-2xl font-semibold leading-none tabular-nums text-foreground">
+                          <Roll
+                            value={`${people >= 2 && slot.price2 ? slot.price2 : slot.price}€`}
+                          />
+                        </span>
+                      </button>
+                    ))}
                   </div>
                 </div>
-                <div>
-                  <label
-                    htmlFor="js-people"
-                    className="mb-1 block text-sm font-medium text-muted-foreground"
-                  >
-                    {m?.people || "Personas"}
-                  </label>
-                  <select
-                    id="js-people"
-                    className={inputClass}
-                    value={people}
-                    onChange={e => setPeople(Number(e.target.value))}
-                  >
-                    {Array.from({ length: product.capacity }, (_, i) => i + 1).map(n => (
-                      <option key={n} value={n}>
-                        {n}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="js-firstname" className="sr-only">
-                    {m?.firstName || "Nombre"}
-                  </label>
-                  <input
-                    id="js-firstname"
-                    name="given-name"
-                    className={inputClass}
-                    value={firstName}
-                    onChange={e => setFirstName(e.target.value)}
-                    placeholder={m?.firstNamePlaceholder || "Nombre"}
-                    autoComplete="given-name"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="js-lastname" className="sr-only">
-                    {m?.lastName || "Apellidos"}
-                  </label>
-                  <input
-                    id="js-lastname"
-                    name="family-name"
-                    className={inputClass}
-                    value={lastName}
-                    onChange={e => setLastName(e.target.value)}
-                    placeholder={m?.lastNamePlaceholder || "Apellidos"}
-                    autoComplete="family-name"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="js-phone" className="sr-only">
-                  {m?.phone || "Teléfono / WhatsApp"}
-                </label>
-                <div className="flex gap-2">
-                  <select
-                    aria-label={m?.phone || "Teléfono / WhatsApp"}
-                    className="w-24 flex-shrink-0 rounded-lg border border-border bg-background px-2 py-3 text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring"
-                    value={phonePrefix}
-                    onChange={e => setPhonePrefix(e.target.value)}
-                  >
-                    {PHONE_PREFIXES.map(p => (
-                      <option key={`${p.code}-${p.country}`} value={p.code}>
-                        {p.code} {flagEmojiToIso2(p.flag)}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    id="js-phone"
-                    className={`${inputClass} min-w-0`}
-                    type="tel"
-                    inputMode="tel"
-                    value={phoneNumber}
-                    onChange={e => setPhoneNumber(e.target.value)}
-                    placeholder={m?.phone || "Teléfono / WhatsApp"}
-                    autoComplete="tel-national"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="js-email" className="sr-only">
-                  {m?.email || "Email"}
-                </label>
-                <input
-                  id="js-email"
-                  className={inputClass}
-                  type="email"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  placeholder={`${m?.email || "Email"} (${m?.emailHint || "Opcional"})`}
-                  autoComplete="email"
-                />
-              </div>
-
-              {status === "error" && (
-                <p role="alert" className="text-sm text-destructive">
-                  {firstName.trim() && phoneNumber.trim()
-                    ? m?.errorText || "No hemos podido enviar tu solicitud. Inténtalo de nuevo."
-                    : m?.requiredError || "Por favor, completa tu nombre y teléfono."}
-                </p>
               )}
-
-              <button
-                type="submit"
-                disabled={status === "submitting"}
-                className={`${CTA_CLASS} min-h-12 w-full px-8 text-base`}
-              >
-                <SendContent
-                  state={
-                    status === "submitting"
-                      ? "sending"
-                      : status === "error" && firstName.trim() && phoneNumber.trim()
-                        ? "error"
-                        : "idle"
-                  }
-                  label={m?.submit || "Enviar solicitud"}
-                  sending={m?.submitting || "Enviando..."}
-                />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleWhatsAppDirect}
-                className="w-full py-3 text-center text-sm font-medium text-cta underline underline-offset-4 hover:text-cta/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 rounded"
-              >
-                {m?.whatsappDirect || "Prefiero escribir por WhatsApp"}
-              </button>
-            </form>
-          </>
-        )}
-      </DialogContent>
+              {step === 3 && (
+                <div className="space-y-5 md:space-y-6">
+                  <StepHeader
+                    title={t.endowment?.confirmYourBooking || t.wizard.yourData}
+                    text={productName}
+                  />
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:items-start md:gap-8">
+                    <div>
+                      {/* Honeypot */}
+                      <div className="hidden" aria-hidden="true">
+                        <label htmlFor="js-website">Website</label>
+                        <input
+                          id="js-website"
+                          name="website"
+                          type="text"
+                          tabIndex={-1}
+                          autoComplete="off"
+                          value={website}
+                          onChange={e => setWebsite(e.target.value)}
+                        />
+                      </div>
+                      <ContactFields
+                        firstName={firstName}
+                        lastName={lastName}
+                        onFullNameChange={value => {
+                          const name = splitFullName(value);
+                          setFirstName(name.firstName);
+                          setLastName(name.lastName);
+                        }}
+                        phonePrefix={phonePrefix}
+                        setPhonePrefix={setPhonePrefix}
+                        phoneNumber={phoneNumber}
+                        setPhoneNumber={setPhoneNumber}
+                        email={email}
+                        setEmail={setEmail}
+                        showPrefixDropdown={showPrefixDropdown}
+                        setShowPrefixDropdown={setShowPrefixDropdown}
+                        prefixSearch={prefixSearch}
+                        setPrefixSearch={setPrefixSearch}
+                        prefixDropdownRef={prefixDropdownRef}
+                        filteredPrefixes={filterPhonePrefixes(PHONE_PREFIXES, prefixSearch)}
+                        selectedPrefixInfo={findPrefixByCode(phonePrefix)}
+                        showFieldError={showFieldError}
+                        getFieldError={getFieldError}
+                        handleBlur={handleBlur}
+                        t={t}
+                      />
+                      {status === "error" && (
+                        <p role="alert" className="mt-4 text-sm text-destructive">
+                          {m?.errorText}
+                        </p>
+                      )}
+                    </div>
+                    <div className="space-y-5">
+                      <SummaryCard rows={rows} onEdit={() => setStep(1)} t={t} />
+                      <section
+                        aria-label={t.endowment?.yourPrice || t.booking.estimatedTotal}
+                        className="rounded-[20px] bg-cta p-5 text-cta-foreground dark:text-background"
+                      >
+                        <p className="flex items-baseline justify-between gap-3">
+                          <span className="text-sm font-medium">
+                            {t.endowment?.yourPrice || "Total"}
+                          </span>
+                          <span className="font-heading text-3xl font-semibold leading-none tabular-nums">
+                            {effectivePrice}&euro;
+                          </span>
+                        </p>
+                        <p className="mt-3 text-xs leading-snug opacity-80 dark:opacity-100">
+                          {t.booking.priceConfirmedWhatsApp}
+                        </p>
+                      </section>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleWhatsAppDirect}
+                    className={cn(
+                      "min-h-11 w-full rounded-full text-center text-sm font-medium text-foreground underline underline-offset-4",
+                      FOCUS
+                    )}
+                  >
+                    {m?.whatsappDirect}
+                  </button>
+                  <p className="text-center text-xs text-muted-foreground">
+                    <a
+                      href={localizedPath("privacyPolicy")}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline hover:text-foreground"
+                    >
+                      {t.booking.gdprPrivacyLink}
+                    </a>
+                  </p>
+                </div>
+              )}
+            </BookingFrame>
+          )}
+        </BookingWindow>
+      </DialogPortal>
     </Dialog>
   );
 }

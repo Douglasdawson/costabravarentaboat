@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { initSwAutoUpdate } from "./swAutoUpdate";
+import { initSwAutoUpdate, repairAndReload } from "./swAutoUpdate";
 
 type Listener = (e?: unknown) => void;
 
@@ -116,5 +116,25 @@ describe("swAutoUpdate", () => {
     const prevented = t.preloadError();
     expect(t.reload).toHaveBeenCalledTimes(1);
     expect(prevented).not.toHaveBeenCalled();
+  });
+
+  it("repairs a broken stored copy once, even right after an update reload; the button always can", async () => {
+    const t = await setup();
+    const unregister = vi.fn();
+    const drop = vi.fn();
+    Object.assign(navigator.serviceWorker, { getRegistrations: async () => [{ unregister }] });
+    vi.stubGlobal("caches", {
+      keys: async () => ["workbox-precache-v2-x", "images"],
+      delete: drop,
+    });
+    t.newWorker();
+    await repairAndReload();
+    expect(drop.mock.calls).toEqual([["workbox-precache-v2-x"]]);
+    expect(unregister).toHaveBeenCalledTimes(1);
+    expect(t.reload).toHaveBeenCalledTimes(2);
+    await repairAndReload();
+    expect(t.reload).toHaveBeenCalledTimes(2);
+    await repairAndReload(true);
+    expect(t.reload).toHaveBeenCalledTimes(3);
   });
 });

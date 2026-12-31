@@ -339,7 +339,8 @@ Fuente única en código: `client/src/components/page/` (`import { ... } from "@
 
 ## 8. Ventana de reserva
 
-- Un solo armazón (`BookingWizard.tsx`): ventana blanca `rounded-[20px]`, progreso con nombre del paso, cuerpo con scroll propio y botones siempre visibles. Desde `lg`, resumen lateral `bg-cielo` con el total; por debajo, el total va sobre los botones. El último paso no lleva lateral: tiene su propio resumen.
+- La de jet ski y e-foil (`JetSkiRequestModal.tsx`) es la misma ventana, con tres pasos: comparten `booking/BookingWindow`, `BookingFrame`, `StepWhenWho`, `ContactFields`, `SummaryCard` y `SummaryAside`. Lo comun se cambia ahi, nunca en un formulario aparte.
+- Un solo armazón (`booking/BookingFrame.tsx`): ventana blanca `rounded-[20px]`, progreso con nombre del paso, cuerpo con scroll propio y botones siempre visibles. Desde `lg`, resumen lateral `bg-cielo` con el total; por debajo, el total va sobre los botones. El último paso no lleva lateral: tiene su propio resumen.
 - Elecciones con `choice()` y opciones cortas con `pill()` (`booking/kit.tsx`): panel `bg-muted`, y al elegir `bg-cielo` con aro `--cta`. Título con `StepHeader` (recibe el foco al cambiar de paso).
 - El calendario va siempre a la vista, propone el primer sábado de temporada (`nextSeasonSaturdayISO`) y no deja elegir días fuera de ella.
 - El fondo de todos los diálogos es navy al 62 %, no negro.

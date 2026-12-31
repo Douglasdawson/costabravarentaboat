@@ -9,6 +9,8 @@
  */
 
 const RELOAD_KEY = "sw-auto-reload-at";
+// Its own count: the crash usually comes right after the reload of a new version.
+const REPAIR_KEY = "sw-repair-at";
 const MIN_GAP_MS = 60_000;
 const CHECK_GAP_MS = 5 * 60_000;
 
@@ -30,6 +32,30 @@ const reloadOnce = (): boolean => {
   window.location.reload();
   return true;
 };
+
+/**
+ * Last resort when the page crashes. A download cut half way can leave an EMPTY file in the service worker's
+ * precache (seen on iPhone Safari, 2026-12-31): the page that needs it crashes on every visit and a plain reload
+ * reads the same empty copy. Drops the precache and the worker, then reloads from the network.
+ * By itself it runs once per minute at most, so a real bug cannot loop; the button on the crash screen forces it.
+ */
+export async function repairAndReload(force = false): Promise<void> {
+  try {
+    if (!force && Date.now() - Number(sessionStorage.getItem(REPAIR_KEY) || 0) < MIN_GAP_MS) return;
+    sessionStorage.setItem(REPAIR_KEY, String(Date.now()));
+  } catch {
+    if (!force) return; // Nowhere to count attempts: leave it to the button.
+  }
+  try {
+    const names = await caches.keys();
+    await Promise.all(names.filter(n => n.includes("precache")).map(n => caches.delete(n)));
+    const regs = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.map(r => r.unregister()));
+  } catch {
+    // No service worker or cache access: the reload alone is all that is left.
+  }
+  window.location.reload();
+}
 
 export function initSwAutoUpdate(): void {
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;

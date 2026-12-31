@@ -1,11 +1,107 @@
 import { Roll } from "@/components/ui/click-effects";
 import { CheckCircle } from "lucide-react";
+import type { Translations } from "@/lib/translations";
 import type { BookingWizardProps } from "@/components/BookingWizard";
 import { formatBookingDate } from "@/utils/intl-helpers";
 import { FOCUS, boatsLabel, boatPhoto, scheduleLabel } from "@/components/booking/kit";
 import { cn } from "@/lib/utils";
 
+interface SummaryAsideProps {
+  image: string;
+  rows: Array<{ step: number; label: string; value: string }>;
+  total: number | null;
+  currentStep: number;
+  lockedStep?: number;
+  onGoToStep: (step: number) => void;
+  t: Translations;
+}
+
 /** From `lg`: what has been chosen so far and the running total, next to every step but the last (which has its own). */
+export function SummaryAside({
+  image,
+  rows,
+  total,
+  currentStep,
+  lockedStep,
+  onGoToStep,
+  t,
+}: SummaryAsideProps) {
+  return (
+    <section
+      aria-label={t.reviewSummary?.title}
+      className="hidden w-[320px] shrink-0 flex-col bg-cielo p-3 lg:flex"
+    >
+      <img
+        key={image}
+        src={image}
+        alt=""
+        width={600}
+        height={400}
+        className="booking-step h-[190px] w-full rounded-[14px] object-cover [@media(max-height:760px)]:h-[130px]"
+      />
+      <div className="flex flex-1 flex-col px-3 pb-3 pt-5">
+        <h3 className="font-heading text-lg font-semibold tracking-[-0.01em]">
+          {t.reviewSummary?.title || "Resumen de tu reserva"}
+        </h3>
+        <dl className="mt-3">
+          {rows
+            .filter(r => r.value)
+            .map(r => (
+              <div
+                key={r.label}
+                className="flex items-baseline justify-between gap-4 border-b border-foreground/10 py-2.5 text-sm"
+              >
+                <dt className="shrink-0 first-letter:uppercase">{r.label}</dt>
+                <dd className="min-w-0 text-right font-semibold">
+                  {r.step < currentStep && r.step !== lockedStep ? (
+                    <button
+                      type="button"
+                      onClick={() => onGoToStep(r.step)}
+                      title={t.reviewSummary?.modifyShort}
+                      className={cn(
+                        "rounded-sm text-right font-semibold underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground",
+                        FOCUS
+                      )}
+                    >
+                      {r.value}
+                    </button>
+                  ) : (
+                    r.value
+                  )}
+                </dd>
+              </div>
+            ))}
+        </dl>
+        <div className="mt-auto pt-5">
+          {total !== null ? (
+            <p className="flex items-baseline justify-between gap-3" aria-live="polite">
+              <span className="text-sm">{t.priceSummary?.total || "Total"}</span>
+              <span className="font-heading text-[34px] font-semibold leading-none tabular-nums">
+                <Roll value={`${total}€`} />
+              </span>
+            </p>
+          ) : (
+            <ul className="space-y-2 text-sm">
+              {[t.bookingTrust?.insuranceIncluded, t.bookingTrust?.replyTime]
+                .filter(Boolean)
+                .map(line => (
+                  <li key={line} className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    {line}
+                  </li>
+                ))}
+            </ul>
+          )}
+          {t.bookingWizard?.hints?.noOnlinePayment && (
+            <p className="mt-3 text-[13px] leading-snug">{t.bookingWizard.hints.noOnlinePayment}</p>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The side summary of a boat request. */
 export default function BookingAside(props: BookingWizardProps) {
   const { t, language, currentStep, selectedBoatInfo: boat } = props;
   const price = props.getBookingPrice();
@@ -35,76 +131,14 @@ export default function BookingAside(props: BookingWizardProps) {
   ];
 
   return (
-    <section
-      aria-label={t.reviewSummary?.title}
-      className="hidden w-[320px] shrink-0 flex-col bg-cielo p-3 lg:flex"
-    >
-      <img
-        key={boat?.id ?? "none"}
-        src={boat ? boatPhoto(boat) : "/images/alquiler-barco-brava-familia-cala-costa-brava.webp"}
-        alt=""
-        width={600}
-        height={400}
-        className="booking-step h-[190px] w-full rounded-[14px] object-cover [@media(max-height:760px)]:h-[130px]"
-      />
-      <div className="flex flex-1 flex-col px-3 pb-3 pt-5">
-        <h3 className="font-heading text-lg font-semibold tracking-[-0.01em]">
-          {t.reviewSummary?.title || "Resumen de tu reserva"}
-        </h3>
-        <dl className="mt-3">
-          {rows
-            .filter(r => r.value)
-            .map(r => (
-              <div
-                key={r.label}
-                className="flex items-baseline justify-between gap-4 border-b border-foreground/10 py-2.5 text-sm"
-              >
-                <dt className="shrink-0 first-letter:uppercase">{r.label}</dt>
-                <dd className="min-w-0 text-right font-semibold">
-                  {r.step < currentStep && !(r.step === 2 && props.preSelectedBoatId) ? (
-                    <button
-                      type="button"
-                      onClick={() => props.onGoToStep(r.step)}
-                      title={t.reviewSummary?.modifyShort}
-                      className={cn(
-                        "rounded-sm text-right font-semibold underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground",
-                        FOCUS
-                      )}
-                    >
-                      {r.value}
-                    </button>
-                  ) : (
-                    r.value
-                  )}
-                </dd>
-              </div>
-            ))}
-        </dl>
-        <div className="mt-auto pt-5">
-          {total !== null && boat && props.selectedDuration ? (
-            <p className="flex items-baseline justify-between gap-3" aria-live="polite">
-              <span className="text-sm">{t.priceSummary?.total || "Total"}</span>
-              <span className="font-heading text-[34px] font-semibold leading-none tabular-nums">
-                <Roll value={`${total}€`} />
-              </span>
-            </p>
-          ) : (
-            <ul className="space-y-2 text-sm">
-              {[t.bookingTrust?.insuranceIncluded, t.bookingTrust?.replyTime]
-                .filter(Boolean)
-                .map(line => (
-                  <li key={line} className="flex items-center gap-2">
-                    <CheckCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    {line}
-                  </li>
-                ))}
-            </ul>
-          )}
-          {t.bookingWizard?.hints?.noOnlinePayment && (
-            <p className="mt-3 text-[13px] leading-snug">{t.bookingWizard.hints.noOnlinePayment}</p>
-          )}
-        </div>
-      </div>
-    </section>
+    <SummaryAside
+      image={boat ? boatPhoto(boat) : "/images/alquiler-barco-brava-familia-cala-costa-brava.webp"}
+      rows={rows}
+      total={boat && props.selectedDuration ? total : null}
+      currentStep={currentStep}
+      lockedStep={props.preSelectedBoatId ? 2 : undefined}
+      onGoToStep={props.onGoToStep}
+      t={t}
+    />
   );
 }

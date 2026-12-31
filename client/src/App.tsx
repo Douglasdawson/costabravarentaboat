@@ -10,6 +10,7 @@ import type { Language } from "@/hooks/use-language";
 import { BookingModalProvider } from "@/hooks/useBookingModal";
 import { useUtmCapture } from "@/hooks/useUtmCapture";
 import { trackJsError } from "@/utils/analytics";
+import { repairAndReload } from "@/utils/swAutoUpdate";
 import { useJourneyState } from "@/hooks/useJourneyState";
 import { isValidLang, resolveSlug, isSchoolHubSlug, getSchoolHubPath } from "@shared/i18n-routes";
 import { OCCASION_MATRIX_ENABLED } from "@shared/occasionMatrix";
@@ -139,6 +140,11 @@ class ErrorBoundary extends Component<{ children: React.ReactNode }, { hasError:
     return { hasError: true };
   }
 
+  componentDidCatch(error: Error): void {
+    trackJsError(error.message, "ErrorBoundary", 0);
+    void repairAndReload();
+  }
+
   render() {
     if (this.state.hasError) {
       return (
@@ -146,7 +152,7 @@ class ErrorBoundary extends Component<{ children: React.ReactNode }, { hasError:
           <h1 className="text-2xl font-bold text-foreground">Algo ha ido mal</h1>
           <p className="text-muted-foreground">Ha ocurrido un error inesperado. Por favor recarga la página.</p>
           <button
-            onClick={() => window.location.reload()}
+            onClick={() => void repairAndReload(true)}
             className="px-6 py-2 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors"
           >
             Recargar página

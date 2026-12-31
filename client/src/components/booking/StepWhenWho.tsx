@@ -25,6 +25,8 @@ interface StepWhenWhoProps {
   getLocalISODate: () => string;
   nextSaturdayISO?: string | null;
   numberOfPeople: string;
+  /** Most people that can be asked for. */
+  maxPeople?: number;
   setNumberOfPeople: (value: string) => void;
   showFieldError: (field: string) => boolean;
   getFieldError: (field: string) => string | undefined;
@@ -53,6 +55,7 @@ export default function StepWhenWho({
   getLocalISODate,
   nextSaturdayISO,
   numberOfPeople,
+  maxPeople = PEOPLE_CAP,
   setNumberOfPeople,
   showFieldError,
   getFieldError,
@@ -187,8 +190,8 @@ export default function StepWhenWho({
               </p>
               <button
                 type="button"
-                onClick={() => (people < PEOPLE_CAP ? setPeople(people + 1) : refuse("max"))}
-                aria-disabled={people >= PEOPLE_CAP}
+                onClick={() => (people < maxPeople ? setPeople(people + 1) : refuse("max"))}
+                aria-disabled={people >= maxPeople}
                 aria-label={t.a11y.increasePeople}
                 className={STEP_BUTTON}
               >
@@ -197,7 +200,7 @@ export default function StepWhenWho({
             </div>
           </div>
           <p role="status" className={cn("text-sm text-muted-foreground", limit && "mt-1.5")}>
-            {limit === "max" && t.a11y.maxPeople?.replace("{max}", String(PEOPLE_CAP))}
+            {limit === "max" && t.a11y.maxPeople?.replace("{max}", String(maxPeople))}
             {limit === "min" && t.a11y.minPeople}
           </p>
           {showFieldError("people") && (
