@@ -111,7 +111,7 @@ function BoatOption({
       disabled={!fitsCapacity}
       className={cn(
         choice(selected, !fitsCapacity),
-        "flex w-full min-w-0 items-center gap-3 p-2 pr-4 max-[359px]:flex-wrap"
+        "flex w-full min-w-0 items-center gap-3 p-2 pr-3 sm:pr-4"
       )}
     >
       <span className="relative h-[84px] w-[84px] shrink-0 overflow-hidden rounded-[14px] bg-muted sm:h-[96px] sm:w-[128px] [@media(max-height:700px)]:h-[68px] [@media(max-height:700px)]:w-[76px]">
@@ -134,43 +134,46 @@ function BoatOption({
         )}
       </span>
 
-      {/* Name first, then who can drive it (the question this step answers), then the facts as one quiet line. */}
-      <span className="min-w-0 flex-1">
-        <span className="line-clamp-2 block font-heading text-[17px] font-semibold leading-tight text-foreground">
-          {translateBoatText(boat.name, language)}
-        </span>
-        {pilot && (
-          <span className="mt-1 block text-[13px] leading-snug text-foreground">{pilot}</span>
-        )}
-        <span className="mt-0.5 flex items-start gap-1.5 text-[13px] leading-snug text-muted-foreground">
-          <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>
-            {boat.capacity} {t.boats.people}
-            {engine ? ` · ${engine}` : ""}
+      {/* Name first, then who can drive it (the question this step answers), then the facts as one quiet line.
+          On a phone the price goes below: beside them, neither line fits. */}
+      <span className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-3">
+        <span className="block min-w-0 sm:flex-1">
+          <span className="line-clamp-2 block font-heading text-[17px] font-semibold leading-tight text-foreground">
+            {translateBoatText(boat.name, language)}
           </span>
+          {pilot && (
+            <span className="mt-1 block text-[13px] leading-snug text-foreground">{pilot}</span>
+          )}
+          <span className="mt-0.5 flex items-start gap-1.5 text-[13px] leading-snug text-muted-foreground">
+            <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>
+              {boat.capacity} {t.boats.people}
+              {engine ? ` · ${engine}` : ""}
+            </span>
+          </span>
+          {busy && (
+            <span
+              className={cn(
+                "mt-1.5 inline-block rounded-full border px-2 py-0.5 text-xs font-medium",
+                dayStatus === "partial" ? PARTIAL_TONE : BOOKED_TONE
+              )}
+            >
+              {dayStatus === "partial"
+                ? (t.bookingWizard?.boatStatus?.partial ?? "Pocas horas libres")
+                : (t.bookingWizard?.boatStatus?.booked ?? "Completo ese día")}
+            </span>
+          )}
         </span>
-        {busy && (
-          <span
-            className={cn(
-              "mt-1.5 inline-block rounded-full border px-2 py-0.5 text-xs font-medium",
-              dayStatus === "partial" ? PARTIAL_TONE : BOOKED_TONE
-            )}
-          >
-            {dayStatus === "partial"
-              ? (t.bookingWizard?.boatStatus?.partial ?? "Pocas horas libres")
-              : (t.bookingWizard?.boatStatus?.booked ?? "Completo ese día")}
+
+        {price !== null && (
+          <span className="mt-1.5 flex items-baseline gap-1.5 leading-none sm:mt-0 sm:block sm:shrink-0 sm:text-right">
+            <span className="text-xs text-muted-foreground sm:block">{t.boats.from}</span>
+            <span className="font-heading text-xl font-semibold leading-none tabular-nums text-foreground sm:mt-1 sm:block">
+              {price}&euro;
+            </span>
           </span>
         )}
       </span>
-
-      {price !== null && (
-        <span className="shrink-0 self-center text-right leading-none max-[359px]:flex max-[359px]:w-full max-[359px]:items-baseline max-[359px]:justify-between max-[359px]:px-2 max-[359px]:pb-1">
-          <span className="block text-xs text-muted-foreground">{t.boats.from}</span>
-          <span className="mt-1 block font-heading text-xl font-semibold tabular-nums text-foreground">
-            {price}&euro;
-          </span>
-        </span>
-      )}
     </button>
   );
 }
