@@ -1917,7 +1917,7 @@ function injectMeta(
   availableLanguages?: readonly string[],
   noindex: boolean = false,
   canonicalOverride?: string,
-  lcpPreload?: LcpPreload,
+  lcpPreload?: LcpPreload | LcpPreload[],
   suppressHreflang: boolean = false,
 ): string {
   // Live fleet numbers, applied to all of our marketing copy below so the
@@ -2002,16 +2002,15 @@ function injectMeta(
   // discover the LCP resource before React hydrates, closing the ~7s
   // resource-load-delay gap Lighthouse measured on 2026-04-21. The href/type
   // MUST match what the eventual <img> renders or the browser double-fetches.
-  if (lcpPreload) {
+  for (const image of lcpPreload ? [lcpPreload].flat() : []) {
     const attrs: string[] = [
       `rel="preload"`,
       `as="image"`,
       `fetchpriority="high"`,
-      `href="${esc(lcpPreload.href)}"`,
+      `href="${esc(image.href)}"`,
     ];
-    if (lcpPreload.imageType) attrs.push(`type="${esc(lcpPreload.imageType)}"`);
-    if (lcpPreload.imagesrcset) attrs.push(`imagesrcset="${esc(lcpPreload.imagesrcset)}"`);
-    if (lcpPreload.imagesizes) attrs.push(`imagesizes="${esc(lcpPreload.imagesizes)}"`);
+    if (image.imageType) attrs.push(`type="${esc(image.imageType)}"`);
+    if (image.media) attrs.push(`media="${esc(image.media)}"`);
     const preloadTag = `<link ${attrs.join(" ")}>`;
     result = result.replace("</head>", `  ${preloadTag}\n</head>`);
   }
@@ -2523,14 +2522,40 @@ function buildSiteNavigation(lang: LangCode): object {
   };
 }
 
+/** Landings whose hero is a <HeroImage>: same basePath as the page passes. Guarded by server/heroPreload.test.ts. */
+const LANDING_HERO: Record<string, string> = {
+  "/alquiler-barcos-blanes": "/images/locations/hero-blanes",
+  "/alquiler-barcos-lloret-de-mar": "/images/locations/hero-lloret-de-mar",
+  "/alquiler-barcos-tossa-de-mar": "/images/locations/hero-tossa-de-mar",
+  "/alquiler-barcos-malgrat-de-mar": "/images/locations/hero-malgrat-de-mar",
+  "/alquiler-barcos-santa-susanna": "/images/locations/hero-santa-susanna",
+  "/alquiler-barcos-calella": "/images/locations/hero-calella",
+  "/alquiler-barcos-pineda-de-mar": "/images/locations/hero-pineda-de-mar",
+  "/alquiler-barcos-cerca-barcelona": "/images/locations/hero-blanes",
+  "/barcos-con-licencia": "/images/locations/hero-tossa-de-mar",
+  "/alquiler-barco-con-patron": "/images/locations/hero-blanes",
+};
+
+/**
+ * One preload per <source> of HeroImage, chosen by `media` like the <picture> does. An imagesrcset with widths would
+ * choose by pixel density and make a phone fetch the desktop photo on top of its own.
+ */
+function landingHeroPreload(metaKey: string): LcpPreload[] | undefined {
+  const base = LANDING_HERO[metaKey];
+  if (!base) return undefined;
+  return [
+    { href: `${base}-mobile.avif`, imageType: "image/avif", media: "(max-width: 767px)" },
+    { href: `${base}.avif`, imageType: "image/avif", media: "(min-width: 768px)" },
+  ];
+}
+
 interface LcpPreload {
   // MUST match the `src` of the real LCP <img>, otherwise the browser fetches
-  // the image twice (once for the preload, once for the img). Type and srcset,
+  // the image twice (once for the preload, once for the img). Type and media,
   // if provided, must also match the eventual <img>/<picture> selection.
   href: string;
   imageType?: string;
-  imagesrcset?: string;
-  imagesizes?: string;
+  media?: string;
 }
 
 interface ResolvedPage {
@@ -4111,16 +4136,6 @@ ${renderList(activitatumPicksBySlot("rainyDay") as (keyof typeof ACTIVITATUM_PIC
         ],
       };
       const breadcrumb = buildBreadcrumb([homeCrumb, { name: isEn ? "Lloret de Mar by Boat" : "Lloret de Mar en Barco", url: `${BASE_URL}/alquiler-barcos-lloret-de-mar` }]);
-      // Preload the LCP hero image via a responsive imagesrcset that mirrors
-      // the <picture> inside location-lloret-de-mar.tsx. AVIF is preferred;
-      // browsers that don't support it ignore the preload and load the
-      // webp/jpg fallback at natural priority.
-      const lloretLcp: LcpPreload = {
-        href: "/images/locations/hero-lloret-de-mar-mobile.avif",
-        imagesrcset: "/images/locations/hero-lloret-de-mar-mobile.avif 768w, /images/locations/hero-lloret-de-mar.avif 1920w",
-        imagesizes: "100vw",
-        imageType: "image/avif",
-      };
       const service = buildLandingService(
         eraCopy(isEn ? "Boat Rental in Lloret de Mar (license-free, from Blanes)" : "Alquiler de Barcos en Lloret de Mar (sin licencia, desde Blanes)", isEn ? "Boat Rental in Lloret de Mar (from Blanes, licence in 1 day or skipper)" : "Alquiler de Barcos en Lloret de Mar (desde Blanes, con titulín o patrón)"),
         eraCopy(isEn
@@ -4169,7 +4184,7 @@ ${renderList(activitatumPicksBySlot("rainyDay") as (keyof typeof ACTIVITATUM_PIC
       // La oficina de Carabela también para los crawlers: es la página que responde a
       // "alquiler barco Lloret" y la IA tiene que leer que se reserva en Lloret y se sale de Blanes.
       const lloretBodyWithOffice = `${lloretBodyFallback}\n${coastrentOfficeHtml("landing-lloret")}`;
-      return { meta, jsonLd: { "@context": "https://schema.org", "@graph": [service, destination, faq, breadcrumb] }, availableLanguages, lcpPreload: lloretLcp, bodyFallback: lloretBodyWithOffice };
+      return { meta, jsonLd: { "@context": "https://schema.org", "@graph": [service, destination, faq, breadcrumb] }, availableLanguages, bodyFallback: lloretBodyWithOffice };
     }
 
     // /alquiler-barcos-tossa-de-mar - TouristDestination + FAQPage for Tossa
@@ -4224,15 +4239,6 @@ ${renderList(activitatumPicksBySlot("rainyDay") as (keyof typeof ACTIVITATUM_PIC
         })),
       };
       const breadcrumb = buildBreadcrumb([homeCrumb, { name: isEn ? "Tossa de Mar by Boat" : "Tossa de Mar en Barco", url: `${BASE_URL}/alquiler-barcos-tossa-de-mar` }]);
-      // Same preload mechanism as Lloret — mirrors the <picture> in
-      // location-tossa-de-mar.tsx so the LCP image is discovered before
-      // React hydrates.
-      const tossaLcp: LcpPreload = {
-        href: "/images/locations/hero-tossa-de-mar-mobile.avif",
-        imagesrcset: "/images/locations/hero-tossa-de-mar-mobile.avif 768w, /images/locations/hero-tossa-de-mar.avif 1920w",
-        imagesizes: "100vw",
-        imageType: "image/avif",
-      };
       const ts: Record<string, string> = tossa.sections ?? {};
       const service = buildLandingService(
         tossa.hero.title,
@@ -4253,7 +4259,7 @@ ${renderList(activitatumPicksBySlot("rainyDay") as (keyof typeof ACTIVITATUM_PIC
       ];
       const tossaFaqHtml = tossaFaq.map((f) => `<h2>${esc(f.q)}</h2>\n<p>${esc(f.a)}</p>`).join("\n");
       const tossaBodyFallback = `${buildLocationBodyFallback(tossa.hero.title, tossa.hero.subtitle, tossaBullets, ts.ctaButton, internalLinksHtml(lang, ["licensed", "captained", "titulin", "pricing", "blanes"]))}\n${tossaFaqHtml}`;
-      return { meta, jsonLd: { "@context": "https://schema.org", "@graph": [service, destination, faq, breadcrumb] }, availableLanguages, lcpPreload: tossaLcp, bodyFallback: tossaBodyFallback };
+      return { meta, jsonLd: { "@context": "https://schema.org", "@graph": [service, destination, faq, breadcrumb] }, availableLanguages, bodyFallback: tossaBodyFallback };
     }
 
     // /alquiler-barcos-malgrat-de-mar - TouristDestination + FAQPage
@@ -5842,12 +5848,16 @@ ${internalLinksHtml(lang, ["licensed", "captained", "pricing", "blanes"])}
       // are the citable text. The client paginates 8 per page; the shell lists the 30 most recent in one go.
       const bp = (I18N_BY_LANG[lang] ?? i18nEs).blogPage ?? i18nEs.blogPage!;
       let postItems = "";
+      // Photo of the first card: the largest thing on a phone's first screen (blog.tsx loads it eagerly).
+      let firstPhoto: LcpPreload | undefined;
       try {
         const allPosts = await storage.getAllBlogPosts();
         const recent = allPosts
           .filter((post) => post.isPublished)
           .sort((a, b) => new Date(b.publishedAt ?? 0).getTime() - new Date(a.publishedAt ?? 0).getTime())
           .slice(0, 30);
+        const first = recent.find((post) => new Date(post.publishedAt ?? 0).getTime() <= Date.now());
+        if (first?.featuredImage) firstPhoto = { href: first.featuredImage };
         postItems = `<ul>\n${recent
           .map((post) => {
             const title = ((post.titleByLang ?? {}) as Record<string, string>)[lang] || post.title;
@@ -5859,7 +5869,7 @@ ${internalLinksHtml(lang, ["licensed", "captained", "pricing", "blanes"])}
         logger.warn("seo: blog index without post list (getAllBlogPosts failed)", { error: err instanceof Error ? err.message : String(err) });
       }
       const blogBody = [`<h1>${esc(bp.title)}</h1>`, `<p>${esc(bp.subtitle)}</p>`, postItems, internalLinksHtml(lang, ["home", "licensed", "captained", "pricing", "blanes"])].filter(Boolean).join("\n");
-      return { meta, jsonLd: { "@context": "https://schema.org", "@graph": [collectionPage, breadcrumb] }, availableLanguages, bodyFallback: blogBody };
+      return { meta, jsonLd: { "@context": "https://schema.org", "@graph": [collectionPage, breadcrumb] }, availableLanguages, lcpPreload: firstPhoto, bodyFallback: blogBody };
     }
 
     // Social Boat landing — FAQPage + body fallback from t.sharedSailing so
@@ -6676,7 +6686,7 @@ export async function serveWithSEO(
         resolved.availableLanguages,
         effectiveNoindex,
         canonicalOverride,
-        resolved.lcpPreload,
+        resolved.lcpPreload ?? landingHeroPreload(pathToStaticMetaKey(canonicalPath).metaKey),
         resolved.suppressHreflang ?? false,
       );
       // SSR body fallback for crawlers (boat detail + future routes that opt in)

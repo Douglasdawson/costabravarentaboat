@@ -895,6 +895,7 @@ export const en: Translations = {
     retiredBody: "Since 1 October 2026 the law requires a boating licence to rent any motorboat, and this one belonged to our licence-free fleet. With the basic licence you can skipper our motorboats, and if you'd rather not take the helm, you can go out with a skipper.",
     retiredCta: "See the available fleet",
     notFound: "Boat not found",
+    loadError: "We couldn't load this boat. Wait a moment and try again.",
     backToFleet: "Back to fleet",
     description: "Description",
     fuelIncluded: "Fuel included!",

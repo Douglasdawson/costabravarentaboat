@@ -214,10 +214,13 @@ const BlogPostCard = React.memo(function BlogPostCard({
   post,
   language,
   bp,
+  first,
 }: {
   post: BlogPost;
   language: string;
   bp: Record<string, string>;
+  /** First of the grid: its photo is on the first screen (preloaded by server/seoInjector.ts). */
+  first: boolean;
 }) {
   const { localizedPath } = useLanguage();
   return (
@@ -240,7 +243,7 @@ const BlogPostCard = React.memo(function BlogPostCard({
                 localized(post.titleByLang as Record<string, string> | null, post.title, language)
               }
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 motion-reduce:transition-none [@media(hover:hover)]:group-hover:scale-[1.03]"
-              loading="lazy"
+              loading={first ? "eager" : "lazy"}
               width={800}
               height={500}
               decoding="async"
@@ -337,7 +340,7 @@ function BlogPostGrid({
     <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
       {posts.map((post, index) => (
         <React.Fragment key={post.id}>
-          <BlogPostCard post={post} language={language} bp={bp} />
+          <BlogPostCard post={post} language={language} bp={bp} first={index === 0} />
           {(index + 1) % CTA_INTERVAL === 0 && index + 1 < posts.length && (
             <BlogListCtaBanner bp={bp} />
           )}

@@ -1064,6 +1064,7 @@ export interface Translations {
     retiredBody?: string;
     retiredCta?: string;
     notFound: string;
+    loadError: string;
     backToFleet: string;
     description: string;
     fuelIncluded: string;

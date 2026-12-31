@@ -20,6 +20,14 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Native controls (radios, checkboxes, date fields) follow the theme of the site, not the one of the phone. */
+:root {
+  color-scheme: light;
+}
+.dark {
+  color-scheme: dark;
+}
+
 /* Hide scrollbar for horizontal scroll containers */
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
@@ -356,6 +364,16 @@ html.crm {
   select {
     min-height: 2.75rem;
   }
+  /* iOS gives date fields a width of their own that overflows the column, and centres the value. */
+  input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    min-height: 2.75rem;
+  }
+  input[type="date"]::-webkit-date-and-time-value {
+    text-align: left;
+  }
   select:not([multiple]):not(.appearance-none) {
     -webkit-appearance: none;
     appearance: none;
@@ -395,11 +413,13 @@ html.crm {
     border-radius: inherit;
     z-index: 999;
   }
-  .hover-elevate:hover::after {
-    background-color: var(--elevate-1);
-  }
-  .hover-elevate-2:hover::after {
-    background-color: var(--elevate-2);
+  @media (hover: hover) and (pointer: fine) {
+    .hover-elevate:hover::after {
+      background-color: var(--elevate-1);
+    }
+    .hover-elevate-2:hover::after {
+      background-color: var(--elevate-2);
+    }
   }
   .border.hover-elevate::after,
   .border.hover-elevate-2::after {

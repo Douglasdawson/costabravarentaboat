@@ -131,6 +131,7 @@ export default function BoatDetailPage({ boatId = "solar-450", onBack }: BoatDet
     data: boats,
     isLoading,
     error,
+    refetch,
   } = useQuery<Boat[]>({
     queryKey: ["/api/boats"],
   });
@@ -242,8 +243,19 @@ export default function BoatDetailPage({ boatId = "solar-450", onBack }: BoatDet
         <Navigation />
         <div className="flex items-center justify-center min-h-[60vh]">
           <div className="text-center">
-            <div className="text-lg mb-4">{t.boatDetail.notFound}</div>
-            <a href={localizedPath("home")}>
+            <div className="text-lg mb-4 px-4 text-balance">
+              {error ? t.boatDetail.loadError : t.boatDetail.notFound}
+            </div>
+            {error && (
+              <Button
+                className="mb-3"
+                onClick={() => void refetch()}
+                data-testid="button-retry-boat"
+              >
+                {t.a11y.retry}
+              </Button>
+            )}
+            <a href={localizedPath("home")} className="block">
               <Button variant="outline">
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 {t.boatDetail.backToFleet}

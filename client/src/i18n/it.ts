@@ -903,6 +903,7 @@ export const it: Translations = {
     retiredBody: "Dal 1° ottobre 2026 la legge richiede la patente nautica per noleggiare qualsiasi barca a motore, e questa faceva parte della nostra flotta senza patente. Con la patente base guidi i nostri motoscafi, e se preferisci non stare al timone, esci con lo skipper.",
     retiredCta: "Vedi la flotta disponibile",
     notFound: "Barca non trovata",
+    loadError: "Non siamo riusciti a caricare la barca. Aspetta un momento e riprova.",
     backToFleet: "Torna alla flotta",
     description: "Descrizione",
     fuelIncluded: "Carburante incluso!",

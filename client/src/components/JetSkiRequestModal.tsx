@@ -326,14 +326,25 @@ export default function JetSkiRequestModal({ product, onClose }: JetSkiRequestMo
                   >
                     {m?.date || "Fecha preferida"}
                   </label>
-                  <input
-                    id="js-date"
-                    type="date"
-                    min={todayStr}
-                    className={inputClass}
-                    value={when}
-                    onChange={e => setWhen(e.target.value)}
-                  />
+                  <div className="relative">
+                    <input
+                      id="js-date"
+                      type="date"
+                      min={todayStr}
+                      className={inputClass}
+                      value={when}
+                      onChange={e => setWhen(e.target.value)}
+                    />
+                    {/* iOS leaves an empty date field blank; the other browsers write their own mask */}
+                    {!when && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-y-0 left-3 hidden items-center text-base text-muted-foreground supports-[-webkit-touch-callout:none]:flex"
+                      >
+                        {t.validation.pickDate}
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <label

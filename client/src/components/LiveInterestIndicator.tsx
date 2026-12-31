@@ -22,23 +22,15 @@ export function LiveInterestIndicator({ boatId }: LiveInterestIndicatorProps) {
   const trackedRef = useRef(false);
   const tokenRef = useRef<string>("");
   const pingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const fetchIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const sendPing = useCallback(async () => {
+  /** One call does both: it says "still here" and brings back how many are looking. */
+  const ping = useCallback(async () => {
     try {
-      await fetch(`/api/boats/${boatId}/interest/ping`, {
+      const res = await fetch(`/api/boats/${boatId}/interest/ping`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token: tokenRef.current }),
       });
-    } catch {
-      // Silent fail — non-critical
-    }
-  }, [boatId]);
-
-  const fetchCount = useCallback(async () => {
-    try {
-      const res = await fetch(`/api/boats/${boatId}/interest`);
       if (res.ok) {
         const data = await res.json();
         setCount(data.count ?? 0);
@@ -54,20 +46,15 @@ export function LiveInterestIndicator({ boatId }: LiveInterestIndicatorProps) {
 
     const start = () => {
       if (pingIntervalRef.current) return; // already polling
-      sendPing();
-      fetchCount();
-      pingIntervalRef.current = setInterval(sendPing, 30_000);
-      fetchIntervalRef.current = setInterval(fetchCount, 15_000);
+      ping();
+      // The server forgets a viewer after 2 minutes.
+      pingIntervalRef.current = setInterval(ping, 60_000);
     };
 
     const stop = () => {
       if (pingIntervalRef.current) {
         clearInterval(pingIntervalRef.current);
         pingIntervalRef.current = null;
-      }
-      if (fetchIntervalRef.current) {
-        clearInterval(fetchIntervalRef.current);
-        fetchIntervalRef.current = null;
       }
     };
 
@@ -85,7 +72,7 @@ export function LiveInterestIndicator({ boatId }: LiveInterestIndicatorProps) {
       stop();
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, [boatId, sendPing, fetchCount]);
+  }, [boatId, ping]);
 
   // Track event once per session per boat
   useEffect(() => {

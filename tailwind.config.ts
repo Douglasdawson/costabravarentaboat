@@ -5,6 +5,8 @@ import typography from "@tailwindcss/typography";
 
 export default {
   darkMode: ["class"],
+  // A finger leaves :hover stuck on what it touched: hover styles are for mice only.
+  future: { hoverOnlyWhenSupported: true },
   content: ["./client/index.html", "./client/src/**/*.{js,jsx,ts,tsx}", "./shared/framedHero.ts"],
   theme: {
     container: {

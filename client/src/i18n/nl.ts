@@ -900,6 +900,7 @@ export const nl: Translations = {
     retiredBody: "Sinds 1 oktober 2026 is voor het huren van elke motorboot een vaarbewijs verplicht, en deze boot hoorde bij onze vloot zonder vaarbewijs. Met het basisvaarbewijs vaar je onze motorboten, en wil je liever niet zelf sturen, dan ga je mee met een schipper.",
     retiredCta: "Bekijk de beschikbare vloot",
     notFound: "Boot niet gevonden",
+    loadError: "We konden deze boot niet laden. Wacht even en probeer het opnieuw.",
     backToFleet: "Terug naar vloot",
     description: "Beschrijving",
     fuelIncluded: "Brandstof inbegrepen!",

@@ -903,6 +903,8 @@ export const de: Translations = {
     retiredBody: "Seit dem 1. Oktober 2026 schreibt das Gesetz für die Miete jedes Motorboots einen Bootsführerschein vor, und dieses Boot gehörte zu unserer führerscheinfreien Flotte. Mit dem Einsteigerschein fahren Sie unsere Motorboote, und wenn Sie lieber nicht selbst steuern, fahren Sie mit Skipper.",
     retiredCta: "Verfügbare Flotte ansehen",
     notFound: "Boot nicht gefunden",
+    loadError:
+      "Das Boot konnte nicht geladen werden. Warte einen Moment und versuche es erneut.",
     backToFleet: "Zurück zur Flotte",
     description: "Beschreibung",
     fuelIncluded: "Kraftstoff inbegriffen!",

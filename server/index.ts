@@ -150,16 +150,19 @@ if (!isDev) {
 }
 
 // Rate limiting. Skipped in development so HMR + reloads + screenshot tooling
-// don't trip the 100 req / 15 min ceiling during normal dev workflow.
+// don't trip the ceiling during normal dev workflow. The ceiling is per IP and an IP is often shared (hotel or
+// harbour wifi, mobile carriers): it has to fit several visitors browsing at once.
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 100,
+  max: 300,
   standardHeaders: true,
   legacyHeaders: false,
   // The public MCP has its own limiter (ChatGPT and Claude share a few IPs). Loopback = this process calling itself.
   skip: (req) =>
     isDev ||
     isSchoolAccountCall(req) ||
+    // A booking request goes by sendBeacon, so a 429 would lose it silently. It has its own limiter (inquiries.ts).
+    (req.method === "POST" && /^\/api\/booking-inquiries\/?(\?|$)/.test(req.originalUrl)) ||
     /^\/api\/mcp\/public\/?(\?|$)/.test(req.originalUrl) ||
     /^(::1|::ffff:127\.|127\.)/.test(req.socket.remoteAddress ?? ""),
   message: { message: "Demasiadas peticiones. Intenta de nuevo en unos minutos." },

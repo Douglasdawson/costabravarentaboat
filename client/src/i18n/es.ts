@@ -1573,6 +1573,7 @@ export const es: Translations = {
     retiredBody: "Desde el 1 de octubre de 2026 la ley exige titulación náutica para alquilar cualquier barco a motor, y este era de nuestra flota sin licencia. Con el titulín llevas nuestras lanchas, y si prefieres no llevar el timón, sales con patrón.",
     retiredCta: "Ver la flota disponible",
     notFound: "Barco no encontrado",
+    loadError: "No hemos podido cargar el barco. Espera un momento y vuelve a intentarlo.",
     backToFleet: "Volver a la flota",
     description: "Descripción",
     fuelIncluded: "¡Gasolina incluida!",

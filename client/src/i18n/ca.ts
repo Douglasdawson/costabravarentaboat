@@ -901,6 +901,7 @@ export const ca: Translations = {
     retiredBody: "Des de l'1 d'octubre del 2026 la llei exigeix titulació nàutica per llogar qualsevol barca de motor, i aquesta era de la nostra flota sense llicència. Amb el titulet portes les nostres llanxes, i si prefereixes no portar el timó, surts amb patró.",
     retiredCta: "Veure la flota disponible",
     notFound: "Embarcació no trobada",
+    loadError: "No hem pogut carregar l'embarcació. Espera un moment i torna-ho a provar.",
     backToFleet: "Tornar a la flota",
     description: "Descripció",
     fuelIncluded: "Gasolina inclosa!",

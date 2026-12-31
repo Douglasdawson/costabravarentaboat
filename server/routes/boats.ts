@@ -59,7 +59,7 @@ export function registerBoatRoutes(app: Express) {
     res.json({ views });
   });
 
-  // POST /api/boats/:id/interest/ping — record anonymous viewer heartbeat
+  // POST /api/boats/:id/interest/ping — record anonymous viewer heartbeat, answers with the viewer count
   app.post("/api/boats/:id/interest/ping", (req, res) => {
     const parsed = interestPingSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -79,14 +79,14 @@ export function registerBoatRoutes(app: Express) {
 
     // Prevent abuse: cap tokens per boat
     if (boatMap.size >= MAX_TOKENS_PER_BOAT && !boatMap.has(token)) {
-      return res.json({ ok: true });
+      return res.json({ ok: true, count: boatMap.size });
     }
 
     boatMap.set(token, Date.now());
-    res.json({ ok: true });
+    res.json({ ok: true, count: boatMap.size });
   });
 
-  // GET /api/boats/:id/interest — count of unique viewers in last 2 minutes
+  // GET /api/boats/:id/interest — count of unique viewers in last 2 minutes (only tabs with an older bundle call it)
   app.get("/api/boats/:id/interest", (req, res) => {
     const boatId = req.params.id;
     const boatMap = interestMap.get(boatId);

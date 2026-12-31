@@ -905,6 +905,7 @@ export const fr: Translations = {
     retiredBody: "Depuis le 1er octobre 2026, la loi exige un permis bateau pour louer tout bateau à moteur, et celui-ci faisait partie de notre flotte sans permis. Avec le permis de base, vous pilotez nos bateaux à moteur, et si vous préférez ne pas prendre la barre, vous sortez avec un skipper.",
     retiredCta: "Voir la flotte disponible",
     notFound: "Bateau introuvable",
+    loadError: "Impossible de charger ce bateau. Patiente un instant et réessaie.",
     backToFleet: "Retour à la flotte",
     description: "Description",
     fuelIncluded: "Carburant inclus !",
