@@ -1,9 +1,7 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { SEO } from "@/components/SEO";
 import PhotoLightbox from "@/components/PhotoLightbox";
-import PhotoSubmissionForm from "@/components/PhotoSubmissionForm";
 import { PillButton } from "@/components/ui/pill-button";
 import { CtaSheet, PageHero, PageShell, PILL_ON_NAVY, Rise, Sheet } from "@/components/page";
 import { useLanguage, type Language } from "@/hooks/use-language";
@@ -14,7 +12,6 @@ import {
   generateHreflangLinks,
   generateBreadcrumbSchema,
 } from "@/utils/seo-config";
-import { queryClient } from "@/lib/queryClient";
 import { isLicenseFreeEraActive } from "@shared/constants";
 
 const galleryText: Record<
@@ -238,7 +235,6 @@ interface GalleryPhoto {
 export default function GalleryPage() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
-  const [showSubmitForm, setShowSubmitForm] = useState(false);
   const { language, localizedPath } = useLanguage();
   const t = useTranslations();
   const gt = getGalleryText(language);
@@ -291,22 +287,13 @@ export default function GalleryPage() {
         {/* PHOTO GRID */}
         <Sheet tone="background" next="background">
           <div className="container mx-auto max-w-6xl px-4">
-            <button
-              type="button"
-              onClick={() => setShowSubmitForm(true)}
-              className="mb-8 inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[calc(14.67px*var(--rs,1))] border border-border px-5 text-sm font-medium text-foreground transition-colors hover:border-foreground/40 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 motion-reduce:transition-none"
-            >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              {t.gallery?.sharePhoto || "Comparte tu foto"}
-            </button>
-
             {isLoading ? (
               <div className="flex justify-center py-12">
                 <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary motion-reduce:animate-none" />
               </div>
             ) : photos.length === 0 ? (
               <p className="py-12 text-center text-lg text-muted-foreground">
-                {t.gallery?.noPhotos || "Aun no hay fotos. Se el primero en compartir!"}
+                {t.gallery?.noPhotos || "Aún no hay fotos."}
               </p>
             ) : (
               /* Masonry grid with CSS columns */
@@ -369,12 +356,6 @@ export default function GalleryPage() {
           open={lightboxOpen}
           onOpenChange={setLightboxOpen}
           getOrigin={i => document.querySelector<HTMLElement>(`[data-gallery-photo="${i}"]`)}
-        />
-
-        <PhotoSubmissionForm
-          open={showSubmitForm}
-          onOpenChange={setShowSubmitForm}
-          onSuccess={() => queryClient.invalidateQueries({ queryKey: ["/api/gallery"] })}
         />
       </>
     </PageShell>

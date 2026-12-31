@@ -781,7 +781,7 @@ export const en: Translations = {
     title: "Photo Gallery",
     subtitle: "Photos from our customers enjoying the Costa Brava",
     sharePhoto: "Share your photo",
-    noPhotos: "No photos yet. Be the first to share!",
+    noPhotos: "No photos yet.",
     submitTitle: "Share your photo",
     photo: "Photo",
     yourName: "Your name",

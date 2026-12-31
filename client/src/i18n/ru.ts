@@ -790,7 +790,7 @@ export const ru: Translations = {
     title: "Фотогалерея",
     subtitle: "Фотографии наших клиентов на Коста-Брава",
     sharePhoto: "Поделитесь фото",
-    noPhotos: "Пока нет фотографий. Будьте первым!",
+    noPhotos: "Фотографий пока нет.",
     submitTitle: "Поделитесь своим фото",
     photo: "Фото",
     yourName: "Ваше имя",

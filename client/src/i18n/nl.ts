@@ -786,7 +786,7 @@ export const nl: Translations = {
     title: "Fotogalerij",
     subtitle: "Foto's van onze klanten die genieten van de Costa Brava",
     sharePhoto: "Deel je foto",
-    noPhotos: "Nog geen foto's. Wees de eerste om te delen!",
+    noPhotos: "Nog geen foto's.",
     submitTitle: "Deel je foto",
     photo: "Foto",
     yourName: "Je naam",

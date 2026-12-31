@@ -787,7 +787,7 @@ export const ca: Translations = {
     title: "Galeria de Fotos",
     subtitle: "Fotos dels nostres clients gaudint de la Costa Brava",
     sharePhoto: "Comparteix la teva foto",
-    noPhotos: "Encara no hi ha fotos. Sigues el primer en compartir!",
+    noPhotos: "Encara no hi ha fotos.",
     submitTitle: "Comparteix la teva foto",
     photo: "Foto",
     yourName: "El teu nom",
