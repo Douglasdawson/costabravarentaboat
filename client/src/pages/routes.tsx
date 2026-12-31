@@ -256,6 +256,19 @@ function RoutesPage() {
         {/* MAP */}
         <Sheet tone="muted" next="background" className="py-10 sm:py-16">
           <div className="container mx-auto max-w-6xl px-4">
+            <div className="mb-4 flex flex-wrap gap-2">
+              {boatRoutes.map(route => (
+                <button
+                  key={route.id}
+                  type="button"
+                  aria-pressed={route.id === selectedRouteId}
+                  onClick={() => handleRouteSelect(route.id)}
+                  className="min-h-11 rounded-full bg-background px-4 text-sm font-medium text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta aria-pressed:bg-cta aria-pressed:text-cta-foreground motion-reduce:transition-none"
+                >
+                  {(route.descriptions[language as Language] || route.descriptions.es).name}
+                </button>
+              ))}
+            </div>
             <Suspense
               fallback={
                 <div className="min-h-[400px] animate-pulse rounded-2xl bg-muted motion-reduce:animate-none" />

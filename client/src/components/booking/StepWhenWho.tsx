@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Roll } from "@/components/ui/click-effects";
 import { shake } from "@/lib/clickEffects";
+import { useMonthSlide } from "@/hooks/useMonthSlide";
 import { Minus, Plus } from "lucide-react";
 import type { Locale } from "date-fns";
 import { ca } from "date-fns/locale/ca";
@@ -72,6 +73,16 @@ export default function StepWhenWho({
     return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
   };
 
+  const [month, setMonth] = useState(() => {
+    const d = new Date(`${selectedDate || nextSaturdayISO || getLocalISODate()}T00:00:00`);
+    return new Date(d.getFullYear(), d.getMonth(), 1);
+  });
+  const { box, leave } = useMonthSlide(
+    month,
+    () => true,
+    dir => setMonth(m => new Date(m.getFullYear(), m.getMonth() + dir, 1))
+  );
+
   const countRef = useRef<HTMLSpanElement>(null);
   const [limit, setLimit] = useState<"min" | "max" | null>(null);
   /** The buttons stay alive at the limits: the number says no and a line says why. */
@@ -96,45 +107,51 @@ export default function StepWhenWho({
           <p className={cn(LABEL, "[@media(max-height:600px)]:sr-only")} aria-live="polite">
             {selectedDate ? longDate(selectedDate) : t.wizard.selectDate}
           </p>
-          <Calendar
-            mode="single"
-            locale={DAY_PICKER_LOCALES[language] ?? es}
-            weekStartsOn={1}
-            selected={selectedDate ? new Date(`${selectedDate}T00:00:00`) : undefined}
-            defaultMonth={new Date(`${selectedDate || nextSaturdayISO}T00:00:00`)}
-            onSelect={date => {
-              if (date) onDateSelectFromUser(toISO(date));
-              handleBlur("date");
-            }}
-            disabled={date =>
-              date < new Date(`${getLocalISODate()}T00:00:00`) || !isOperationalSeason(date)
-            }
-            className="p-0 pt-1"
-            classNames={{
-              months: "w-full",
-              month: "w-full space-y-1",
-              caption: "relative flex h-11 items-center justify-center",
-              caption_label: "font-heading text-base font-semibold first-letter:uppercase",
-              nav_button: cn(
-                "flex size-11 items-center justify-center rounded-full bg-muted text-foreground transition-colors hover:bg-cielo disabled:opacity-30",
-                FOCUS
-              ),
-              nav_button_previous: "absolute left-0",
-              nav_button_next: "absolute right-0",
-              head_row: "flex w-full",
-              head_cell: "flex-1 text-[13px] font-normal text-muted-foreground",
-              row: "mt-0.5 flex w-full",
-              cell: "flex h-10 flex-1 [@media(max-height:600px)]:h-9 [@media(min-height:740px)]:h-11 items-center justify-center p-0 text-center sm:h-11 [@media(min-width:640px)_and_(min-height:840px)]:h-[54px]",
-              day: cn(
-                "h-full w-full max-w-[72px] rounded-xl p-0 text-[15px] font-medium tabular-nums transition-colors hover:bg-cielo",
-                FOCUS
-              ),
-              day_selected: "!bg-cta !text-cta-foreground dark:!text-background [&]:opacity-100",
-              day_today: "font-bold underline underline-offset-4",
-              day_outside: "invisible",
-              day_disabled: "font-normal text-muted-foreground opacity-50 hover:!bg-transparent",
-            }}
-          />
+          <div ref={box} className="relative touch-pan-y">
+            <Calendar
+              mode="single"
+              locale={DAY_PICKER_LOCALES[language] ?? es}
+              weekStartsOn={1}
+              selected={selectedDate ? new Date(`${selectedDate}T00:00:00`) : undefined}
+              month={month}
+              onMonthChange={next => {
+                leave();
+                setMonth(next);
+              }}
+              onSelect={date => {
+                if (date) onDateSelectFromUser(toISO(date));
+                handleBlur("date");
+              }}
+              disabled={date =>
+                date < new Date(`${getLocalISODate()}T00:00:00`) || !isOperationalSeason(date)
+              }
+              className="p-0 pt-1"
+              classNames={{
+                months: "w-full",
+                month: "w-full space-y-1",
+                caption: "relative flex h-11 items-center justify-center",
+                caption_label: "font-heading text-base font-semibold first-letter:uppercase",
+                nav_button: cn(
+                  "flex size-11 items-center justify-center rounded-full bg-muted text-foreground transition-colors hover:bg-cielo disabled:opacity-30",
+                  FOCUS
+                ),
+                nav_button_previous: "absolute left-0",
+                nav_button_next: "absolute right-0",
+                head_row: "flex w-full",
+                head_cell: "flex-1 text-[13px] font-normal text-muted-foreground",
+                row: "mt-0.5 flex w-full",
+                cell: "flex h-10 flex-1 [@media(max-height:600px)]:h-9 [@media(min-height:740px)]:h-11 items-center justify-center p-0 text-center sm:h-11 [@media(min-width:640px)_and_(min-height:840px)]:h-[54px]",
+                day: cn(
+                  "h-full w-full max-w-[72px] rounded-xl p-0 text-[15px] font-medium tabular-nums transition-colors hover:bg-cielo",
+                  FOCUS
+                ),
+                day_selected: "!bg-cta !text-cta-foreground dark:!text-background [&]:opacity-100",
+                day_today: "font-bold underline underline-offset-4",
+                day_outside: "invisible",
+                day_disabled: "font-normal text-muted-foreground opacity-50 hover:!bg-transparent",
+              }}
+            />
+          </div>
           {showFieldError("date") && (
             <p id="error-date" className="mt-1.5 text-sm text-destructive">
               {getFieldError("date")}

@@ -543,14 +543,6 @@ export default function BoatDetailPage({ boatId = "solar-450", onBack }: BoatDet
                     coverSrcSet={getBoatImageSrcSet(boatData.imageUrl ?? "")}
                     boatName={boatName}
                   />
-                  <div className="mt-3 border-t border-border px-4 py-2 text-center">
-                    <a
-                      href={localizedPath("gallery")}
-                      className="text-sm text-primary dark:text-chart-1 hover:underline pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
-                    >
-                      {t.boatDetail.viewCustomerGallery}
-                    </a>
-                  </div>
                 </div>
 
                 {/* Right Column - Description */}

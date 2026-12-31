@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useMemo, useRef, type KeyboardEvent } from "react";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { useLanguage, type Language } from "@/hooks/use-language";
+import { useMonthSlide } from "@/hooks/useMonthSlide";
 import { useBoatAvailability } from "@/hooks/useBoatAvailability";
 import { cn } from "@/lib/utils";
 import {
@@ -341,8 +342,9 @@ export default function AvailabilityCalendar({
   // ---------------------------------------------------------------------------
   // Data fetching -- only fetch when a specific boat is selected
   // ---------------------------------------------------------------------------
-  const shouldFetch = !!boatId;
   const { days: availabilityDays, isLoading } = useBoatAvailability(boatId, monthKey);
+  // The month slides in with its days at once; they take colour, and can be picked, when their status arrives.
+  const loading = !!boatId && isLoading;
 
   // ---------------------------------------------------------------------------
   // Navigation
@@ -354,21 +356,35 @@ export default function AvailabilityCalendar({
   }, [displayMonth]);
 
   const canGoNext = useMemo(() => {
-    // Don't go past October of the current season year
-    const currentYear = new Date().getFullYear();
-    const maxMonth = new Date(currentYear, SEASON_END_MONTH - 1, 1); // October
+    // Up to October of this season, or of the next one once this one is over
+    const now = new Date();
+    const seasonYear = now.getFullYear() + (now.getMonth() + 1 > SEASON_END_MONTH ? 1 : 0);
+    const maxMonth = new Date(seasonYear, SEASON_END_MONTH - 1, 1);
     return displayMonth < maxMonth;
   }, [displayMonth]);
 
+  const shiftMonth = useCallback(
+    (dir: -1 | 1) =>
+      setDisplayMonth(prev => new Date(prev.getFullYear(), prev.getMonth() + dir, 1)),
+    []
+  );
+  const { box, leave } = useMonthSlide(
+    displayMonth,
+    dir => (dir < 0 ? canGoPrev : canGoNext),
+    shiftMonth
+  );
+
   const goToPrevMonth = useCallback(() => {
     if (!canGoPrev) return;
-    setDisplayMonth(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
-  }, [canGoPrev]);
+    leave();
+    shiftMonth(-1);
+  }, [canGoPrev, leave, shiftMonth]);
 
   const goToNextMonth = useCallback(() => {
     if (!canGoNext) return;
-    setDisplayMonth(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
-  }, [canGoNext]);
+    leave();
+    shiftMonth(1);
+  }, [canGoNext, leave, shiftMonth]);
 
   // ---------------------------------------------------------------------------
   // Grid data
@@ -475,11 +491,11 @@ export default function AvailabilityCalendar({
   // ---------------------------------------------------------------------------
   const handleDayClick = useCallback(
     (info: DayInfo) => {
-      if (info.isPast || info.isOffSeason || info.status === "booked") return;
+      if (loading || info.isPast || info.isOffSeason || info.status === "booked") return;
       setInternalSelected(info.date);
       onDateSelect?.(info.date);
     },
-    [onDateSelect]
+    [onDateSelect, loading]
   );
 
   // ---------------------------------------------------------------------------
@@ -582,7 +598,7 @@ export default function AvailabilityCalendar({
         const prevMonthDays = new Date(year, month - 1, 0).getDate();
         const newDay =
           typeof next === "number" ? prevMonthDays + next : Math.min(roveDay, prevMonthDays);
-        setDisplayMonth(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
+        goToPrevMonth();
         setRoveDay(newDay);
       } else if (goingNext) {
         if (!canGoNext) {
@@ -592,11 +608,21 @@ export default function AvailabilityCalendar({
         const nextMonthDays = new Date(year, month + 1, 0).getDate();
         const newDay =
           typeof next === "number" ? next - daysInMonth : Math.min(roveDay, nextMonthDays);
-        setDisplayMonth(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
+        goToNextMonth();
         setRoveDay(newDay);
       }
     },
-    [roveDay, year, month, dayInfoMap, handleDayClick, canGoPrev, canGoNext]
+    [
+      roveDay,
+      year,
+      month,
+      dayInfoMap,
+      handleDayClick,
+      canGoPrev,
+      canGoNext,
+      goToPrevMonth,
+      goToNextMonth,
+    ]
   );
 
   // ---------------------------------------------------------------------------
@@ -715,93 +741,92 @@ export default function AvailabilityCalendar({
 
         {/* Calendar grid — roving tabindex: only roveDay is in the tab order;
           arrow keys move focus among cells. */}
-        <div
-          className="grid grid-cols-7 gap-1 px-1"
-          role="grid"
-          aria-label={`${monthNames[month - 1]} ${year}`}
-          onKeyDown={handleGridKeyDown}
-        >
-          {isLoading && shouldFetch
-            ? // Skeleton: 42 cells
-              Array.from({ length: 42 }).map((_, i) => (
-                <div
-                  key={`skel-${i}`}
-                  className="min-h-[3rem] sm:min-h-[3.5rem] rounded-lg bg-muted/40 animate-pulse"
-                />
-              ))
-            : Array.from({ length: Math.ceil(gridCells.length / 7) }, (_, week) => (
-                <div
-                  key={`week-${week}`}
-                  role={gridCells.slice(week * 7, week * 7 + 7).some(Boolean) ? "row" : undefined}
-                  className="contents"
-                >
-                  {gridCells.slice(week * 7, week * 7 + 7).map((day, d) => {
-                    const i = week * 7 + d;
-                    if (day === null) {
-                      return <div key={`empty-${i}`} className="min-h-[3rem] sm:min-h-[3.5rem]" />;
-                    }
+        <div ref={box} className="relative touch-pan-y">
+          <div
+            className="grid grid-cols-7 gap-1 px-1"
+            role="grid"
+            aria-label={`${monthNames[month - 1]} ${year}`}
+            onKeyDown={handleGridKeyDown}
+          >
+            {Array.from({ length: Math.ceil(gridCells.length / 7) }, (_, week) => (
+              <div
+                key={`week-${week}`}
+                role={gridCells.slice(week * 7, week * 7 + 7).some(Boolean) ? "row" : undefined}
+                className="contents"
+              >
+                {gridCells.slice(week * 7, week * 7 + 7).map((day, d) => {
+                  const i = week * 7 + d;
+                  if (day === null) {
+                    return <div key={`empty-${i}`} className="min-h-[3rem] sm:min-h-[3.5rem]" />;
+                  }
 
-                    const info = dayInfoMap.get(day);
-                    if (!info)
-                      return <div key={`none-${i}`} className="min-h-[3rem] sm:min-h-[3.5rem]" />;
+                  const info = dayInfoMap.get(day);
+                  if (!info)
+                    return <div key={`none-${i}`} className="min-h-[3rem] sm:min-h-[3.5rem]" />;
 
-                    const clickable = !info.isPast && !info.isOffSeason && info.status !== "booked";
-                    const isRoved = day === roveDay;
-                    const ariaLabel = `${day} ${monthNames[month - 1]}${info.price ? `, ${fromLabel} ${info.price}€` : ""}${info.status === "booked" ? `, ${legend.booked}` : ""}`;
+                  const clickable =
+                    !loading && !info.isPast && !info.isOffSeason && info.status !== "booked";
+                  const isRoved = day === roveDay;
+                  const ariaLabel = `${day} ${monthNames[month - 1]}${info.price ? `, ${fromLabel} ${info.price}€` : ""}${info.status === "booked" ? `, ${legend.booked}` : ""}`;
 
-                    return (
-                      <button
-                        key={`day-${day}`}
-                        ref={el => {
-                          if (el) dayRefs.current.set(day, el);
-                          else dayRefs.current.delete(day);
-                        }}
-                        type="button"
-                        role="gridcell"
-                        aria-label={ariaLabel}
-                        aria-selected={info.isSelected}
-                        aria-disabled={!clickable}
-                        disabled={!clickable}
-                        tabIndex={isRoved ? 0 : -1}
-                        className={getDayCellClasses(info)}
-                        onClick={() => handleDayClick(info)}
-                      >
-                        {/* Day number — when today coincides with the selected day, drop the
+                  return (
+                    <button
+                      key={`day-${day}`}
+                      ref={el => {
+                        if (el) dayRefs.current.set(day, el);
+                        else dayRefs.current.delete(day);
+                      }}
+                      type="button"
+                      role="gridcell"
+                      aria-label={ariaLabel}
+                      aria-selected={info.isSelected}
+                      aria-disabled={!clickable}
+                      disabled={!clickable && !loading}
+                      tabIndex={isRoved ? 0 : -1}
+                      className={
+                        loading && !info.isPast && !info.isOffSeason
+                          ? "flex min-h-[3rem] items-center justify-center rounded-lg bg-muted/40 text-sm text-muted-foreground sm:min-h-[3.5rem]"
+                          : getDayCellClasses(info)
+                      }
+                      onClick={() => handleDayClick(info)}
+                    >
+                      {/* Day number — when today coincides with the selected day, drop the
                     underline so the selection ring carries the signal alone. A
                     strike-through on "full" days is the colour-blind-safe cue that
                     the day is taken, replacing an ambiguous "--". */}
-                        <span
-                          className={cn(
-                            "leading-none",
-                            info.isToday &&
-                              !info.isSelected &&
-                              "font-bold underline underline-offset-2",
-                            info.status === "booked" &&
-                              "line-through decoration-2 decoration-[hsl(8_55%_45%)]/70 dark:decoration-[hsl(12_58%_74%)]/70"
-                          )}
-                        >
-                          {day}
-                        </span>
-
-                        {/* Price badge removed — prices shown in pricing section instead */}
-
-                        {/* "Few slots" gets a dot — the second, colour-independent signal
-                    that this day sits between free and full. */}
-                        {info.status === "partial" && (
-                          <span
-                            aria-hidden="true"
-                            className="mt-0.5 inline-block w-1 h-1 rounded-full bg-[hsl(28_60%_40%)] dark:bg-[hsl(38_72%_70%)]"
-                          />
+                      <span
+                        className={cn(
+                          "leading-none",
+                          info.isToday &&
+                            !info.isSelected &&
+                            "font-bold underline underline-offset-2",
+                          info.status === "booked" &&
+                            "line-through decoration-2 decoration-[hsl(8_55%_45%)]/70 dark:decoration-[hsl(12_58%_74%)]/70"
                         )}
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
+                      >
+                        {day}
+                      </span>
+
+                      {/* Price badge removed — prices shown in pricing section instead */}
+
+                      {/* "Few slots" gets a dot — the second, colour-independent signal
+                    that this day sits between free and full. */}
+                      {info.status === "partial" && (
+                        <span
+                          aria-hidden="true"
+                          className="mt-0.5 inline-block w-1 h-1 rounded-full bg-[hsl(28_60%_40%)] dark:bg-[hsl(38_72%_70%)]"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Loading indicator overlay */}
-        {isLoading && shouldFetch && (
+        {loading && (
           <div className="flex items-center justify-center py-2">
             <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
           </div>

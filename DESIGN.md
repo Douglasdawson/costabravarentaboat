@@ -212,6 +212,8 @@ Cualquier nuevo elemento sticky/fijo que se proponga debe (a) tener una razón e
 - Shared photo between two boxes: `lib/photoFlight.ts`, transform and clip-path only.
 - Dropdown chevron: `chevron-fold` inside the element with `aria-expanded` (`chevron-fold-up` if the panel opens upwards). Link arrow: `arrow-stretch` on the lucide `ArrowRight`. Never `rotate-180` or `translate-x` by hand.
 - Boat photos live in `shared/boatImages.ts`: none with the Barcelona skyline.
+- Months: `useMonthSlide` (`hooks/useMonthSlide.ts`) slides the grid towards the side you move to, by button, key or finger. Any new calendar uses it.
+- Route map: a boat leaves the port and draws the chosen route (`RouteMap.tsx`). Coordinates stay over water: `shared/routesData.test.ts` fails if one crosses land.
 
 ## 5. Components
 
