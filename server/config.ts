@@ -21,7 +21,6 @@ const envSchema = z.object({
   TWILIO_ACCOUNT_SID: z.string().optional(),
   TWILIO_AUTH_TOKEN: z.string().optional(),
   TWILIO_WHATSAPP_FROM: z.string().optional(),
-  GCS_BUCKET_NAME: z.string().optional(),
   ANTHROPIC_API_KEY: z.string().optional(),
   GOOGLE_SERVICE_ACCOUNT_EMAIL: z.string().optional(),
   // Normalize the PEM at the source so every consumer gets a parseable key.

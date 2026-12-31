@@ -190,21 +190,6 @@ export async function getConfirmedBookingsWithEmail(tenantId?: string): Promise<
     .where(and(...conditions));
 }
 
-export async function getBookingsByCustomer(customerId: string, email: string | null, phone: string | null, tenantId?: string): Promise<Booking[]> {
-  const orConditions = [eq(bookings.customerId, customerId)];
-  if (email) orConditions.push(eq(bookings.customerEmail, email));
-  if (phone) orConditions.push(eq(bookings.customerPhone, phone));
-
-  const conditions = [or(...orConditions)];
-  if (tenantId) conditions.push(eq(bookings.tenantId, tenantId));
-
-  return await db
-    .select()
-    .from(bookings)
-    .where(and(...conditions))
-    .orderBy(sql`${bookings.startTime} DESC`);
-}
-
 export async function getBookingByCancelationToken(token: string): Promise<Booking | undefined> {
   const [booking] = await db
     .select()

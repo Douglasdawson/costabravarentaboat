@@ -35,8 +35,6 @@ vi.mock("../storage", () => ({
     deleteUserRefreshTokens: vi.fn().mockResolvedValue(undefined),
     cleanupExpiredSessions: vi.fn().mockResolvedValue(undefined),
     cleanupExpiredRefreshTokens: vi.fn().mockResolvedValue(undefined),
-    getCustomerUser: vi.fn(),
-    getCustomerByUserId: vi.fn(),
     createPasswordResetToken: vi.fn().mockResolvedValue(undefined),
     getPasswordResetToken: vi.fn(),
     markPasswordResetTokenUsed: vi.fn().mockResolvedValue(undefined),
@@ -49,10 +47,6 @@ vi.mock("../services/emailService", () => ({
   sendBookingConfirmation: vi.fn().mockResolvedValue(undefined),
   sendPasswordResetEmail: vi.fn().mockResolvedValue(undefined),
   sendWelcomeEmail: vi.fn().mockResolvedValue(undefined),
-}));
-
-vi.mock("../replitAuth", () => ({
-  isAuthenticated: vi.fn((_req: unknown, _res: unknown, next: () => void) => next()),
 }));
 
 // ---- Now safe to import ----

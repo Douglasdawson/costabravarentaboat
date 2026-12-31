@@ -17,8 +17,8 @@ import { useTranslations } from "@/lib/translations";
 import { cn } from "@/lib/utils";
 import type { Boat } from "@shared/schema";
 
-// Not mounted anywhere: uploads need an object storage that the VPS does not have, and
-// /api/gallery/submit rejects the path this form sends. Fix both before showing it again.
+// Not mounted anywhere: /api/gallery/upload-url is gone and /api/gallery/submit wants a full URL.
+// To show it again, give customers an upload like POST /api/admin/boat-images (server/lib/boatPhotos.ts).
 interface PhotoSubmissionFormProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;

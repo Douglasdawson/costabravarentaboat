@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { storage } from "../storage";
 import { insertTenantSchema, updateTenantSchema } from "@shared/schema";
 import { requireAdminSession } from "./auth";
-import { ObjectStorageService, ObjectNotFoundError } from "../objectStorage";
+import { boatPhotoFile } from "../lib/boatPhotos";
 import { registerAdminFleetRoutes } from "./admin-fleet";
 import { registerAdminBookingRoutes } from "./admin-bookings";
 import { registerAdminCustomerRoutes } from "./admin-customers";
@@ -22,49 +22,19 @@ export function registerAdminRoutes(app: Express) {
   registerAdminMarketingRoutes(app);
   registerSeoRoutes(app);
 
-  // ===== OBJECT STORAGE =====
+  // ===== UPLOADED BOAT PHOTOS =====
 
-  // Boat images are public marketing content (rendered on the home page and
-  // boat detail pages to anonymous visitors), so this subtree is served without
-  // auth. Everything else under /objects stays admin-gated by the route below.
-  app.get("/objects/boat-images/:id", async (req, res) => {
-    const id = req.params.id;
-    if (id.includes("..") || id.includes("/") || id.includes("\0")) {
-      return res.status(400).json({ message: "Ruta no valida" });
-    }
-
-    const objectStorageService = new ObjectStorageService();
-    try {
-      const objectFile = await objectStorageService.getObjectEntityFile(`/objects/boat-images/${id}`);
-      objectStorageService.downloadObject(objectFile, res, 86400);
-    } catch (error) {
-      logger.error("Error serving boat image", { error: error instanceof Error ? error.message : String(error) });
-      if (error instanceof ObjectNotFoundError) {
-        return res.sendStatus(404);
-      }
-      return res.sendStatus(500);
-    }
+  // Public marketing content: served without auth. The name never changes, so neither does the photo.
+  app.get("/objects/boat-images/:name", (req, res) => {
+    const file = boatPhotoFile(req.params.name);
+    if (!file) return res.sendStatus(404);
+    res.sendFile(file, { maxAge: "1y", immutable: true }, error => {
+      if (error && !res.headersSent) res.set("Cache-Control", "no-store").sendStatus(404);
+    });
   });
 
-  app.get("/objects/:objectPath(*)", requireAdminSession, async (req, res) => {
-    const objectPath = req.params.objectPath;
-    // Reject path traversal attempts
-    if (objectPath.includes('..') || objectPath.includes('\0')) {
-      return res.status(400).json({ message: "Ruta no valida" });
-    }
-
-    const objectStorageService = new ObjectStorageService();
-    try {
-      const objectFile = await objectStorageService.getObjectEntityFile(req.path);
-      objectStorageService.downloadObject(objectFile, res);
-    } catch (error) {
-      logger.error("Error serving object", { error: error instanceof Error ? error.message : String(error) });
-      if (error instanceof ObjectNotFoundError) {
-        return res.sendStatus(404);
-      }
-      return res.sendStatus(500);
-    }
-  });
+  // Whatever else lived here was in the Replit bucket: a plain 404, not the SPA.
+  app.get("/objects/*", (_req, res) => res.sendStatus(404));
 
   // ===== BLOG SEED =====
 

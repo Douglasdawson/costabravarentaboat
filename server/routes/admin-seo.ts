@@ -329,7 +329,7 @@ export function registerSeoRoutes(app: Express): void {
       const stack = error instanceof Error ? error.stack : undefined;
       logger.error("URL inspection refresh failed", { error: message, stack });
       // Leak the actual error to admin callers so we can diagnose without
-      // requiring Replit log access. This route is admin-gated so the leak
+      // requiring server log access. This route is admin-gated so the leak
       // surface is the operator only.
       res.status(500).json({
         message: "Error running URL inspection refresh",

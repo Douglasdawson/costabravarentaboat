@@ -33,3 +33,6 @@ playwright-report/
 
 # Claude Code project MCP config (contains MCP bearer token)
 .mcp.json
+
+# Photos uploaded from the CRM in local dev
+/uploads/

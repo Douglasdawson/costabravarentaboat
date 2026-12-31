@@ -178,7 +178,7 @@ export function registerAvailabilityRoutes(app: Express) {
 
       // Group booked intervals by their Madrid calendar date and express them as
       // fractional Madrid hours [start, end). Comparing raw instants against slots built
-      // with new Date(y,m,d,hour) used the SERVER timezone (UTC on Replit), shifting the
+      // with new Date(y,m,d,hour) used the SERVER timezone (UTC in production), shifting the
       // whole grid by the Madrid offset and mislabelling booked/free slots. This mirrors
       // the daily endpoint's Madrid-wall-clock logic.
       const bookedByDate = new Map<string, { start: number; end: number }[]>();

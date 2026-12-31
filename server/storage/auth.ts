@@ -208,57 +208,6 @@ export async function getAdminUsersWithPin(): Promise<AdminUser[]> {
   return all.filter(u => u.pin && u.isActive);
 }
 
-// ===== CUSTOMER USER METHODS =====
-
-export async function getCustomerUser(id: string): Promise<CustomerUser | undefined> {
-  const [user] = await db.select().from(customerUsers).where(eq(customerUsers.id, id));
-  return user || undefined;
-}
-
-export async function upsertCustomerUser(userData: UpsertCustomerUser): Promise<CustomerUser> {
-  const [user] = await db
-    .insert(customerUsers)
-    .values(userData)
-    .onConflictDoUpdate({
-      target: customerUsers.id,
-      set: {
-        ...userData,
-        updatedAt: new Date(),
-      },
-    })
-    .returning();
-  return user;
-}
-
-// ===== CUSTOMER PROFILE METHODS =====
-
-export async function getCustomer(id: string): Promise<Customer | undefined> {
-  const [customer] = await db.select().from(customers).where(eq(customers.id, id));
-  return customer || undefined;
-}
-
-export async function getCustomerByUserId(userId: string): Promise<Customer | undefined> {
-  const [customer] = await db.select().from(customers).where(eq(customers.userId, userId));
-  return customer || undefined;
-}
-
-export async function createCustomer(insertCustomer: InsertCustomer): Promise<Customer> {
-  const [customer] = await db
-    .insert(customers)
-    .values(insertCustomer)
-    .returning();
-  return customer;
-}
-
-export async function updateCustomer(id: string, updates: Partial<InsertCustomer>): Promise<Customer | undefined> {
-  const [customer] = await db
-    .update(customers)
-    .set({ ...updates, updatedAt: new Date() })
-    .where(eq(customers.id, id))
-    .returning();
-  return customer || undefined;
-}
-
 // ===== ADMIN SESSION / TOKEN BLACKLIST =====
 
 export async function createAdminSession(token: string, userId: string, role: string, username: string, expiresAt: Date): Promise<void> {

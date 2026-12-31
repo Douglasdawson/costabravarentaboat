@@ -22,37 +22,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
-async function fileToWebpBlob(file: File): Promise<Blob> {
-  const dataUrl = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(new Error("Failed to read file"));
-    reader.readAsDataURL(file);
-  });
-
-  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error("Failed to load image"));
-    image.src = dataUrl;
-  });
-
-  const canvas = document.createElement("canvas");
-  canvas.width = img.naturalWidth;
-  canvas.height = img.naturalHeight;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas 2D context unavailable");
-  ctx.drawImage(img, 0, 0);
-
-  return await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error("Canvas toBlob returned null"))),
-      "image/webp",
-      0.9,
-    );
-  });
-}
-
 interface ImageGalleryUploaderProps {
   images: string[];
   onImagesChange: (images: string[]) => void;
@@ -122,6 +91,7 @@ function SortableImage({ id, imageUrl, index, onRemove, showCoverBadge }: Sortab
             <span className="text-xs text-muted-foreground">Imagen {index + 1}</span>
           </div>
           <Button
+            type="button"
             size="icon"
             variant="ghost"
             className="h-9 w-9 sm:h-7 sm:w-7 text-muted-foreground hover:text-destructive"
@@ -161,33 +131,16 @@ function GalleryTab({
     })
   );
 
-  // Upload a single blob (cropped image) to object storage
-  const uploadBlob = useCallback(async (blob: Blob): Promise<string> => {
-    const urlResponse = await fetch("/api/admin/boat-images/upload", {
+  // The server turns it into WebP at the right size and stores it.
+  const uploadPhoto = useCallback(async (file: File): Promise<string> => {
+    const res = await fetch("/api/admin/boat-images", {
       method: "POST",
       credentials: "include",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": file.type || "image/jpeg" },
+      body: file,
     });
-    if (!urlResponse.ok) throw new Error("Failed to get upload URL");
-    const { uploadURL } = await urlResponse.json();
-
-    const uploadResponse = await fetch(uploadURL, {
-      method: "PUT",
-      body: blob,
-      headers: { "Content-Type": "image/webp" },
-    });
-    if (!uploadResponse.ok) throw new Error("Failed to upload image");
-
-    const normalizeResponse = await fetch("/api/admin/boat-images/normalize", {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ imageUrl: uploadURL }),
-    });
-    if (!normalizeResponse.ok) throw new Error("Failed to normalize image URL");
-
-    const { normalizedPath } = await normalizeResponse.json();
-    return normalizedPath;
+    if (!res.ok) throw new Error(`Upload failed: ${res.status}`);
+    return ((await res.json()) as { path: string }).path;
   }, []);
 
   const onDrop = useCallback(
@@ -210,9 +163,7 @@ function GalleryTab({
       const uploaded: string[] = [];
       try {
         for (const file of filesToProcess) {
-          const webpBlob = await fileToWebpBlob(file);
-          const normalizedPath = await uploadBlob(webpBlob);
-          uploaded.push(normalizedPath);
+          uploaded.push(await uploadPhoto(file));
         }
       } catch (error) {
         if (import.meta.env.DEV) console.error("Error uploading image:", error);
@@ -228,7 +179,7 @@ function GalleryTab({
         setUploading(false);
       }
     },
-    [images, maxImages, onImagesChange, onMainImageChange, uploadBlob]
+    [images, maxImages, onImagesChange, onMainImageChange, uploadPhoto]
   );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({

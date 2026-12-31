@@ -289,7 +289,7 @@ export function MetaAdsTab({ adminToken: _adminToken }: MetaAdsTabProps) {
                 con permiso <code>ads_read</code> y la cuenta publicitaria asignada.
               </li>
               <li>
-                Ponlo en la variable <code>META_ADS_ACCESS_TOKEN</code> (en local y en Replit) y
+                Ponlo en la variable <code>META_ADS_ACCESS_TOKEN</code> (en local y en Coolify) y
                 vuelve a publicar.
               </li>
             </ol>

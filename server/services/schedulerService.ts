@@ -378,7 +378,7 @@ export function startScheduler(): void {
   }));
 
   // Run once shortly after boot so we don't wait the full 20 min for first
-  // batch (gives Replit Republish a head start on convergence).
+  // batch.
   if (blogBackfillOn) setTimeout(() => {
     runBlogTranslationBackfill({ limit: 3 })
       .then((summary) => {

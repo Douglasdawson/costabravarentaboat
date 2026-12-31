@@ -397,8 +397,6 @@ async function main() {
     // 4. Launch browser — try multiple Chromium paths
     const chromiumPaths = [
       process.env.PLAYWRIGHT_CHROMIUM_PATH,
-      // Common Nix/Replit paths
-      "/nix/store/chromium/bin/chromium",
       "/usr/bin/chromium",
       "/usr/bin/chromium-browser",
       "/usr/bin/google-chrome",

@@ -1,5 +1,3 @@
-// Deploy nudge 2026-06-28: utm_*/fbclid columns on whatsapp_inquiries already
-// exist in the DB; this forces Replit to regenerate a clean (empty) migration.
 import { sql } from "drizzle-orm";
 import {
   pgTable,
@@ -303,7 +301,7 @@ export const adminUsers = pgTable(
   })
 );
 
-// Session storage table for Replit Auth
+// Sessions of the old Replit login. Nothing writes here; kept so db:push does not propose a DROP.
 export const sessions = pgTable(
   "sessions",
   {
@@ -314,7 +312,7 @@ export const sessions = pgTable(
   table => [index("IDX_session_expire").on(table.expire)]
 );
 
-// Customer users (Replit Auth - for customer accounts)
+// Customers of the old Replit login. Only GDPR export/erase reads it; today's accounts are in site_accounts.
 export const customerUsers = pgTable("customer_users", {
   id: varchar("id").primaryKey(),
   email: varchar("email").unique(),
@@ -325,7 +323,7 @@ export const customerUsers = pgTable("customer_users", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Customer profiles (extended info beyond Replit Auth)
+// Profiles of the old Replit login (bookings reference it)
 export const customers = pgTable("customers", {
   id: varchar("id")
     .primaryKey()

@@ -102,9 +102,7 @@ export function registerAnalyticsRoutes(app: Express) {
   });
 
   // Diagnostic: capture DB state from inside the deployed app process.
-  // Used to investigate the schema-revert / data-wipe pattern that
-  // happens on Replit Republish (see project_seo_engine_schema_revert.md).
-  // Hit this BEFORE and AFTER a Republish to see exactly what changes.
+  // Hit this BEFORE and AFTER a deploy to see exactly what changes.
   app.get("/api/admin/_diag/db-state", requireAdminSession, async (_req, res) => {
     try {
       const { db } = await import("../db");

@@ -120,20 +120,6 @@ export function registerGalleryRoutes(app: Express) {
     }
   });
 
-  // Public: get upload URL for image
-  app.post("/api/gallery/upload-url", async (_req, res) => {
-    try {
-      const { ObjectStorageService } = await import("../objectStorage");
-      const objectStorageService = new ObjectStorageService();
-      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
-      res.json({ uploadURL });
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Unknown error";
-      logger.error("[Gallery] Error generating upload URL", { error: message });
-      res.status(500).json({ message: "Error interno del servidor" });
-    }
-  });
-
   // Admin: get all photos (including unapproved)
   app.get("/api/admin/gallery", requireAdminSession, requireTabAccess("gallery"), async (_req, res) => {
     try {

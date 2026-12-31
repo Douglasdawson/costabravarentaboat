@@ -11,7 +11,7 @@ Actualizado: 16 Abril 2026
 | Producto (CBRB) | En produccion |
 | Transformacion SaaS | Completada (multi-tenant funcional) |
 | Branch | main |
-| Despliegue | Replit (produccion) |
+| Despliegue | VPS Hetzner + Coolify (push a main) |
 | URL produccion | https://costabravarentaboat.com |
 | TypeScript | 86 errores pre-existentes (ninguno en archivos core) |
 

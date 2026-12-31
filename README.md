@@ -17,8 +17,8 @@ Website: [costabravarentaboat.com](https://costabravarentaboat.com)
 | Messaging | Twilio (WhatsApp Business API) |
 | AI | OpenAI (gpt-4o-mini chatbot, text-embedding-3-small RAG) |
 | Email | SendGrid |
-| Storage | Google Cloud Storage |
-| Auth | PIN-based admin, Replit Auth (OIDC) for customers |
+| Storage | Persistent disk on the VPS (Coolify volume), `server/lib/boatPhotos.ts` |
+| Auth | PIN-based admin, email accounts for customers |
 
 ## Prerequisites
 
@@ -62,11 +62,9 @@ The development server starts at `http://localhost:5000` with hot-reload for bot
 | `TWILIO_AUTH_TOKEN` | No | Twilio auth token |
 | `TWILIO_WHATSAPP_FROM` | No | Twilio WhatsApp sender number |
 | `OPENAI_API_KEY` | No | OpenAI API key for chatbot and RAG |
-| `GCS_BUCKET_NAME` | No | Google Cloud Storage bucket |
-| `GCS_PROJECT_ID` | No | Google Cloud project ID |
+| `UPLOADS_DIR` | No | Folder for photos uploaded from the CRM (default `/data/uploads`) |
 | `JWT_SECRET` | Yes | JWT signing secret (min 32 chars) |
 | `ADMIN_PIN` | Yes | PIN code for CRM admin access |
-| `SESSION_SECRET` | Yes | Express session secret |
 | `SENTRY_DSN` | No | Sentry DSN for error tracking |
 
 ## Available Scripts

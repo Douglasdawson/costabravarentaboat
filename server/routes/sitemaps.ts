@@ -40,7 +40,7 @@ const getBaseUrl = () => {
 };
 
 // Stable lastmod for static pages. Previously `new Date()` at server start,
-// which "refreshed" every static lastmod on each Replit Autoscale restart with
+// which "refreshed" every static lastmod on each restart with
 // no real content change — eroding Google's trust in the sitemap. Now derived
 // from the server bundle's mtime (set once per deploy build); falls back to
 // boot time only when no build artifact exists (local dev).

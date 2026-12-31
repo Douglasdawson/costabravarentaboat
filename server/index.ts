@@ -54,29 +54,14 @@ app.use((req: Request, _res: Response, next: NextFunction) => {
 });
 
 // Trust proxies so Express uses real client IP from X-Forwarded-For
-// Set to 2 for Cloudflare + Replit proxy chain; was 1 before Cloudflare
+// 2 leaves room for Cloudflare in front of Traefik (Coolify); Traefik alone sends a single address
 // This must be set before any rate-limiting middleware
 app.set('trust proxy', 2);
 
 // ── Health check routes — registered FIRST, before CORS/rate-limiting ────────
-// Deployment platforms (Cloud Run, Replit autoscale) probe these endpoints
+// The deployment platform (Coolify) probes these endpoints
 // WITHOUT an Origin header. They must be reachable before any middleware runs.
 registerHealthRoutes(app);
-
-// ── Cloud Run startup probe intercept ─────────────────────────────────────────
-// Cloud Run (autoscale) sends a startup/liveness probe to GET / with user-agent
-// "GoogleHC/1.0" and requires HTTP 200 before promoting the revision.
-// Our real root handler (registered later) always issues a language redirect
-// (301/302) which Cloud Run treats as a probe failure and rolls back the deploy.
-// This intercept catches only Google's health checker and returns 200 immediately
-// without affecting SEO redirects, human browsers, or any other traffic.
-app.get("/", (req: Request, res: Response, next: NextFunction) => {
-  if (req.headers["user-agent"]?.startsWith("GoogleHC/")) {
-    res.set("Cache-Control", "no-store");
-    return res.status(200).send("OK");
-  }
-  return next();
-});
 
 // Sentry error monitoring — only active when SENTRY_DSN is set
 if (config.SENTRY_DSN) {
@@ -120,7 +105,7 @@ if (!isDev) {
         // was being refused by CSP in production. The wildcard covers whichever
         // region a visitor resolves to; keep the bare host too, some hits skip the
         // region prefix.
-        connectSrc: ["'self'", "https://storage.googleapis.com", "https://www.google-analytics.com", "https://region1.google-analytics.com", "https://analytics.google.com", "https://*.analytics.google.com", "https://www.googletagmanager.com", "https://api.stripe.com", "https://www.facebook.com", "https://connect.facebook.net", "https://www.googleadservices.com", "https://googleads.g.doubleclick.net", "https://stats.g.doubleclick.net", "https://www.google.com", "https://pagead2.googlesyndication.com", "wss:"],
+        connectSrc: ["'self'", "https://www.google-analytics.com", "https://region1.google-analytics.com", "https://analytics.google.com", "https://*.analytics.google.com", "https://www.googletagmanager.com", "https://api.stripe.com", "https://www.facebook.com", "https://connect.facebook.net", "https://www.googleadservices.com", "https://googleads.g.doubleclick.net", "https://stats.g.doubleclick.net", "https://www.google.com", "https://pagead2.googlesyndication.com", "wss:"],
         frameSrc: ["'self'", "https://activitatum.com", "https://js.stripe.com", "https://www.googletagmanager.com", "https://www.facebook.com", "https://www.google.com"],
         // helmet's default is form-action 'self', which blocks the Meta pixel's
         // form-based fallback to facebook.com/tr/. Only that host is added: the
@@ -222,20 +207,6 @@ const allowedOrigins = isDev
   ? ['http://localhost:5000', 'http://localhost:3000', 'http://localhost:4000', 'http://127.0.0.1:5000']
   : ['https://www.costabravarentaboat.com', 'https://costabravarentaboat.com'];
 
-// Returns true when the origin should be allowed through CORS.
-// In addition to explicit allowed origins, we allow all Replit-hosted domains
-// so the app works both on the canonical domain and on *.replit.app preview URLs.
-function isOriginAllowed(origin: string): boolean {
-  if (allowedOrigins.includes(origin)) return true;
-  // Replit preview / deployment domains
-  if (
-    origin.endsWith('.replit.app') ||
-    origin.endsWith('.replit.dev') ||
-    origin.endsWith('.kirk.replit.dev')
-  ) return true;
-  return false;
-}
-
 // NOTE: when mounted at '/api/', Express strips that prefix from req.path.
 // So '/api/health' becomes '/health' inside this middleware. We include both
 // forms to be safe, and also check req.originalUrl for absolute matching.
@@ -274,7 +245,7 @@ app.use('/api/', (req: Request, res: Response, next: NextFunction) => {
     // malformed Origin header — fall through to the allowlist check
   }
 
-  if (!isSameOrigin && !isOriginAllowed(origin)) {
+  if (!isSameOrigin && !allowedOrigins.includes(origin)) {
     res.status(403).json({ message: 'Forbidden: origin not allowed' });
     return;
   }
@@ -340,14 +311,8 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   const host = req.hostname;
   const canonicalDomain = 'www.costabravarentaboat.com';
 
-  // Skip in development (localhost) and Replit preview/deployment domains
-  if (
-    host === 'localhost' ||
-    host === '127.0.0.1' ||
-    host.includes('.replit.dev') ||
-    host.includes('.replit.app') ||
-    host.includes('.kirk.replit.dev')
-  ) {
+  // Skip in development
+  if (host === 'localhost' || host === '127.0.0.1') {
     return next();
   }
 
@@ -427,7 +392,7 @@ app.use((req, res, next) => {
 
 // Request timeout — prevent long-running requests from hanging
 app.use((req: Request, res: Response, next: NextFunction) => {
-  const isUpload = req.path.startsWith('/api/admin/gallery');
+  const isUpload = req.path.startsWith('/api/admin/gallery') || req.path === '/api/admin/boat-images';
   const isWebhook = req.path === '/api/stripe-webhook' || req.path === '/api/meta-whatsapp/webhook';
   if (isWebhook) return next();
   const timeout = isUpload ? 60000 : 30000;
@@ -477,8 +442,8 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 
   // ── STEP 2.6: Idempotent pricing_overrides schema sync ───────────────────────────
   // Re-applies migrations/0008_pricing_overrides.sql on every boot. Same root
-  // cause as the analytics sync above: Replit Republish wipes tables added to
-  // shared/schema.ts after the last full Publish. Without this, the dynamic
+  // cause as the analytics sync above: a deploy does not run migrations, and
+  // Replit used to wipe tables. Without this, the dynamic
   // pricing CRM tab returns 500 after each redeploy until a manual SQL fix.
   try {
     const { applyPricingOverridesEnsure } = await import("./migrations/applyPricingOverridesEnsure");
@@ -496,7 +461,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 
   // ── STEP 2.7: Idempotent seo_url_inspections schema sync ─────────────────────────
   // Re-applies migrations/0009_seo_url_inspections.sql on every boot. Same
-  // Replit Republish bug as 2.6 — without this, /api/admin/seo/coverage and
+  // reason as 2.6 — without this, /api/admin/seo/coverage and
   // /api/admin/seo/coverage/refresh return 500 after every redeploy.
   try {
     const { applySeoUrlInspectionsEnsure } = await import("./migrations/applySeoUrlInspectionsEnsure");
@@ -513,8 +478,8 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   }
 
   // ── STEP 2.8: Idempotent ai_bot_visits schema sync ──────────────────────────────
-  // Re-applies migrations/0010_ai_bot_visits.sql on every boot. Same Replit
-  // Republish bug as 2.6 / 2.7 — without this, the aiBotLogger middleware
+  // Re-applies migrations/0010_ai_bot_visits.sql on every boot. Same
+  // reason as 2.6 / 2.7 — without this, the aiBotLogger middleware
   // logs an insert error on every LLM crawler hit and /api/admin/seo/bot-visits
   // returns empty arrays until a manual db:push.
   try {
@@ -536,7 +501,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   // runtime db pool can write to the same table that just got migrated —
   // catches divergence between drizzle-kit / migration pool and runtime pool,
   // wrong DATABASE_URL, missing INSERT permission, etc. Output appears once
-  // per boot in Replit logs as either:
+  // per boot in the logs as either:
   //   [boot] ai_bot_visits self-test OK in Xms
   //   [boot] ai_bot_visits self-test FAILED: <error + stack>
   try {
@@ -554,8 +519,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   // ── STEP 2.8.2: Idempotent attribution columns schema sync ──────────────────────
   // Re-applies migrations/0011_attribution_columns.sql on every boot. The utm_*/
   // fbclid columns on whatsapp_inquiries were added via drizzle-kit push (never
-  // journaled), so Replit's Publish DB step keeps proposing to DROP them and a
-  // Republish occasionally wipes them — same pattern as 2.6/2.7/2.8. Without this
+  // journaled) — same reason as 2.6/2.7/2.8. Without this
   // the lead -> booking attribution capture silently breaks after a redeploy.
   try {
     const { applyAttributionColumnsEnsure } = await import("./migrations/applyAttributionColumnsEnsure");
@@ -618,9 +582,8 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 
   // ── STEP 2.9: Idempotent boats canonical row seed ───────────────────────────────
   // Re-seeds any missing boat row from shared/boatData.ts on every boot.
-  // Same Replit Republish pattern as 2.6/2.7/2.8, but for DML rather than DDL:
-  // the boats table survives, individual canonical rows do not. Most recently
-  // `excursion-privada` disappeared and the captained-trip option vanished from
+  // Same as 2.6/2.7/2.8, but for DML rather than DDL. On Replit canonical rows
+  // went missing: `excursion-privada` disappeared and the captained-trip option vanished from
   // the public fleet. ON CONFLICT DO NOTHING — never overwrites admin edits.
   try {
     const { applyBoatsSeedEnsure } = await import("./migrations/applyBoatsSeedEnsure");

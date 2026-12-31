@@ -70,16 +70,6 @@ export interface IStorage {
   getAllAdminUsers(): Promise<AdminUser[]>;
   getAdminUsersWithPin(): Promise<AdminUser[]>;
 
-  // Customer User methods
-  getCustomerUser(id: string): Promise<CustomerUser | undefined>;
-  upsertCustomerUser(user: UpsertCustomerUser): Promise<CustomerUser>;
-
-  // Customer Profile methods
-  getCustomer(id: string): Promise<Customer | undefined>;
-  getCustomerByUserId(userId: string): Promise<Customer | undefined>;
-  createCustomer(customer: InsertCustomer): Promise<Customer>;
-  updateCustomer(id: string, customer: Partial<InsertCustomer>): Promise<Customer | undefined>;
-
   // Boat methods
   getAllBoats(): Promise<Boat[]>;
   getBoat(id: string): Promise<Boat | undefined>;
@@ -99,7 +89,6 @@ export interface IStorage {
   getAllBookings(): Promise<Booking[]>;
   getConfirmedBookings(): Promise<Booking[]>;
   getConfirmedBookingsWithEmail(): Promise<Booking[]>;
-  getBookingsByCustomer(customerId: string, email: string | null, phone: string | null): Promise<Booking[]>;
   getBookingByCancelationToken(token: string): Promise<Booking | undefined>;
   cancelBookingByToken(token: string): Promise<{ booking: Booking; refundAmount: number; refundPercentage: number } | undefined>;
   getPaginatedBookings(params: {

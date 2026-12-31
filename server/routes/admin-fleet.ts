@@ -1,10 +1,10 @@
-import type { Express } from "express";
+import express, { type Express } from "express";
 import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { storage } from "../storage";
 import { insertBoatSchema, updateBoatSchema, boats } from "@shared/schema";
 import { requireAdminSession, requireTabAccess } from "./auth";
-import { ObjectStorageService } from "../objectStorage";
+import { NotAPhotoError, saveBoatPhoto } from "../lib/boatPhotos";
 import { logger } from "../lib/logger";
 import { audit } from "../lib/audit";
 import { db } from "../db";
@@ -14,10 +14,6 @@ const boatReorderSchema = z.object({
     id: z.string().min(1),
     displayOrder: z.number().int().min(0),
   })).min(1, "Orden requerido"),
-});
-
-const normalizeImageSchema = z.object({
-  imageUrl: z.string().min(1, "imageUrl es requerido"),
 });
 
 export function registerAdminFleetRoutes(app: Express) {
@@ -218,34 +214,27 @@ export function registerAdminFleetRoutes(app: Express) {
 
   // ===== IMAGE UPLOAD =====
 
-  app.post("/api/admin/boat-images/upload", requireAdminSession, requireTabAccess("fleet"), async (req, res) => {
-    try {
-      const objectStorageService = new ObjectStorageService();
-      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
-      res.json({ uploadURL });
-    } catch (error: unknown) {
-      logger.error("Error generating upload URL", { error: error instanceof Error ? error.message : String(error) });
-      res.status(500).json({ error: "Failed to generate upload URL" });
-    }
-  });
-
-  app.post("/api/admin/boat-images/normalize", requireAdminSession, requireTabAccess("fleet"), async (req, res) => {
-    try {
-      const parsed = normalizeImageSchema.safeParse(req.body);
-      if (!parsed.success) {
-        return res.status(400).json({
-          error: "Datos invalidos",
-          errors: parsed.error.flatten().fieldErrors,
-        });
+  app.post(
+    "/api/admin/boat-images",
+    requireAdminSession,
+    requireTabAccess("fleet"),
+    express.raw({ type: "image/*", limit: "25mb" }),
+    async (req, res) => {
+      if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+        return res.status(400).json({ message: "Falta la imagen" });
       }
-
-      const { imageUrl } = parsed.data;
-      const objectStorageService = new ObjectStorageService();
-      const normalizedPath = objectStorageService.normalizeObjectEntityPath(imageUrl);
-      res.json({ normalizedPath });
-    } catch (error: unknown) {
-      logger.error("Error normalizing image URL", { error: error instanceof Error ? error.message : String(error) });
-      res.status(500).json({ error: "Failed to normalize image URL" });
+      try {
+        const path = await saveBoatPhoto(req.body);
+        // The request timeout may have answered already: a second answer would crash the process.
+        if (!res.headersSent) res.status(201).json({ path });
+      } catch (error: unknown) {
+        if (res.headersSent) return;
+        if (error instanceof NotAPhotoError) {
+          return res.status(400).json({ message: "El archivo no es una imagen valida" });
+        }
+        logger.error("Error saving boat image", { error: error instanceof Error ? error.message : String(error) });
+        res.status(500).json({ message: "No se ha podido guardar la imagen" });
+      }
     }
-  });
+  );
 }

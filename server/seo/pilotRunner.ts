@@ -9,7 +9,7 @@
  *  5. Write a row to seo_pilot_runs.
  *  6. Optionally POST to env-configured webhook (Discord/Slack/generic).
  *
- * No external auth needed: runs in-process inside Replit, has direct DB
+ * No external auth needed: runs in-process, has direct DB
  * access. Bypasses the WAF that blocks external agents.
  */
 

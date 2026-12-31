@@ -5,7 +5,7 @@ import { logger } from "../lib/logger";
  * Lightweight CSRF protection via Origin/Referer validation.
  * Only applied to state-changing methods (POST, PUT, PATCH, DELETE).
  * JWT-authenticated APIs are already CSRF-safe (token in Authorization header),
- * but cookie-based auth (Replit Auth sessions) needs this protection.
+ * but cookie-based auth (admin and customer accounts) needs this protection.
  */
 export function csrfProtection(req: Request, res: Response, next: NextFunction): void {
   // Only check state-changing methods

@@ -24,7 +24,7 @@ function maskFrom(from: string): string {
 
 /**
  * Computes the REAL state of every revenue-critical integration in the running
- * environment. The point: production runs on Replit with its own env vars, so
+ * environment. The point: production has its own env vars (Coolify), so
  * reading the local .env tells you nothing. A 2-minute `GET
  * /api/admin/integrations-health` answers "is the lead-notification path
  * actually alive in prod?" — the leading hypothesis for why warm leads go cold.
@@ -126,7 +126,6 @@ function buildIntegrationsReport() {
   return {
     generatedAt: new Date().toISOString(),
     environment: process.env.NODE_ENV || "unknown",
-    isReplit: !!process.env.REPLIT_DOMAINS,
     integrations,
     criticalIssues,
     healthy: criticalIssues.length === 0,

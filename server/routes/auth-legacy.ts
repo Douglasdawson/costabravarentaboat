@@ -2,10 +2,8 @@ import type { Express, Response } from "express";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import crypto from "crypto";
-import { z } from "zod";
 import { storage } from "../storage";
-import { isAuthenticated } from "../replitAuth";
-import type { AuthenticatedRequest, AdminJwtPayload, SaasJwtPayload, JwtPayload } from "../types";
+import type { AdminJwtPayload, SaasJwtPayload, JwtPayload } from "../types";
 import { logger } from "../lib/logger";
 import { isDev } from "../config";
 import {
@@ -40,111 +38,9 @@ function clearAdminCookie(res: Response): void {
   });
 }
 
-const updateCustomerProfileSchema = z.object({
-  firstName: z.string().min(1).max(100).optional(),
-  lastName: z.string().min(1).max(100).optional(),
-  email: z.string().email().optional(),
-  phonePrefix: z.string().max(10).optional(),
-  phoneNumber: z.string().max(20).optional(),
-  nationality: z.string().max(50).optional(),
-  preferredLanguage: z.string().max(10).optional(),
-});
-
-// ===== Legacy + Customer Auth Route Registration =====
+// ===== Legacy Admin Auth Route Registration =====
 
 export function registerLegacyAuthRoutes(app: Express) {
-
-  // Get current authenticated user (customer - Replit Auth)
-  // Returns 200 with null for unauthenticated users (avoids browser console 401 error)
-  app.get("/api/auth/user", async (req: any, res) => {
-    try {
-      if (typeof req.isAuthenticated !== 'function' || !req.isAuthenticated()) {
-        return res.json(null);
-      }
-      const user = req.user as { expires_at?: number; claims?: { sub: string } };
-      const now = Math.floor(Date.now() / 1000);
-      if (!user?.expires_at || now > user.expires_at) {
-        return res.json(null);
-      }
-      const userId = user.claims?.sub;
-      if (!userId) return res.json(null);
-      const customerUser = await storage.getCustomerUser(userId);
-      res.json(customerUser);
-    } catch (error) {
-      logger.error("Error fetching user", { error: error instanceof Error ? error.message : String(error) });
-      res.status(500).json({ message: "Failed to fetch user" });
-    }
-  });
-
-  // Get customer profile
-  app.get("/api/customer/profile", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const customer = await storage.getCustomerByUserId(userId);
-
-      if (!customer) {
-        return res.status(404).json({ message: "Customer profile not found" });
-      }
-
-      res.json(customer);
-    } catch (error: unknown) {
-      logger.error("Error fetching customer profile", { error: error instanceof Error ? error.message : String(error) });
-      res.status(500).json({ message: "Failed to fetch customer profile" });
-    }
-  });
-
-  // Update customer profile
-  app.patch("/api/customer/profile", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const customer = await storage.getCustomerByUserId(userId);
-
-      if (!customer) {
-        return res.status(404).json({ message: "Customer profile not found" });
-      }
-
-      const parsed = updateCustomerProfileSchema.safeParse(req.body);
-      if (!parsed.success) {
-        return res.status(400).json({
-          message: "Datos invalidos",
-          errors: parsed.error.flatten().fieldErrors,
-        });
-      }
-
-      const updatedCustomer = await storage.updateCustomer(customer.id, parsed.data);
-      res.json(updatedCustomer);
-    } catch (error: unknown) {
-      logger.error("Error updating customer profile", { error: error instanceof Error ? error.message : String(error) });
-      res.status(500).json({ message: "Failed to update customer profile" });
-    }
-  });
-
-  // Get customer bookings
-  app.get("/api/customer/bookings", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const customer = await storage.getCustomerByUserId(userId);
-
-      if (!customer) {
-        return res.json([]);
-      }
-
-      const phone = customer.phonePrefix && customer.phoneNumber
-        ? `${customer.phonePrefix}${customer.phoneNumber}`
-        : null;
-      const customerBookings = await storage.getBookingsByCustomer(
-        customer.id,
-        customer.email ?? null,
-        phone
-      );
-
-      res.json(customerBookings);
-    } catch (error: unknown) {
-      logger.error("Error fetching customer bookings", { error: error instanceof Error ? error.message : String(error) });
-      res.status(500).json({ message: "Failed to fetch bookings" });
-    }
-  });
-
   // Get current admin user info (legacy)
   app.get("/api/admin/me", requireAdminSession, async (req, res) => {
     const tokenData = await getTokenData(req);

@@ -1,6 +1,5 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { setupAuth } from "../replitAuth";
 import { storage } from "../storage";
 
 // Import route modules
@@ -64,15 +63,6 @@ import { createPublicMcpRouter } from "../mcp/public";
 import { startScheduledServices } from "../services";
 
 export async function registerRoutes(app: Express, existingServer?: Server): Promise<Server> {
-  // Setup Replit Auth (customer authentication) — non-blocking: fire-and-forget so it
-  // doesn't delay the server listening during deployment health checks.
-  if (process.env.REPLIT_DOMAINS) {
-    setupAuth(app).catch((err: unknown) => {
-      const msg = err instanceof Error ? err.message : String(err);
-      console.warn(`[Startup] Replit Auth setup deferred error: ${msg}`);
-    });
-  }
-
   // Register all route modules (synchronous — fast)
   registerSitemapRoutes(app);
   registerGeoRoutes(app);

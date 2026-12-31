@@ -119,7 +119,7 @@ export async function notifyPageChanged(path: string): Promise<void> {
  * Fetch all 4 sub-sitemaps and notify IndexNow (Bing, Yandex, Seznam, Naver)
  * about every public URL. Idempotent — safe to run on every boot/cron tick.
  *
- * Designed to run after every Replit Republish + daily, so the search engines
+ * Designed to run after every deploy + daily, so the search engines
  * that DO accept programmatic re-indexation requests get the freshest signal
  * about the catalog. Google ignores IndexNow, but Bing+Yandex push these into
  * priority crawl queue.
