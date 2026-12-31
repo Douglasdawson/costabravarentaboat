@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Check } from "lucide-react";
 import {
   Dialog,
   DialogDescription,
@@ -11,30 +10,20 @@ import { PillButton } from "@/components/ui/pill-button";
 import { Roll } from "@/components/ui/click-effects";
 import PriceSummaryBar from "@/components/PriceSummaryBar";
 import BookingFrame from "@/components/booking/BookingFrame";
-import { BookingWindow } from "@/components/booking/BookingWindow";
+import { BookingWindow, SentPanel } from "@/components/booking/BookingWindow";
 import { SummaryAside } from "@/components/booking/BookingAside";
 import SummaryCard from "@/components/booking/SummaryCard";
 import ContactFields from "@/components/booking/ContactFields";
 import StepWhenWho from "@/components/booking/StepWhenWho";
-import { FOCUS, StepHeader, choice } from "@/components/booking/kit";
+import { FOCUS, Honeypot, StepHeader, choice } from "@/components/booking/kit";
 import { useLanguage } from "@/hooks/use-language";
 import { useTranslations } from "@/lib/translations";
 import { cn } from "@/lib/utils";
-import { splitFullName } from "@/lib/fullName";
+import { joinFullName } from "@/lib/fullName";
+import { useContactFields } from "@/hooks/useContactFields";
 import { getAttribution } from "@/utils/attribution";
-import {
-  getLocalISODate,
-  isValidEmail,
-  validatePhone,
-  validateRequired,
-} from "@/utils/booking-validation";
+import { getLocalISODate } from "@/utils/booking-validation";
 import { formatBookingDate } from "@/utils/intl-helpers";
-import {
-  PHONE_PREFIXES,
-  filterPhonePrefixes,
-  findPrefixByCode,
-  getDefaultPhonePrefixForLanguage,
-} from "@/utils/phone-prefixes";
 import { openWhatsApp } from "@/utils/whatsapp";
 import { trackWhatsAppClick } from "@/utils/analytics";
 import { translateBoatText } from "@shared/boatTextTranslations";
@@ -99,19 +88,12 @@ export default function JetSkiRequestModal({ product: asked, onClose }: JetSkiRe
 
   const [step, setStep] = useState(1);
   const [slotId, setSlotId] = useState<string>("");
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [phonePrefix, setPhonePrefix] = useState(getDefaultPhonePrefixForLanguage(language));
-  const [showPrefixDropdown, setShowPrefixDropdown] = useState(false);
-  const [prefixSearch, setPrefixSearch] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [email, setEmail] = useState("");
+  const contact = useContactFields();
+  const { showFieldError, getFieldError, handleBlur } = contact;
   const [people, setPeople] = useState(1);
   const [when, setWhen] = useState(nextSeasonSaturdayISO);
   const [website, setWebsite] = useState(""); // honeypot
-  const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [status, setStatus] = useState<SubmitStatus>("idle");
-  const prefixDropdownRef = useRef<HTMLDivElement>(null);
 
   // The product stays on screen while the window folds away.
   const last = useRef(asked);
@@ -128,30 +110,7 @@ export default function JetSkiRequestModal({ product: asked, onClose }: JetSkiRe
     setPeople(n => Math.min(n, capacity));
   }, [askedId, capacity]);
 
-  useEffect(() => {
-    if (!showPrefixDropdown) return;
-    const close = (e: MouseEvent) => {
-      if (!prefixDropdownRef.current?.contains(e.target as Node)) setShowPrefixDropdown(false);
-    };
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, [showPrefixDropdown]);
-
   if (!product) return null;
-
-  const getFieldError = (field: string): string => {
-    const v = t.validation;
-    if (field === "firstName") return validateRequired(firstName) ? (v.addName ?? v.required) : "";
-    if (field === "email") return !email.trim() || isValidEmail(email) ? "" : v.invalidEmail;
-    if (field === "phone") {
-      const error = validatePhone(phoneNumber);
-      if (error === "required") return v.addPhone ?? v.required;
-      return error ? v.invalidPhone : "";
-    }
-    return "";
-  };
-  const showFieldError = (field: string) => !!touched[field] && !!getFieldError(field);
-  const handleBlur = (field: string) => setTouched(prev => ({ ...prev, [field]: true }));
 
   const productName = translateBoatText(product.name, language);
   const selectedSlot = product.slots.find(s => s.id === slotId) ?? product.slots[0];
@@ -167,13 +126,8 @@ export default function JetSkiRequestModal({ product: asked, onClose }: JetSkiRe
   const handleSubmit = async () => {
     if (status === "submitting") return;
 
-    const wrong = ["firstName", "phone", "email"].find(getFieldError);
-    if (wrong) {
-      setTouched({ firstName: true, phone: true, email: true });
-      const id = wrong === "firstName" ? "confirm-fullname" : `confirm-${wrong}`;
-      document.getElementById(id)?.focus();
-      return;
-    }
+    if (!contact.check()) return;
+    const { person } = contact;
 
     // Build a rich WhatsApp message — same structure as the boat booking flow
     // (see useBookingFlowActions.ts). The customer sends it to the company line;
@@ -204,9 +158,9 @@ export default function JetSkiRequestModal({ product: asked, onClose }: JetSkiRe
       `💶 *${wa.total}:* ${effectivePrice}€`,
       ``,
       `*${wa.myDetails}:*`,
-      `${firstName.trim()} ${lastName.trim()}`.trim(),
-      `${wa.phone}: ${phonePrefix}${phoneNumber.trim()}`,
-      `Email: ${email.trim() || wa.noEmail}`,
+      joinFullName(contact.fields.firstName, contact.fields.lastName).trim(),
+      `${wa.phone}: ${person.phonePrefix}${person.phoneNumber}`,
+      `Email: ${person.email || wa.noEmail}`,
       ``,
       wa.thanks,
     ]
@@ -234,11 +188,7 @@ export default function JetSkiRequestModal({ product: asked, onClose }: JetSkiRe
             bookingDate: when.trim() || "Flexible",
             duration: selectedSlot.label,
             numberOfPeople: people,
-            firstName: firstName.trim(),
-            lastName: lastName.trim() || "-",
-            phonePrefix,
-            phoneNumber: phoneNumber.trim(),
-            email: email.trim() || undefined,
+            ...person,
             estimatedTotal: String(effectivePrice),
             source: "jetski",
             language,
@@ -255,11 +205,8 @@ export default function JetSkiRequestModal({ product: asked, onClose }: JetSkiRe
             slotId: selectedSlot.id,
             bookingDate: when.trim() || null,
             numberOfPeople: people,
-            firstName: firstName.trim(),
-            lastName: lastName.trim() || "-",
-            phonePrefix,
-            phoneNumber: phoneNumber.trim(),
-            email: email.trim() || null,
+            ...person,
+            email: person.email ?? null,
             language,
             website,
           }),
@@ -308,21 +255,11 @@ export default function JetSkiRequestModal({ product: asked, onClose }: JetSkiRe
           <DialogTitle className="sr-only">{productName}</DialogTitle>
           <DialogDescription className="sr-only">{m?.subtitle}</DialogDescription>
           {status === "success" ? (
-            <div
-              role="status"
-              className="flex flex-1 flex-col items-center justify-center bg-cielo px-6 text-center"
-            >
-              <span className="mb-5 flex size-14 items-center justify-center rounded-full bg-cta text-cta-foreground dark:text-background">
-                <Check className="h-7 w-7" strokeWidth={3} aria-hidden="true" />
-              </span>
-              <h2 className="font-heading text-2xl font-semibold leading-tight tracking-tight text-balance sm:text-3xl">
-                {m?.successTitle}
-              </h2>
-              <p className="mt-3 max-w-md text-pretty">{m?.successText}</p>
+            <SentPanel title={m?.successTitle} text={m?.successText}>
               <PillButton onClick={onClose} className="mt-7">
                 {t.booking.close}
               </PillButton>
-            </div>
+            </SentPanel>
           ) : (
             <BookingFrame
               currentStep={step}
@@ -422,45 +359,8 @@ export default function JetSkiRequestModal({ product: asked, onClose }: JetSkiRe
                   />
                   <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:items-start md:gap-8">
                     <div>
-                      {/* Honeypot */}
-                      <div className="hidden" aria-hidden="true">
-                        <label htmlFor="js-website">Website</label>
-                        <input
-                          id="js-website"
-                          name="website"
-                          type="text"
-                          tabIndex={-1}
-                          autoComplete="off"
-                          value={website}
-                          onChange={e => setWebsite(e.target.value)}
-                        />
-                      </div>
-                      <ContactFields
-                        firstName={firstName}
-                        lastName={lastName}
-                        onFullNameChange={value => {
-                          const name = splitFullName(value);
-                          setFirstName(name.firstName);
-                          setLastName(name.lastName);
-                        }}
-                        phonePrefix={phonePrefix}
-                        setPhonePrefix={setPhonePrefix}
-                        phoneNumber={phoneNumber}
-                        setPhoneNumber={setPhoneNumber}
-                        email={email}
-                        setEmail={setEmail}
-                        showPrefixDropdown={showPrefixDropdown}
-                        setShowPrefixDropdown={setShowPrefixDropdown}
-                        prefixSearch={prefixSearch}
-                        setPrefixSearch={setPrefixSearch}
-                        prefixDropdownRef={prefixDropdownRef}
-                        filteredPrefixes={filterPhonePrefixes(PHONE_PREFIXES, prefixSearch)}
-                        selectedPrefixInfo={findPrefixByCode(phonePrefix)}
-                        showFieldError={showFieldError}
-                        getFieldError={getFieldError}
-                        handleBlur={handleBlur}
-                        t={t}
-                      />
+                      <Honeypot id="js-website" value={website} onChange={setWebsite} />
+                      <ContactFields {...contact.fields} />
                       {status === "error" && (
                         <p role="alert" className="mt-4 text-sm text-destructive">
                           {m?.errorText}

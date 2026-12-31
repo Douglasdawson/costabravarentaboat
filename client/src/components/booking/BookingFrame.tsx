@@ -4,6 +4,7 @@ import { floodWhatsApp } from "@/lib/clickEffects";
 import type { Translations } from "@/lib/translations";
 import { cn } from "@/lib/utils";
 import { SiWhatsapp } from "@/components/icons/BrandIcons";
+import { SendContent, type SendState } from "@/components/ui/click-effects";
 import { PillButton } from "@/components/ui/pill-button";
 import BookingProgressBar from "@/components/BookingProgressBar";
 import { FOCUS } from "@/components/booking/kit";
@@ -21,6 +22,12 @@ interface BookingFrameProps {
   nextLabel: string;
   onSend: () => void;
   busy: boolean;
+  /** Forms that are not sent by WhatsApp: their own last button, and the line next to it. */
+  send?: { label: string; sending: string; state: SendState; note?: string };
+  /** What the form is, for a screen reader. */
+  label?: string;
+  /** Inside a page instead of the window: it grows with the step and the page scrolls. */
+  inPage?: boolean;
   /** Notices between the progress and the step. */
   banner?: ReactNode;
   /** Running total over the buttons, below `lg`. */
@@ -33,6 +40,7 @@ interface BookingFrameProps {
 
 /** Inside of the request window, one layout for every screen: progress, the step, and the buttons. */
 export default function BookingFrame({
+  t,
   currentStep,
   stepLabels,
   lockedStep,
@@ -43,15 +51,18 @@ export default function BookingFrame({
   nextLabel,
   onSend,
   busy,
+  send,
+  label = t.a11y.bookingForm,
+  inPage,
   banner,
   summary,
   aside,
   children,
-  t,
 }: BookingFrameProps) {
   const totalSteps = stepLabels.length;
   const isLastStep = currentStep === totalSteps;
   const scrollRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const firstRender = useRef(true);
 
   // A new step starts at its top, with the focus on its title so a screen reader announces it.
@@ -62,6 +73,7 @@ export default function BookingFrame({
     }
     scrollRef.current?.scrollTo({ top: 0, behavior: "instant" });
     scrollRef.current?.querySelector("h2")?.focus({ preventScroll: true });
+    if (frameRef.current?.dataset.inPage) frameRef.current.scrollIntoView({ behavior: "instant" });
   }, [currentStep]);
 
   // Steps come in from the side they are on: next from the right, back from the left.
@@ -77,7 +89,13 @@ export default function BookingFrame({
   }, [busy]);
 
   return (
-    <div className="flex h-full min-h-0" role="form" aria-label={t.a11y.bookingForm}>
+    <div
+      ref={frameRef}
+      data-in-page={inPage || undefined}
+      className={cn("flex", inPage ? "scroll-mt-24" : "h-full min-h-0")}
+      role="form"
+      aria-label={label}
+    >
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex shrink-0 items-start gap-3 px-5 pb-1 pt-4 sm:px-8 sm:pt-6 bajo:!pt-2">
           <div className="min-w-0 flex-1 pt-1">
@@ -108,7 +126,11 @@ export default function BookingFrame({
 
         <div
           ref={scrollRef}
-          className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-5 pb-5 pt-3 sm:px-8 sm:pt-5 [@media(max-height:700px)]:pb-3 [@media(max-height:700px)]:pt-1 bajo:!pt-1"
+          className={cn(
+            "min-h-0 flex-1",
+            !inPage && "overflow-y-auto overflow-x-hidden overscroll-contain",
+            "px-5 pb-5 pt-3 sm:px-8 sm:pt-5 [@media(max-height:700px)]:pb-3 [@media(max-height:700px)]:pt-1 bajo:!pt-1"
+          )}
         >
           <div key={currentStep} className={cn("booking-step", backwards && "is-back")}>
             {children}
@@ -143,6 +165,24 @@ export default function BookingFrame({
               >
                 {nextLabel}
               </PillButton>
+            ) : send ? (
+              <>
+                {send.note && (
+                  <p className="hidden min-w-0 flex-1 text-[13px] leading-snug text-muted-foreground sm:block">
+                    {send.note}
+                  </p>
+                )}
+                <PillButton
+                  onClick={onSend}
+                  disabled={busy}
+                  className="min-w-0 flex-1 max-sm:max-w-none sm:ml-auto sm:min-w-[240px] sm:flex-none"
+                  content={
+                    <SendContent state={send.state} label={send.label} sending={send.sending} />
+                  }
+                >
+                  {send.label}
+                </PillButton>
+              </>
             ) : (
               <>
                 <p className="hidden min-w-0 flex-1 text-[13px] leading-snug text-muted-foreground sm:block">

@@ -7,6 +7,10 @@ import { FOCUS, boatsLabel, boatPhoto, scheduleLabel } from "@/components/bookin
 import { cn } from "@/lib/utils";
 
 interface SummaryAsideProps {
+  /** Default: the summary of a booking, with what every booking includes. */
+  title?: string;
+  lines?: string[];
+  note?: string;
   image: string;
   rows: Array<{ step: number; label: string; value: string }>;
   total: number | null;
@@ -18,19 +22,21 @@ interface SummaryAsideProps {
 
 /** From `lg`: what has been chosen so far and the running total, next to every step but the last (which has its own). */
 export function SummaryAside({
+  t,
+  title = t.reviewSummary?.title || "Resumen de tu reserva",
+  lines = [t.bookingTrust?.insuranceIncluded, t.bookingTrust?.replyTime].filter(
+    (line): line is string => !!line
+  ),
+  note = t.bookingWizard?.hints?.noOnlinePayment,
   image,
   rows,
   total,
   currentStep,
   lockedStep,
   onGoToStep,
-  t,
 }: SummaryAsideProps) {
   return (
-    <section
-      aria-label={t.reviewSummary?.title}
-      className="hidden w-[320px] shrink-0 flex-col bg-cielo p-3 lg:flex"
-    >
+    <section aria-label={title} className="hidden w-[320px] shrink-0 flex-col bg-cielo p-3 lg:flex">
       <img
         key={image}
         src={image}
@@ -40,9 +46,7 @@ export function SummaryAside({
         className="booking-step h-[190px] w-full rounded-[14px] object-cover [@media(max-height:760px)]:h-[130px]"
       />
       <div className="flex flex-1 flex-col px-3 pb-3 pt-5">
-        <h3 className="font-heading text-lg font-semibold tracking-[-0.01em]">
-          {t.reviewSummary?.title || "Resumen de tu reserva"}
-        </h3>
+        <h3 className="font-heading text-lg font-semibold tracking-[-0.01em]">{title}</h3>
         <dl className="mt-3">
           {rows
             .filter(r => r.value)
@@ -82,19 +86,15 @@ export function SummaryAside({
             </p>
           ) : (
             <ul className="space-y-2 text-sm">
-              {[t.bookingTrust?.insuranceIncluded, t.bookingTrust?.replyTime]
-                .filter(Boolean)
-                .map(line => (
-                  <li key={line} className="flex items-center gap-2">
-                    <CheckCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    {line}
-                  </li>
-                ))}
+              {lines.map(line => (
+                <li key={line} className="flex items-center gap-2">
+                  <CheckCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {line}
+                </li>
+              ))}
             </ul>
           )}
-          {t.bookingWizard?.hints?.noOnlinePayment && (
-            <p className="mt-3 text-[13px] leading-snug">{t.bookingWizard.hints.noOnlinePayment}</p>
-          )}
+          {note && <p className="mt-3 text-[13px] leading-snug">{note}</p>}
         </div>
       </div>
     </section>

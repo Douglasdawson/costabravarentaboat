@@ -1,13 +1,20 @@
-import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Upload, Camera } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { ChevronDown, Upload } from "lucide-react";
+import {
+  Dialog,
+  DialogDescription,
+  DialogOverlay,
+  DialogPortal,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { PillButton } from "@/components/ui/pill-button";
+import BookingFrame from "@/components/booking/BookingFrame";
+import { BookingWindow, SentPanel } from "@/components/booking/BookingWindow";
+import { FIELD, Field, TextField } from "@/components/booking/ContactFields";
+import { Honeypot, StepHeader, choice } from "@/components/booking/kit";
 import { useTranslations } from "@/lib/translations";
+import { cn } from "@/lib/utils";
 import type { Boat } from "@shared/schema";
 
 interface PhotoSubmissionFormProps {
@@ -16,76 +23,73 @@ interface PhotoSubmissionFormProps {
   onSuccess?: () => void;
 }
 
-export default function PhotoSubmissionForm({ open, onOpenChange, onSuccess }: PhotoSubmissionFormProps) {
+const MAX_BYTES = 10 * 1024 * 1024;
+
+/** A customer's photo for the gallery: first the photo, then who sends it. Same window as a boat request. */
+export default function PhotoSubmissionForm({
+  open,
+  onOpenChange,
+  onSuccess,
+}: PhotoSubmissionFormProps) {
+  const t = useTranslations();
+  const g = t.gallery;
+  const [step, setStep] = useState(1);
   const [customerName, setCustomerName] = useState("");
   const [caption, setCaption] = useState("");
   const [boatId, setBoatId] = useState("");
   const [tripDate, setTripDate] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [isUploading, setIsUploading] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [photoError, setPhotoError] = useState("");
+  const [nameMissing, setNameMissing] = useState(false);
   const [website, setWebsite] = useState("");
-  const { toast } = useToast();
-  const t = useTranslations();
 
-  const { data: boats = [] } = useQuery<Boat[]>({
-    queryKey: ["/api/boats"],
-  });
+  const { data: boats = [] } = useQuery<Boat[]>({ queryKey: ["/api/boats"] });
+
+  // It opens at the start; what was typed stays until it is sent.
+  useEffect(() => {
+    if (!open) return;
+    setStep(1);
+    setStatus("idle");
+    setPhotoError("");
+  }, [open]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!file.type.startsWith("image/")) return setPhotoError(g.onlyImages);
+    if (file.size > MAX_BYTES) return setPhotoError(g.tooBig);
 
-    if (!file.type.startsWith("image/")) {
-      toast({ variant: "destructive", title: "Solo se permiten imagenes" });
-      return;
-    }
-
-    if (file.size > 10 * 1024 * 1024) {
-      toast({ variant: "destructive", title: "La imagen no puede superar 10MB" });
-      return;
-    }
-
+    setPhotoError("");
     setIsUploading(true);
     try {
-      // Get upload URL
       const urlRes = await fetch("/api/gallery/upload-url", { method: "POST" });
-      if (!urlRes.ok) throw new Error("Error getting upload URL");
+      if (!urlRes.ok) throw new Error("no upload url");
       const { uploadURL } = await urlRes.json();
-
-      // Upload the image
       const uploadRes = await fetch(uploadURL, {
         method: "PUT",
         body: file,
         headers: { "Content-Type": file.type },
       });
-      if (!uploadRes.ok) throw new Error("Error uploading image");
-
-      // Extract the path from the upload URL
-      const url = new URL(uploadURL);
-      setImageUrl(url.pathname);
-      toast({ title: "Imagen subida correctamente" });
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Error desconocido";
-      toast({ variant: "destructive", title: "Error subiendo imagen", description: message });
+      if (!uploadRes.ok) throw new Error("upload failed");
+      setImageUrl(new URL(uploadURL).pathname);
+    } catch {
+      setPhotoError(g.uploadError);
     } finally {
       setIsUploading(false);
     }
   };
 
   const handleSubmit = async () => {
+    if (status === "submitting") return;
     if (!customerName.trim()) {
-      toast({ variant: "destructive", title: "El nombre es requerido" });
+      setNameMissing(true);
+      document.getElementById("photo-name")?.focus();
       return;
     }
-    if (!imageUrl) {
-      toast({ variant: "destructive", title: "Sube una foto primero" });
-      return;
-    }
-
-    setIsSubmitting(true);
+    setStatus("submitting");
     try {
-      const selectedBoat = boats.find((b) => b.id === boatId);
       const res = await fetch("/api/gallery/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -94,154 +98,162 @@ export default function PhotoSubmissionForm({ open, onOpenChange, onSuccess }: P
           imageUrl,
           caption: caption || null,
           customerName: customerName.trim(),
-          boatName: selectedBoat?.name || null,
+          boatName: boats.find(b => b.id === boatId)?.name || null,
           boatId: boatId || null,
           tripDate: tripDate || null,
         }),
       });
-
-      if (!res.ok) {
-        let errMessage = "Error al enviar la foto";
-        try {
-          const err = await res.json();
-          errMessage = err.message || errMessage;
-        } catch {
-          // Response was not valid JSON
-        }
-        throw new Error(errMessage);
-      }
-
-      toast({ title: "Foto enviada", description: "Sera revisada antes de publicarse." });
-      onOpenChange(false);
-      resetForm();
+      if (!res.ok) throw new Error("submit failed");
+      setStatus("success");
+      setCustomerName("");
+      setCaption("");
+      setBoatId("");
+      setTripDate("");
+      setImageUrl("");
       onSuccess?.();
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Error desconocido";
-      toast({ variant: "destructive", title: "Error", description: message });
-    } finally {
-      setIsSubmitting(false);
+    } catch {
+      setStatus("error");
     }
-  };
-
-  const resetForm = () => {
-    setCustomerName("");
-    setCaption("");
-    setBoatId("");
-    setTripDate("");
-    setImageUrl("");
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Camera className="w-5 h-5" />
-            {t.gallery?.submitTitle || "Comparte tu foto"}
-          </DialogTitle>
-        </DialogHeader>
-
-        <div className="space-y-4 py-2">
-          {/* Honeypot anti-bot field */}
-          <input
-            type="text"
-            name="website"
-            value={website}
-            onChange={(e) => setWebsite(e.target.value)}
-            style={{ position: 'absolute', left: '-9999px', opacity: 0, height: 0, width: 0 }}
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden="true"
-          />
-          {/* Image upload */}
-          <div className="space-y-2">
-            <Label>{t.gallery?.photo || "Foto"}</Label>
-            {imageUrl ? (
-              <div className="relative">
-                <img src={imageUrl} alt={caption || "Vista previa de la foto enviada por el cliente"} className="w-full h-48 object-cover rounded-lg" />
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="absolute top-2 right-2"
-                  onClick={() => setImageUrl("")}
-                >
-                  Cambiar
-                </Button>
-              </div>
-            ) : (
-              <label className="flex flex-col items-center justify-center h-32 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary transition-colors">
-                <Upload className="w-8 h-8 text-muted-foreground/60 mb-2" />
-                <span className="text-sm text-muted-foreground/60">
-                  {isUploading ? "Subiendo..." : "Haz clic para subir una imagen"}
-                </span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileChange}
-                  className="hidden"
-                  disabled={isUploading}
-                />
-              </label>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="photo-name">{t.gallery?.yourName || "Tu nombre"}</Label>
-            <Input
-              id="photo-name"
-              value={customerName}
-              onChange={(e) => setCustomerName(e.target.value)}
-              placeholder="Nombre y apellido"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="photo-caption">{t.gallery?.caption || "Descripcion (opcional)"}</Label>
-            <Textarea
-              id="photo-caption"
-              value={caption}
-              onChange={(e) => setCaption(e.target.value)}
-              placeholder="Cuenta tu experiencia..."
-              rows={2}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="photo-boat">{t.gallery?.boat || "Barco"}</Label>
-              <select
-                id="photo-boat"
-                value={boatId}
-                onChange={(e) => setBoatId(e.target.value)}
-                className="w-full p-2 border rounded-md text-sm"
-              >
-                <option value="">Seleccionar...</option>
-                {boats.filter(b => b.isActive).map((boat) => (
-                  <option key={boat.id} value={boat.id}>{boat.name}</option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="photo-date">{t.gallery?.tripDate || "Fecha"}</Label>
-              <Input
-                id="photo-date"
-                type="date"
-                value={tripDate}
-                onChange={(e) => setTripDate(e.target.value)}
-              />
-            </div>
-          </div>
-        </div>
-
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {t.common?.cancel || "Cancelar"}
-          </Button>
-          <Button onClick={handleSubmit} disabled={isSubmitting || isUploading}>
-            {isSubmitting ? "Enviando..." : (t.gallery?.submit || "Enviar foto")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
+      <DialogPortal>
+        <DialogOverlay />
+        <BookingWindow className="md:max-w-2xl lg:max-w-2xl">
+          <DialogTitle className="sr-only">{g.submitTitle}</DialogTitle>
+          <DialogDescription className="sr-only">{g.subtitle}</DialogDescription>
+          {status === "success" ? (
+            <SentPanel title={g.sent} text={g.sentText}>
+              <PillButton onClick={() => onOpenChange(false)} className="mt-7">
+                {t.booking.close}
+              </PillButton>
+            </SentPanel>
+          ) : (
+            <BookingFrame
+              label={g.submitTitle}
+              currentStep={step}
+              stepLabels={[g.photo, t.wizard.yourData]}
+              onGoToStep={setStep}
+              onNext={() => {
+                if (isUploading) return;
+                if (imageUrl) setStep(2);
+                else setPhotoError(p => p || g.photoRequired);
+              }}
+              onBack={() => setStep(1)}
+              onClose={() => onOpenChange(false)}
+              nextLabel={isUploading ? g.uploading : t.booking.next}
+              onSend={() => void handleSubmit()}
+              busy={status === "submitting"}
+              send={{
+                label: g.submit,
+                sending: g.sending,
+                state: status === "submitting" ? "sending" : status === "error" ? "error" : "idle",
+                note: g.sentText,
+              }}
+              t={t}
+            >
+              {step === 1 ? (
+                <div className="space-y-6">
+                  <StepHeader title={g.submitTitle} text={g.subtitle} />
+                  <label
+                    className={cn(
+                      choice(!!imageUrl),
+                      "relative flex min-h-[260px] cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden p-5 text-center has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-cta"
+                    )}
+                  >
+                    {imageUrl ? (
+                      <img
+                        src={imageUrl}
+                        alt=""
+                        className="h-[260px] w-full rounded-[calc(12px*var(--rs,1))] object-cover"
+                      />
+                    ) : (
+                      <Upload className="h-8 w-8" aria-hidden="true" />
+                    )}
+                    <span className="text-base font-semibold" aria-live="polite">
+                      {isUploading ? g.uploading : imageUrl ? g.changePhoto : g.choosePhoto}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileChange}
+                      className="sr-only"
+                      disabled={isUploading}
+                    />
+                  </label>
+                  {photoError && (
+                    <p role="alert" className="text-sm text-destructive">
+                      {photoError}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-5">
+                  <StepHeader title={t.wizard.yourData} text={g.submitTitle} />
+                  <Honeypot id="photo-website" value={website} onChange={setWebsite} />
+                  <div className="space-y-3.5">
+                    <TextField
+                      id="photo-name"
+                      label={g.yourName}
+                      error={nameMissing && !customerName.trim() && t.validation.addName}
+                      autoComplete="name"
+                      maxLength={100}
+                      value={customerName}
+                      onChange={e => setCustomerName(e.target.value)}
+                    />
+                    <TextField
+                      multiline
+                      id="photo-caption"
+                      label={g.caption}
+                      maxLength={500}
+                      value={caption}
+                      onChange={e => setCaption(e.target.value)}
+                    />
+                    <div className="grid gap-3.5 sm:grid-cols-2">
+                      <Field id="photo-boat" label={g.boat}>
+                        <div className="relative">
+                          <select
+                            id="photo-boat"
+                            value={boatId}
+                            onChange={e => setBoatId(e.target.value)}
+                            className={cn(FIELD, "appearance-none truncate pr-11")}
+                          >
+                            <option value="">{g.chooseBoat}</option>
+                            {boats
+                              .filter(b => b.isActive)
+                              .map(boat => (
+                                <option key={boat.id} value={boat.id}>
+                                  {boat.name}
+                                </option>
+                              ))}
+                          </select>
+                          <ChevronDown
+                            className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2"
+                            aria-hidden="true"
+                          />
+                        </div>
+                      </Field>
+                      <TextField
+                        id="photo-date"
+                        label={g.tripDate}
+                        type="date"
+                        value={tripDate}
+                        onChange={e => setTripDate(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  {status === "error" && (
+                    <p role="alert" className="text-sm text-destructive">
+                      {g.sendError}
+                    </p>
+                  )}
+                </div>
+              )}
+            </BookingFrame>
+          )}
+        </BookingWindow>
+      </DialogPortal>
     </Dialog>
   );
 }

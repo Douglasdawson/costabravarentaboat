@@ -3,11 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import type { Boat } from "@shared/schema";
 import { isJetSkiProduct } from "@shared/jetskiProducts";
 import { isPubliclyListed } from "@shared/boatData";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Check } from "lucide-react";
 import { PillButton } from "@/components/ui/pill-button";
 import {
   CtaSheet,
@@ -19,6 +14,12 @@ import {
   Sheet,
   splitSentences,
 } from "@/components/page";
+import BookingFrame from "@/components/booking/BookingFrame";
+import { SentPanel } from "@/components/booking/BookingWindow";
+import { TextField } from "@/components/booking/ContactFields";
+import SummaryCard from "@/components/booking/SummaryCard";
+import { Choices, StepHeader } from "@/components/booking/kit";
+import { isValidEmail } from "@/utils/booking-validation";
 import { SEO } from "@/components/SEO";
 import { useToast } from "@/hooks/use-toast";
 import { trackGiftCardPurchase } from "@/utils/analytics";
@@ -35,6 +36,10 @@ import { generateFAQSchema } from "@/utils/seo-schemas";
 const AMOUNTS = [50, 100, 150, 200, 300];
 
 export default function GiftCardsPage() {
+  const [step, setStep] = useState(1);
+  /** Steps left with something missing: from then on their errors show. */
+  const [checked, setChecked] = useState(0);
+  const [failed, setFailed] = useState(false);
   const [selectedAmount, setSelectedAmount] = useState<number | null>(null);
   const [customAmount, setCustomAmount] = useState("");
   const [purchaserName, setPurchaserName] = useState("");
@@ -94,43 +99,35 @@ export default function GiftCardsPage() {
 
   const effectiveAmount = selectedAmount === -1 ? Number(customAmount) : selectedAmount;
 
-  const handlePurchase = async () => {
-    if (!effectiveAmount || effectiveAmount < 10) {
-      toast({
-        variant: "destructive",
-        title: t.giftCards?.selectAmount || "Selecciona un importe",
-      });
-      return;
-    }
-    if (!purchaserName.trim()) {
-      toast({
-        variant: "destructive",
-        title: t.giftCards?.yourNameRequired || "Tu nombre es requerido",
-      });
-      return;
-    }
-    if (!purchaserEmail.trim()) {
-      toast({
-        variant: "destructive",
-        title: t.giftCards?.yourEmailRequired || "Tu email es requerido",
-      });
-      return;
-    }
-    if (!recipientName.trim()) {
-      toast({
-        variant: "destructive",
-        title: t.giftCards?.recipientNameRequired || "Nombre del destinatario requerido",
-      });
-      return;
-    }
-    if (!recipientEmail.trim()) {
-      toast({
-        variant: "destructive",
-        title: t.giftCards?.recipientEmailRequired || "Email del destinatario requerido",
-      });
-      return;
-    }
+  // Same limits as the server (server/routes/giftcards.ts).
+  const amountOk = !!effectiveAmount && effectiveAmount >= 10 && effectiveAmount <= 1000;
+  const need = (value: string, missing: string) => (value.trim() ? "" : missing);
+  const needEmail = (value: string, missing: string) =>
+    need(value, missing) || (isValidEmail(value) ? "" : t.validation.invalidEmail);
+  const g = t.giftCards;
+  const errors: Array<Record<string, string>> = [
+    { amount: amountOk ? "" : (g?.selectAmount ?? "") },
+    {
+      "gc-to-name": need(recipientName, g?.recipientNameRequired ?? ""),
+      "gc-to-email": needEmail(recipientEmail, g?.recipientEmailRequired ?? ""),
+    },
+    {
+      "gc-name": need(purchaserName, g?.yourNameRequired ?? ""),
+      "gc-email": needEmail(purchaserEmail, g?.yourEmailRequired ?? ""),
+    },
+  ];
+  const errorOf = (id: string) => (checked >= step ? errors[step - 1][id] : "");
+  const stepOk = () => {
+    const wrong = Object.keys(errors[step - 1]).find(id => errors[step - 1][id]);
+    if (!wrong) return true;
+    setChecked(step);
+    document.getElementById(wrong === "amount" ? "gc-custom" : wrong)?.focus();
+    return false;
+  };
 
+  const handlePurchase = async () => {
+    if (isSubmitting || !effectiveAmount || !stepOk()) return;
+    setFailed(false);
     setIsSubmitting(true);
     try {
       const res = await fetch("/api/gift-cards/purchase", {
@@ -155,8 +152,8 @@ export default function GiftCardsPage() {
       setGiftCardCode(data.code);
       setPurchaseComplete(true);
       trackGiftCardPurchase(effectiveAmount, true);
-      toast({ title: t.giftCards?.purchaseSuccess || "Tarjeta regalo creada" });
     } catch (error: unknown) {
+      setFailed(true);
       trackGiftCardPurchase(effectiveAmount, false);
       const message = error instanceof Error ? error.message : "Error desconocido";
       toast({ variant: "destructive", title: "Error", description: message });
@@ -182,51 +179,42 @@ export default function GiftCardsPage() {
       >
         <>
           <div className="py-16 sm:py-20 bg-background">
-            <div className="max-w-md mx-auto px-4">
-              <div className="rounded-[20px] bg-panel p-8 text-center">
-                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-success/10 text-success">
-                  <Check className="h-6 w-6" aria-hidden="true" />
-                </div>
-                <h2 className="text-h2 font-heading font-semibold tracking-tight text-foreground mb-2">
-                  {t.giftCards?.purchaseSuccess || "Tarjeta regalo creada"}
-                </h2>
-                <p className="text-muted-foreground leading-relaxed mb-4">
-                  {t.giftCards?.purchaseSuccessDesc ||
-                    "Se enviara por email una vez confirmado el pago."}
+            <div className="mx-auto max-w-2xl px-4">
+              <SentPanel
+                title={g?.purchaseSuccess}
+                text={g?.purchaseSuccessDesc}
+                className="rounded-[20px] py-14"
+              >
+                <p className="mt-6 text-sm">{g?.code}</p>
+                <p className="mt-1 font-mono text-2xl font-semibold tracking-wider">
+                  {giftCardCode}
                 </p>
-                <div className="mb-4 rounded-xl bg-background p-4">
-                  <p className="text-sm text-muted-foreground/60 mb-1">
-                    {t.giftCards?.code || "Codigo"}
-                  </p>
-                  <p className="text-2xl font-mono font-semibold tracking-wider">{giftCardCode}</p>
-                </div>
-                <p className="text-sm text-muted-foreground/60 mb-6">
-                  {t.giftCards?.forRecipient || "Para"}: {recipientName}
+                <p className="mt-2 text-sm">
+                  {g?.forRecipient}: {recipientName}
                 </p>
-                <div className="flex gap-3 justify-center">
-                  <Button
-                    variant="outline"
-                    onClick={() => (window.location.href = localizedPath("home"))}
-                  >
-                    {t.giftCards?.backHome || "Volver al inicio"}
-                  </Button>
-                  <Button
-                    onClick={() => {
-                      setPurchaseComplete(false);
-                      setSelectedAmount(null);
-                      setCustomAmount("");
-                      setPurchaserName("");
-                      setPurchaserEmail("");
-                      setRecipientName("");
-                      setRecipientEmail("");
-                      setPersonalMessage("");
-                      setGiftCardCode("");
-                    }}
-                  >
-                    {t.giftCards?.buyAnother || "Comprar otra"}
-                  </Button>
-                </div>
-              </div>
+                <PillButton href={localizedPath("home")} className="mt-7">
+                  {g?.backHome}
+                </PillButton>
+                <button
+                  type="button"
+                  className="mt-3 min-h-11 text-sm font-medium underline underline-offset-4"
+                  onClick={() => {
+                    setPurchaseComplete(false);
+                    setStep(1);
+                    setChecked(0);
+                    setSelectedAmount(null);
+                    setCustomAmount("");
+                    setPurchaserName("");
+                    setPurchaserEmail("");
+                    setRecipientName("");
+                    setRecipientEmail("");
+                    setPersonalMessage("");
+                    setGiftCardCode("");
+                  }}
+                >
+                  {g?.buyAnother}
+                </button>
+              </SentPanel>
             </div>
           </div>
         </>
@@ -315,142 +303,139 @@ export default function GiftCardsPage() {
 
         {/* FORM */}
         <Sheet id="importe" tone="muted" next="background" className="!scroll-mt-16">
-          <div className="container mx-auto max-w-2xl px-4">
-            {/* Amount Selection */}
-            <div className="mb-6 rounded-[20px] bg-panel p-6 sm:p-8">
-              <h3 className="mb-4 font-heading text-lg font-semibold tracking-tight">
-                {t.giftCards?.selectAmount || "Selecciona el importe"}
-              </h3>
-              <div className="mb-4 grid grid-cols-3 gap-3 sm:grid-cols-5">
-                {AMOUNTS.map(amount => (
-                  <Button
-                    key={amount}
-                    variant={selectedAmount === amount ? "default" : "outline"}
-                    className="h-16 rounded-xl text-lg font-semibold tabular-nums"
-                    onClick={() => {
-                      setSelectedAmount(amount);
-                      setCustomAmount("");
-                    }}
-                  >
-                    {amount}€
-                  </Button>
-                ))}
-              </div>
-              <div className="flex items-center gap-3">
-                <Button
-                  variant={selectedAmount === -1 ? "default" : "outline"}
-                  className="whitespace-nowrap rounded-full"
-                  onClick={() => setSelectedAmount(-1)}
-                >
-                  {t.giftCards?.customAmount || "Otro importe"}
-                </Button>
-                {selectedAmount === -1 && (
-                  <Input
-                    type="number"
-                    min={10}
-                    max={1000}
-                    value={customAmount}
-                    onChange={e => setCustomAmount(e.target.value)}
-                    placeholder="€"
-                    className="w-32"
-                  />
+          <div className="container mx-auto max-w-3xl px-4">
+            <div className="rounded-[20px] bg-panel">
+              <BookingFrame
+                inPage
+                label={g?.title}
+                currentStep={step}
+                stepLabels={[g?.selectAmount ?? "", g?.recipientInfo ?? "", g?.details ?? ""]}
+                onGoToStep={setStep}
+                onNext={() => stepOk() && setStep(step + 1)}
+                onBack={() => setStep(step - 1)}
+                nextLabel={t.booking.next}
+                onSend={() => void handlePurchase()}
+                busy={isSubmitting}
+                send={{
+                  label: g?.buy ?? "",
+                  sending: g?.processing ?? "",
+                  state: isSubmitting ? "sending" : failed ? "error" : "idle",
+                  note: g?.validOneYear,
+                }}
+                t={t}
+              >
+                {step === 1 && (
+                  <div className="space-y-6">
+                    <StepHeader
+                      title={g?.selectAmount}
+                      text={`${g?.validOneYear}. ${g?.allBoats}.`}
+                    />
+                    <Choices
+                      legend={g?.selectAmount ?? ""}
+                      hideLegend
+                      name="gc-amount"
+                      options={[
+                        ...AMOUNTS.map(a => ({ value: a, label: `${a}€` })),
+                        { value: -1, label: g?.customAmount ?? "" },
+                      ]}
+                      value={selectedAmount}
+                      onChange={setSelectedAmount}
+                      className="grid-cols-2 sm:grid-cols-3"
+                    />
+                    {selectedAmount === -1 ? (
+                      <TextField
+                        id="gc-custom"
+                        label={`${g?.customAmount} (10-1000 €)`}
+                        error={errorOf("amount")}
+                        type="number"
+                        inputMode="numeric"
+                        min={10}
+                        max={1000}
+                        value={customAmount}
+                        onChange={e => setCustomAmount(e.target.value)}
+                        className="max-w-[220px]"
+                      />
+                    ) : (
+                      errorOf("amount") && (
+                        <p role="alert" className="text-sm text-destructive">
+                          {errorOf("amount")}
+                        </p>
+                      )
+                    )}
+                  </div>
                 )}
-              </div>
-            </div>
-
-            {/* Purchaser & Recipient Info */}
-            <div className="mb-6 rounded-[20px] bg-panel p-6 sm:p-8">
-              <h3 className="mb-4 font-heading text-lg font-semibold tracking-tight">
-                {t.giftCards?.details || "Datos de compra"}
-              </h3>
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label>{t.giftCards?.yourName || "Tu nombre"}</Label>
-                    <Input
-                      value={purchaserName}
-                      onChange={e => setPurchaserName(e.target.value)}
-                      placeholder="Nombre y apellido"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>{t.giftCards?.yourEmail || "Tu email"}</Label>
-                    <Input
-                      type="email"
-                      value={purchaserEmail}
-                      onChange={e => setPurchaserEmail(e.target.value)}
-                      placeholder="tu@email.com"
-                    />
-                  </div>
-                </div>
-
-                <div className="border-t pt-4">
-                  <p className="mb-3 text-sm font-medium text-muted-foreground">
-                    {t.giftCards?.recipientInfo || "Datos del destinatario"}
-                  </p>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div className="space-y-2">
-                      <Label>{t.giftCards?.recipientName || "Nombre del destinatario"}</Label>
-                      <Input
+                {step === 2 && (
+                  <div className="space-y-5">
+                    <StepHeader title={g?.recipientInfo} />
+                    <div className="grid gap-3.5 sm:grid-cols-2">
+                      <TextField
+                        id="gc-to-name"
+                        label={g?.recipientName}
+                        error={errorOf("gc-to-name")}
+                        maxLength={100}
+                        autoComplete="off"
                         value={recipientName}
                         onChange={e => setRecipientName(e.target.value)}
-                        placeholder="Nombre y apellido"
                       />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>{t.giftCards?.recipientEmail || "Email del destinatario"}</Label>
-                      <Input
+                      <TextField
+                        id="gc-to-email"
+                        label={g?.recipientEmail}
+                        error={errorOf("gc-to-email")}
                         type="email"
+                        autoComplete="off"
                         value={recipientEmail}
                         onChange={e => setRecipientEmail(e.target.value)}
-                        placeholder="destinatario@email.com"
+                      />
+                    </div>
+                    <TextField
+                      multiline
+                      id="gc-message"
+                      label={g?.message}
+                      maxLength={500}
+                      value={personalMessage}
+                      onChange={e => setPersonalMessage(e.target.value)}
+                      placeholder={g?.messagePlaceholder}
+                    />
+                  </div>
+                )}
+                {step === 3 && (
+                  <div className="space-y-5 md:space-y-6">
+                    <StepHeader title={g?.details} />
+                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:items-start md:gap-8">
+                      <div className="space-y-3.5">
+                        <TextField
+                          id="gc-name"
+                          label={g?.yourName}
+                          error={errorOf("gc-name")}
+                          maxLength={100}
+                          autoComplete="name"
+                          value={purchaserName}
+                          onChange={e => setPurchaserName(e.target.value)}
+                        />
+                        <TextField
+                          id="gc-email"
+                          label={g?.yourEmail}
+                          error={errorOf("gc-email")}
+                          type="email"
+                          autoComplete="email"
+                          value={purchaserEmail}
+                          onChange={e => setPurchaserEmail(e.target.value)}
+                        />
+                      </div>
+                      <SummaryCard
+                        title={g?.title}
+                        rows={[
+                          { label: g?.forRecipient ?? "", value: recipientName },
+                          { label: g?.recipientEmail ?? "", value: recipientEmail },
+                          { label: g?.total ?? "", value: `${effectiveAmount}€` },
+                        ]}
+                        onEdit={() => setStep(1)}
+                        t={t}
                       />
                     </div>
                   </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label>{t.giftCards?.message || "Mensaje personal (opcional)"}</Label>
-                  <Textarea
-                    value={personalMessage}
-                    onChange={e => setPersonalMessage(e.target.value)}
-                    placeholder={
-                      t.giftCards?.messagePlaceholder ||
-                      "Escribe un mensaje para el destinatario..."
-                    }
-                    rows={3}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Summary & Purchase */}
-            <div className="rounded-[20px] bg-panel p-6 sm:p-8">
-              <div className="mb-4 flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-muted-foreground">{t.giftCards?.total || "Total"}</p>
-                  <p className="font-heading text-3xl font-semibold tabular-nums">
-                    {effectiveAmount ? `${effectiveAmount}€` : "---"}
-                  </p>
-                </div>
-                <div className="text-right text-sm text-muted-foreground">
-                  <p className="font-medium text-foreground">
-                    {t.giftCards?.validOneYear || "Valida 1 ano"}
-                  </p>
-                  <p className="text-xs">
-                    {t.giftCards?.allBoats || "Valida para todos los barcos"}
-                  </p>
-                </div>
-              </div>
-              <Button
-                className="h-12 w-full rounded-full text-base"
-                onClick={handlePurchase}
-                disabled={isSubmitting || !effectiveAmount || effectiveAmount < 10}
-              >
-                {isSubmitting
-                  ? t.giftCards?.processing || "Procesando..."
-                  : t.giftCards?.buy || "Solicitar tarjeta regalo"}
-              </Button>
+                )}
+              </BookingFrame>
             </div>
           </div>
         </Sheet>

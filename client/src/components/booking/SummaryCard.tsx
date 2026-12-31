@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils";
 import { FOCUS } from "@/components/booking/kit";
 
 interface SummaryCardProps {
+  /** Default: the summary of a booking. */
+  title?: string;
   rows: Array<{ label: string; value: string }>;
   onEdit: () => void;
   children?: ReactNode;
@@ -12,16 +14,17 @@ interface SummaryCardProps {
 }
 
 /** What is being requested, in the last step of every request form. */
-export default function SummaryCard({ rows, onEdit, children, t }: SummaryCardProps) {
+export default function SummaryCard({
+  t,
+  title = t.reviewSummary?.title || "Resumen de tu reserva",
+  rows,
+  onEdit,
+  children,
+}: SummaryCardProps) {
   return (
-    <section
-      aria-label={t.reviewSummary?.title || "Resumen de tu reserva"}
-      className="rounded-[20px] bg-muted p-5"
-    >
+    <section aria-label={title} className="rounded-[20px] bg-muted p-5">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3">
-        <h3 className="font-heading text-lg font-semibold text-foreground">
-          {t.reviewSummary?.title || "Resumen de tu reserva"}
-        </h3>
+        <h3 className="font-heading text-lg font-semibold text-foreground">{title}</h3>
         <button
           type="button"
           onClick={onEdit}
@@ -40,7 +43,9 @@ export default function SummaryCard({ rows, onEdit, children, t }: SummaryCardPr
             key={label}
             className="flex items-baseline justify-between gap-4 border-b border-foreground/10 py-2.5 text-sm"
           >
-            <span className="shrink-0 text-muted-foreground first-letter:uppercase">{label}</span>
+            <span className="max-w-[60%] shrink-0 text-muted-foreground first-letter:uppercase">
+              {label}
+            </span>
             <span className="min-w-0 text-right font-semibold text-foreground">{value}</span>
           </li>
         ))}

@@ -4,7 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll } from "motion/react";
 import {} from "lucide-react";
 import { PillButton } from "@/components/ui/pill-button";
-import { FaqList, H2, PageShell, PILL_SECONDARY, Rise, Sheet } from "@/components/page";
+import { TextField } from "@/components/booking/ContactFields";
+import {
+  FaqList,
+  H2,
+  PANEL_ON_NAVY,
+  PageShell,
+  PILL_SECONDARY,
+  Rise,
+  Sheet,
+} from "@/components/page";
 import { SiInstagram, SiWhatsapp } from "@/components/icons/BrandIcons";
 import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/hooks/use-language";
@@ -24,14 +33,6 @@ const OG_IMAGE = "/images/mejores-calas-costa-brava-mingolla-brava-rent-a-boat.w
 
 const CTA_CLASS =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-cta px-8 text-base font-semibold text-cta-foreground btn-elevated transition-colors hover:bg-cta/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60";
-// Same pill as CTA_CLASS, inverted for the navy form section (bg-cta would vanish into it).
-const FORM_CTA_CLASS = CTA_CLASS.replace("bg-cta", "bg-[hsl(38_95%_62%)]")
-  .replace("text-cta-foreground", "text-cta")
-  .replace("hover:bg-cta/90", "hover:bg-[hsl(38_95%_56%)]")
-  .replace("focus-visible:ring-cta", "focus-visible:ring-white");
-const INPUT_CLASS =
-  "w-full rounded-lg border border-border bg-background px-3 py-3 text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring";
-
 type Status = "idle" | "submitting" | "success" | "error";
 
 /**
@@ -381,7 +382,7 @@ export default function AdiosPedroPage() {
                     href={INSTAGRAM_URL}
                     target="_blank"
                     rel="noopener"
-                    className={`${PILL_SECONDARY} w-full whitespace-nowrap sm:w-auto`}
+                    className={`${PILL_SECONDARY} w-full whitespace-nowrap text-foreground sm:w-auto`}
                   >
                     <SiInstagram className="h-4 w-4" aria-hidden="true" />
                     {s.follow}
@@ -396,7 +397,11 @@ export default function AdiosPedroPage() {
                 <p className="mt-2 text-white/80 text-pretty">{s.form.subtitle}</p>
               </div>
 
-              <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              <form
+                onSubmit={handleSubmit}
+                noValidate
+                className={cn(PANEL_ON_NAVY, "space-y-4 p-6 sm:p-8")}
+              >
                 {/* Honeypot: hidden from people, bots fill it */}
                 <div className="hidden" aria-hidden="true">
                   <label htmlFor="ap-website">Website</label>
@@ -411,148 +416,98 @@ export default function AdiosPedroPage() {
                   />
                 </div>
 
-                <div>
-                  <label htmlFor="ap-name" className="sr-only">
-                    {s.form.name}
-                  </label>
-                  <input
-                    id="ap-name"
-                    className={`${INPUT_CLASS} ${fieldErrors.name ? "border-destructive focus:border-destructive focus:ring-destructive" : ""}`}
-                    value={firstName}
-                    onChange={e => {
-                      setFirstName(e.target.value);
-                      if (fieldErrors.name) setFieldErrors(f => ({ ...f, name: false }));
-                    }}
-                    placeholder={s.form.name}
-                    autoComplete="given-name"
-                    aria-invalid={!!fieldErrors.name}
-                    aria-describedby={fieldErrors.name ? "ap-name-error" : undefined}
-                  />
-                  {fieldErrors.name && (
-                    <p id="ap-name-error" className="mt-1 text-sm text-red-300">
-                      {s.form.errName}
-                    </p>
-                  )}
-                </div>
+                <TextField
+                  id="ap-name"
+                  label={s.form.name}
+                  error={fieldErrors.name && s.form.errName}
+                  autoComplete="given-name"
+                  value={firstName}
+                  onChange={e => {
+                    setFirstName(e.target.value);
+                    if (fieldErrors.name) setFieldErrors(f => ({ ...f, name: false }));
+                  }}
+                />
+                <TextField
+                  id="ap-email"
+                  label={s.form.email}
+                  error={fieldErrors.email && s.form.errEmail}
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={e => {
+                    setEmail(e.target.value);
+                    if (fieldErrors.email) setFieldErrors(f => ({ ...f, email: false }));
+                  }}
+                />
+                <TextField
+                  id="ap-phone"
+                  label={s.form.phone}
+                  error={fieldErrors.phone && s.form.errPhone}
+                  type="tel"
+                  inputMode="tel"
+                  required
+                  autoComplete="tel-national"
+                  value={phone}
+                  onChange={e => {
+                    setPhone(e.target.value);
+                    if (fieldErrors.phone) setFieldErrors(f => ({ ...f, phone: false }));
+                  }}
+                />
+                <TextField
+                  id="ap-ig"
+                  label={s.form.instagram}
+                  error={fieldErrors.instagram && s.form.errInstagram}
+                  required
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  value={instagram}
+                  onChange={e => {
+                    setInstagram(e.target.value);
+                    if (fieldErrors.instagram) setFieldErrors(f => ({ ...f, instagram: false }));
+                  }}
+                />
 
-                <div>
-                  <label htmlFor="ap-email" className="sr-only">
-                    {s.form.email}
-                  </label>
-                  <input
-                    id="ap-email"
-                    className={`${INPUT_CLASS} ${fieldErrors.email ? "border-destructive focus:border-destructive focus:ring-destructive" : ""}`}
-                    type="email"
-                    inputMode="email"
-                    value={email}
-                    onChange={e => {
-                      setEmail(e.target.value);
-                      if (fieldErrors.email) setFieldErrors(f => ({ ...f, email: false }));
-                    }}
-                    placeholder={s.form.email}
-                    autoComplete="email"
-                    aria-invalid={!!fieldErrors.email}
-                    aria-describedby={fieldErrors.email ? "ap-email-error" : undefined}
-                  />
-                  {fieldErrors.email && (
-                    <p id="ap-email-error" className="mt-1 text-sm text-red-300">
-                      {s.form.errEmail}
-                    </p>
-                  )}
-                </div>
-
-                <div className="space-y-4">
-                  <div>
-                    <label htmlFor="ap-phone" className="sr-only">
-                      {s.form.phone}
-                    </label>
-                    <input
-                      id="ap-phone"
-                      className={`${INPUT_CLASS} ${fieldErrors.phone ? "border-destructive focus:border-destructive focus:ring-destructive" : ""}`}
-                      type="tel"
-                      inputMode="tel"
-                      required
-                      value={phone}
-                      onChange={e => {
-                        setPhone(e.target.value);
-                        if (fieldErrors.phone) setFieldErrors(f => ({ ...f, phone: false }));
-                      }}
-                      placeholder={s.form.phone}
-                      autoComplete="tel-national"
-                      aria-invalid={!!fieldErrors.phone}
-                      aria-describedby={fieldErrors.phone ? "ap-phone-error" : undefined}
-                    />
-                    {fieldErrors.phone && (
-                      <p id="ap-phone-error" className="mt-1 text-sm text-red-300">
-                        {s.form.errPhone}
-                      </p>
-                    )}
-                  </div>
-                  <div>
-                    <label htmlFor="ap-ig" className="sr-only">
-                      {s.form.instagram}
-                    </label>
-                    <input
-                      id="ap-ig"
-                      className={`${INPUT_CLASS} ${fieldErrors.instagram ? "border-destructive focus:border-destructive focus:ring-destructive" : ""}`}
-                      required
-                      value={instagram}
-                      onChange={e => {
-                        setInstagram(e.target.value);
-                        if (fieldErrors.instagram)
-                          setFieldErrors(f => ({ ...f, instagram: false }));
-                      }}
-                      placeholder={s.form.instagram}
-                      autoComplete="off"
-                      autoCapitalize="none"
-                      autoCorrect="off"
-                      spellCheck={false}
-                      aria-invalid={!!fieldErrors.instagram}
-                      aria-describedby={fieldErrors.instagram ? "ap-ig-error" : undefined}
-                    />
-                    {fieldErrors.instagram && (
-                      <p id="ap-ig-error" className="mt-1 text-sm text-red-300">
-                        {s.form.errInstagram}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <label className="flex cursor-pointer items-start gap-3 text-sm text-white/80">
+                <label className="flex cursor-pointer items-start gap-3 text-sm text-muted-foreground">
                   <input
                     type="checkbox"
                     checked={marketing}
                     onChange={e => setMarketing(e.target.checked)}
-                    className="mt-0.5 h-5 w-5 shrink-0 rounded border-border accent-[hsl(38_95%_62%)] [color-scheme:light]"
+                    className="mt-0.5 h-5 w-5 shrink-0 rounded border-border accent-[hsl(var(--cta))]"
                   />
                   <span className="text-pretty">{s.form.marketing}</span>
                 </label>
 
                 {status === "error" && (
-                  <p role="alert" className="text-sm text-red-300">
+                  <p role="alert" className="text-sm text-destructive">
                     {s.form.errGeneric}
                   </p>
                 )}
 
-                <button
+                <PillButton
                   type="submit"
                   disabled={status === "submitting"}
-                  className={`${FORM_CTA_CLASS} w-full`}
+                  className="sm:w-full"
+                  content={
+                    <SendContent
+                      state={
+                        status === "submitting" ? "sending" : status === "error" ? "error" : "idle"
+                      }
+                      label={s.form.submit}
+                      sending={s.form.submitting}
+                    />
+                  }
                 >
-                  <SendContent
-                    state={
-                      status === "submitting" ? "sending" : status === "error" ? "error" : "idle"
-                    }
-                    label={s.form.submit}
-                    sending={s.form.submitting}
-                  />
-                </button>
+                  {s.form.submit}
+                </PillButton>
 
-                <p className="text-xs leading-relaxed text-white/70 text-pretty">
+                <p className="text-xs leading-relaxed text-muted-foreground text-pretty">
                   {s.form.privacy}{" "}
                   <a
                     href={localizedPath("privacyPolicy")}
-                    className="underline underline-offset-2 hover:text-white"
+                    className="underline underline-offset-2 hover:text-foreground"
                   >
                     {s.form.privacyLink}
                   </a>

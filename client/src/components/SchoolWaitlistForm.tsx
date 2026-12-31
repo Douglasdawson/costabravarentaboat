@@ -1,7 +1,8 @@
 import { SendContent } from "@/components/ui/click-effects";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { Check } from "lucide-react";
 import { SiWhatsapp } from "@/components/icons/BrandIcons";
+import { Optional, TextField } from "@/components/booking/ContactFields";
 import { PillButton } from "@/components/ui/pill-button";
 import { getAttribution } from "@/utils/attribution";
 import type { SchoolHubCopy } from "@shared/escolaNauticaHub";
@@ -11,11 +12,6 @@ type Status = "idle" | "submitting" | "success" | "error";
 type FieldName = "name" | "email" | "phone" | "consent";
 
 const WHATSAPP_URL = "https://wa.me/34611500372";
-
-const INPUT =
-  "block min-h-11 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring aria-[invalid=true]:border-destructive";
-const LABEL = "mb-1.5 block text-sm font-medium text-foreground";
-const ERROR_TEXT = "mt-1.5 text-sm text-destructive";
 
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -149,7 +145,9 @@ export function SchoolWaitlistForm({
   if (status === "success") {
     return (
       <div role="status" className="py-4 text-center sm:py-8" data-testid="school-waitlist-success">
-        <CheckCircle2 className="mx-auto mb-4 h-10 w-10 text-success" aria-hidden="true" />
+        <span className="mx-auto mb-5 flex size-14 items-center justify-center rounded-full bg-cta text-cta-foreground dark:text-background">
+          <Check className="h-7 w-7" strokeWidth={3} aria-hidden="true" />
+        </span>
         <h3
           ref={successRef}
           tabIndex={-1}
@@ -185,7 +183,7 @@ export function SchoolWaitlistForm({
     );
   }
 
-  const describe = (field: FieldName) => (errors[field] ? `school-${field}-error` : undefined);
+  const optional = copy.optional.replace(/[()]/g, ""); // the label adds its own
 
   return (
     <form
@@ -207,89 +205,57 @@ export function SchoolWaitlistForm({
         />
       </div>
 
-      <div>
-        <label htmlFor="school-name" className={LABEL}>
-          {copy.name}
-        </label>
-        <input
-          id="school-name"
-          type="text"
-          autoComplete="name"
-          maxLength={120}
-          value={name}
-          onChange={e => setName(e.target.value)}
-          aria-invalid={errors.name ? true : undefined}
-          aria-describedby={describe("name")}
-          className={INPUT}
-        />
-        {errors.name && (
-          <p id="school-name-error" className={ERROR_TEXT}>
-            {errors.name}
-          </p>
-        )}
-      </div>
-
-      <div>
-        <label htmlFor="school-email" className={LABEL}>
-          {copy.email}
-        </label>
-        <input
-          id="school-email"
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          maxLength={254}
-          value={email}
-          onChange={e => setEmail(e.target.value)}
-          aria-invalid={errors.email ? true : undefined}
-          aria-describedby={describe("email")}
-          className={INPUT}
-        />
-        {errors.email && (
-          <p id="school-email-error" className={ERROR_TEXT}>
-            {errors.email}
-          </p>
-        )}
-      </div>
-
+      <TextField
+        id="school-name"
+        label={copy.name}
+        error={errors.name}
+        type="text"
+        autoComplete="name"
+        maxLength={120}
+        value={name}
+        onChange={e => setName(e.target.value)}
+      />
+      <TextField
+        id="school-email"
+        label={copy.email}
+        error={errors.email}
+        type="email"
+        inputMode="email"
+        autoComplete="email"
+        maxLength={254}
+        value={email}
+        onChange={e => setEmail(e.target.value)}
+      />
       <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="school-phone" className={LABEL}>
-            {copy.phone} <span className="font-normal text-muted-foreground">{copy.optional}</span>
-          </label>
-          <input
-            id="school-phone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            maxLength={30}
-            value={phone}
-            onChange={e => setPhone(e.target.value)}
-            aria-invalid={errors.phone ? true : undefined}
-            aria-describedby={describe("phone")}
-            className={INPUT}
-          />
-          {errors.phone && (
-            <p id="school-phone-error" className={ERROR_TEXT}>
-              {errors.phone}
-            </p>
-          )}
-        </div>
-        <div>
-          <label htmlFor="school-ref" className={LABEL}>
-            {copy.ref} <span className="font-normal text-muted-foreground">{copy.optional}</span>
-          </label>
-          <input
-            id="school-ref"
-            type="text"
-            autoComplete="off"
-            autoCapitalize="characters"
-            maxLength={20}
-            value={ref}
-            onChange={e => setRef(e.target.value)}
-            className={INPUT}
-          />
-        </div>
+        <TextField
+          id="school-phone"
+          label={
+            <>
+              {copy.phone} <Optional>{optional}</Optional>
+            </>
+          }
+          error={errors.phone}
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          maxLength={30}
+          value={phone}
+          onChange={e => setPhone(e.target.value)}
+        />
+        <TextField
+          id="school-ref"
+          label={
+            <>
+              {copy.ref} <Optional>{optional}</Optional>
+            </>
+          }
+          type="text"
+          autoComplete="off"
+          autoCapitalize="characters"
+          maxLength={20}
+          value={ref}
+          onChange={e => setRef(e.target.value)}
+        />
       </div>
 
       <div>
@@ -303,7 +269,7 @@ export function SchoolWaitlistForm({
             checked={consent}
             onChange={e => setConsent(e.target.checked)}
             aria-invalid={errors.consent ? true : undefined}
-            aria-describedby={describe("consent")}
+            aria-describedby={errors.consent ? "error-school-consent" : undefined}
             className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[hsl(var(--cta))]"
           />
           <span>
@@ -319,7 +285,7 @@ export function SchoolWaitlistForm({
           </span>
         </label>
         {errors.consent && (
-          <p id="school-consent-error" className={ERROR_TEXT}>
+          <p id="error-school-consent" className="mt-1.5 text-sm text-destructive">
             {errors.consent}
           </p>
         )}

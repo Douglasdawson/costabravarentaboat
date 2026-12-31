@@ -886,6 +886,18 @@ export interface Translations {
     boat: string;
     tripDate: string;
     submit: string;
+    choosePhoto: string;
+    changePhoto: string;
+    uploading: string;
+    onlyImages: string;
+    tooBig: string;
+    uploadError: string;
+    photoRequired: string;
+    chooseBoat: string;
+    sending: string;
+    sent: string;
+    sentText: string;
+    sendError: string;
   };
 
   // Routes

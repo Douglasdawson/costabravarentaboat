@@ -1,8 +1,12 @@
-import { SendContent } from "@/components/ui/click-effects";
 import { useState } from "react";
-import { CheckCircle2 } from "lucide-react";
 import { PillButton } from "@/components/ui/pill-button";
-import { FaqSheet, H2, PageHero, PageShell, Rise, Sheet } from "@/components/page";
+import BookingFrame from "@/components/booking/BookingFrame";
+import { SentPanel } from "@/components/booking/BookingWindow";
+import ContactFields, { TextField } from "@/components/booking/ContactFields";
+import SummaryCard from "@/components/booking/SummaryCard";
+import { Choices, Honeypot, StepHeader } from "@/components/booking/kit";
+import { useContactFields } from "@/hooks/useContactFields";
+import { FaqSheet, PageHero, PageShell, Rise, Sheet } from "@/components/page";
 import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/hooks/use-language";
 import { useTranslations } from "@/lib/translations";
@@ -15,11 +19,6 @@ import {
 } from "@/utils/seo-config";
 import { generateBreadcrumbSchema, generateFAQSchema } from "@/utils/seo-schemas";
 import { MobileStickyBar } from "@/components/MobileStickyBar";
-import {
-  PHONE_PREFIXES,
-  flagEmojiToIso2,
-  getDefaultPhonePrefixForLanguage,
-} from "@/utils/phone-prefixes";
 
 const HERO_IMAGE = "/images/sesion/atardecer-barco-castillo-blanes.webp";
 
@@ -68,17 +67,14 @@ export default function SharedSailingPage() {
     generateFAQSchema(faqItems),
   ];
 
-  const [name, setName] = useState("");
-  const [phonePrefix, setPhonePrefix] = useState(getDefaultPhonePrefixForLanguage(language));
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [email, setEmail] = useState("");
+  const [step, setStep] = useState(1);
+  const contact = useContactFields("shared");
   const [people, setPeople] = useState(1);
   const [when, setWhen] = useState(s.form.whenFlexible);
   const [pilot, setPilot] = useState<"yes" | "maybe" | "no">("maybe");
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState(""); // honeypot
   const [status, setStatus] = useState<SubmitStatus>("idle");
-  const [fieldErrors, setFieldErrors] = useState<{ name?: boolean; phone?: boolean }>({});
 
   const pilotLabel: Record<typeof pilot, string> = {
     yes: s.form.pilotYes,
@@ -86,29 +82,8 @@ export default function SharedSailingPage() {
     no: s.form.pilotNo,
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (status === "submitting") return;
-
-    const errors = {
-      name: !name.trim(),
-      phone: !phoneNumber.trim(),
-    };
-    if (errors.name || errors.phone) {
-      setFieldErrors(errors);
-      // Scroll to (and focus) the first field with an error.
-      const firstErrorId = errors.name ? "ss-name" : "ss-phone";
-      const el = document.getElementById(firstErrorId);
-      el?.scrollIntoView({ behavior: "smooth", block: "center" });
-      el?.focus({ preventScroll: true });
-      return;
-    }
-    setFieldErrors({});
-
-    // Split "Nombre Apellido" so the CRM keeps first/last separate.
-    const parts = name.trim().split(/\s+/);
-    const firstName = parts[0];
-    const lastName = parts.length > 1 ? parts.slice(1).join(" ") : "-";
+  const handleSubmit = async () => {
+    if (status === "submitting" || !contact.check()) return;
 
     setStatus("submitting");
     try {
@@ -121,11 +96,7 @@ export default function SharedSailingPage() {
           bookingDate: when || "Flexible",
           duration: "flexible",
           numberOfPeople: people,
-          firstName,
-          lastName,
-          phonePrefix,
-          phoneNumber: phoneNumber.trim(),
-          email: email.trim() || undefined,
+          ...contact.person,
           source: "salida-compartida",
           language,
           ...getAttribution(),
@@ -141,9 +112,6 @@ export default function SharedSailingPage() {
       setStatus("error");
     }
   };
-
-  const inputClass =
-    "w-full rounded-lg border border-border bg-background px-3 py-3 text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring";
 
   return (
     <PageShell
@@ -204,226 +172,109 @@ export default function SharedSailingPage() {
         tone="muted"
         next="background"
         className="scroll-mt-20"
-        containerClassName="max-w-xl"
+        containerClassName="max-w-3xl"
       >
         <Rise>
           {status === "success" ? (
-            <div role="status" className="rounded-[20px] bg-panel p-8 text-center">
-              <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-[hsl(var(--ring))]" />
-              <h2 className={`${H2} mb-2`}>{s.form.successTitle}</h2>
-              <p className="text-muted-foreground">{s.form.successText}</p>
-            </div>
+            <SentPanel
+              title={s.form.successTitle}
+              text={s.form.successText}
+              className="rounded-[20px] py-14"
+            />
           ) : (
-            <>
-              <div className="mb-7 text-center">
-                <h2 className={H2}>{s.form.title}</h2>
-                <p className="mt-2 text-muted-foreground">{s.form.subtitle}</p>
-              </div>
-
-              <form
-                onSubmit={handleSubmit}
-                className="space-y-4 rounded-[20px] bg-panel p-6 sm:p-8"
-                noValidate
+            <div className="rounded-[20px] bg-panel">
+              <BookingFrame
+                inPage
+                label={s.form.title}
+                currentStep={step}
+                stepLabels={[
+                  t.bookingWizard?.steps?.whenWhoShort ?? t.booking.date,
+                  t.wizard.yourData,
+                ]}
+                onGoToStep={setStep}
+                onNext={() => setStep(2)}
+                onBack={() => setStep(1)}
+                nextLabel={t.booking.next}
+                onSend={() => void handleSubmit()}
+                busy={status === "submitting"}
+                send={{
+                  label: s.form.submit,
+                  sending: s.form.submitting,
+                  state:
+                    status === "submitting" ? "sending" : status === "error" ? "error" : "idle",
+                  note: s.form.reassurance,
+                }}
+                t={t}
               >
-                {/* Honeypot — hidden from real users */}
-                <div className="hidden" aria-hidden="true">
-                  <label htmlFor="website">Website</label>
-                  <input
-                    id="website"
-                    name="website"
-                    type="text"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    value={website}
-                    onChange={e => setWebsite(e.target.value)}
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="ss-name" className="sr-only">
-                    {s.form.name}
-                  </label>
-                  <input
-                    id="ss-name"
-                    className={`${inputClass} ${fieldErrors.name ? "border-destructive focus:border-destructive focus:ring-destructive" : ""}`}
-                    value={name}
-                    onChange={e => {
-                      setName(e.target.value);
-                      if (fieldErrors.name) setFieldErrors(f => ({ ...f, name: false }));
-                    }}
-                    placeholder={s.form.namePlaceholder}
-                    autoComplete="name"
-                    aria-invalid={!!fieldErrors.name}
-                    aria-describedby={fieldErrors.name ? "ss-name-error" : undefined}
-                  />
-                  {fieldErrors.name && (
-                    <p id="ss-name-error" className="mt-1 text-sm text-destructive">
-                      {t.validation.addName}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label htmlFor="ss-phone" className="sr-only">
-                    {s.form.phone}
-                  </label>
-                  <div className="flex gap-2">
-                    <select
-                      aria-label={s.form.phone}
-                      className="w-24 flex-shrink-0 rounded-lg border border-border bg-background px-2 py-3 text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring"
-                      value={phonePrefix}
-                      onChange={e => setPhonePrefix(e.target.value)}
-                    >
-                      {PHONE_PREFIXES.map(p => (
-                        <option key={`${p.code}-${p.country}`} value={p.code}>
-                          {p.code} {flagEmojiToIso2(p.flag)}
-                        </option>
-                      ))}
-                    </select>
-                    <input
-                      id="ss-phone"
-                      className={`${inputClass} ${fieldErrors.phone ? "border-destructive focus:border-destructive focus:ring-destructive" : ""}`}
-                      type="tel"
-                      inputMode="tel"
-                      value={phoneNumber}
-                      onChange={e => {
-                        setPhoneNumber(e.target.value);
-                        if (fieldErrors.phone) setFieldErrors(f => ({ ...f, phone: false }));
-                      }}
-                      placeholder={s.form.phone}
-                      autoComplete="tel-national"
-                      aria-invalid={!!fieldErrors.phone}
-                      aria-describedby={fieldErrors.phone ? "ss-phone-error" : undefined}
-                    />
-                  </div>
-                  {fieldErrors.phone && (
-                    <p id="ss-phone-error" className="mt-1 text-sm text-destructive">
-                      {t.validation.addPhone}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label htmlFor="ss-email" className="sr-only">
-                    {s.form.email}
-                  </label>
-                  <input
-                    id="ss-email"
-                    className={inputClass}
-                    type="email"
-                    value={email}
-                    onChange={e => setEmail(e.target.value)}
-                    placeholder={`${s.form.email} (${s.form.emailHint})`}
-                    autoComplete="email"
-                  />
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="ss-people"
-                      className="mb-1 block text-sm font-medium text-muted-foreground"
-                    >
-                      {s.form.people}
-                    </label>
-                    <select
-                      id="ss-people"
-                      className={inputClass}
+                {step === 1 ? (
+                  <div className="space-y-6">
+                    <StepHeader title={s.form.title} text={s.form.subtitle} />
+                    <Choices
+                      pills
+                      legend={s.form.people}
+                      name="ss-people"
+                      options={[1, 2, 3, 4, 5].map(n => ({ value: n, label: String(n) }))}
                       value={people}
-                      onChange={e => setPeople(Number(e.target.value))}
-                    >
-                      {[1, 2, 3, 4, 5].map(n => (
-                        <option key={n} value={n}>
-                          {n}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="ss-when"
-                      className="mb-1 block text-sm font-medium text-muted-foreground"
-                    >
-                      {s.form.when}
-                    </label>
-                    <select
-                      id="ss-when"
-                      className={inputClass}
-                      value={when}
-                      onChange={e => setWhen(e.target.value)}
-                    >
-                      {s.form.whenOptions.map(opt => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="ss-pilot"
-                    className="mb-1 block text-sm font-medium text-muted-foreground"
-                  >
-                    {s.form.pilot}
-                  </label>
-                  <select
-                    id="ss-pilot"
-                    className={inputClass}
-                    value={pilot}
-                    onChange={e => setPilot(e.target.value as typeof pilot)}
-                  >
-                    <option value="yes">{s.form.pilotYes}</option>
-                    <option value="maybe">{s.form.pilotMaybe}</option>
-                    <option value="no">{s.form.pilotNo}</option>
-                  </select>
-                  <p className="mt-1 text-xs text-muted-foreground">{s.form.pilotHint}</p>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="ss-message"
-                    className="mb-1 block text-sm font-medium text-muted-foreground"
-                  >
-                    {s.form.message}
-                  </label>
-                  <textarea
-                    id="ss-message"
-                    className={`${inputClass} min-h-[88px]`}
-                    value={message}
-                    onChange={e => setMessage(e.target.value)}
-                    placeholder={s.form.messagePlaceholder}
-                  />
-                </div>
-
-                {status === "error" && (
-                  <p role="alert" className="text-sm text-destructive">
-                    {s.form.errorText}
-                  </p>
-                )}
-
-                <PillButton
-                  tone="dark"
-                  type="submit"
-                  disabled={status === "submitting"}
-                  className="sm:w-full"
-                  content={
-                    <SendContent
-                      state={
-                        status === "submitting" ? "sending" : status === "error" ? "error" : "idle"
-                      }
-                      label={s.form.submit}
-                      sending={s.form.submitting}
+                      onChange={setPeople}
                     />
-                  }
-                >
-                  {status === "submitting" ? s.form.submitting : s.form.submit}
-                </PillButton>
-
-                <p className="text-center text-xs text-muted-foreground">{s.form.reassurance}</p>
-              </form>
-            </>
+                    <Choices
+                      pills
+                      legend={s.form.when}
+                      name="ss-when"
+                      options={s.form.whenOptions.map(o => ({ value: o, label: o }))}
+                      value={when}
+                      onChange={setWhen}
+                    />
+                    <Choices
+                      legend={s.form.pilot}
+                      hint={s.form.pilotHint}
+                      name="ss-pilot"
+                      options={(["yes", "maybe", "no"] as const).map(v => ({
+                        value: v,
+                        label: pilotLabel[v],
+                      }))}
+                      value={pilot}
+                      onChange={setPilot}
+                    />
+                  </div>
+                ) : (
+                  <div className="space-y-5 md:space-y-6">
+                    <StepHeader title={t.wizard.yourData} text={s.form.title} />
+                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:items-start md:gap-8">
+                      <div>
+                        <Honeypot id="ss-website" value={website} onChange={setWebsite} />
+                        <ContactFields {...contact.fields} emailHint={null} />
+                      </div>
+                      <div className="space-y-5">
+                        <SummaryCard
+                          title={s.navLabel}
+                          rows={[
+                            { label: s.form.people, value: String(people) },
+                            { label: s.form.when, value: when },
+                            { label: s.form.pilot, value: pilotLabel[pilot] },
+                          ]}
+                          onEdit={() => setStep(1)}
+                          t={t}
+                        />
+                        <TextField
+                          multiline
+                          id="ss-message"
+                          label={s.form.message}
+                          value={message}
+                          onChange={e => setMessage(e.target.value)}
+                          placeholder={s.form.messagePlaceholder}
+                        />
+                      </div>
+                    </div>
+                    {status === "error" && (
+                      <p role="alert" className="text-sm text-destructive">
+                        {s.form.errorText}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </BookingFrame>
+            </div>
           )}
         </Rise>
       </Sheet>
