@@ -35,7 +35,8 @@ export const BUSINESS_LEGAL_NAME = "DAMAR COSTA BRAVA S.L.";
 export const BUSINESS_VAT_ID = "ESB22566327";
 export const BUSINESS_TAX_ID = "B22566327";
 // LSSI art. 10.1.b. Source: BORME-A-2025-128-17 (Girona, 08/07/2025), acto 307183.
-export const BUSINESS_MERCANTILE_REGISTRY = "Registro Mercantil de Girona, hoja GI-77080, inscripción 1.ª";
+export const BUSINESS_MERCANTILE_REGISTRY =
+  "Registro Mercantil de Girona, hoja GI-77080, inscripción 1.ª";
 
 // Postal address — single source of truth. MUST match the Google Business
 // Profile exactly (Name/Address/Phone consistency for local SEO). The street
@@ -113,8 +114,28 @@ export const GOOGLE_REVIEW_URL = `https://search.google.com/local/writereview?pl
 // Place ID via the official Maps URL API, so it never depends on a share
 // token. Every UI surface that shows the rating/review count links here.
 export const GBP_PROFILE_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  BUSINESS_DISPLAY_NAME,
+  BUSINESS_DISPLAY_NAME
 )}&query_place_id=${BUSINESS_PLACE_ID}`;
+
+// Portals other than Google where the business has reviews (footer). No free API,
+// so the figures are typed BY HAND from each page: open `url`, copy rating and
+// count, update the date. Google is never here: it is live in /api/business-stats.
+// Display only: never in JSON-LD (aggregateRating is Google's alone).
+// Last checked: 2027-01-01.
+export const REVIEW_PORTALS = {
+  tripadvisor: {
+    name: "Tripadvisor",
+    rating: 4.2,
+    count: 10,
+    url: "https://www.tripadvisor.com/Attraction_Review-g580331-d19938921-Reviews-Costa_Brava_Rent_a_Boat-Blanes_Costa_Brava_Province_of_Girona_Catalonia.html",
+  },
+  bravissima: {
+    name: "Bravissima",
+    rating: 5,
+    count: 196,
+    url: "https://bravissima.cat/es/i/4884-costa-brava-rent-a-boat-jet-ski-blanes/",
+  },
+} as const;
 
 // Política de cancelación canónica (texto único para toda la flota desde
 // 2026-05-26 — ver CLAUDE.md "Hechos canonicos"). Cualquier surface nueva

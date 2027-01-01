@@ -1,28 +1,12 @@
 import React, { memo, useRef, useState, useEffect, useMemo, useCallback } from "react";
 import { Star, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "@/lib/translations";
 import { useLanguage } from "@/hooks/use-language";
+import { useBusinessStats } from "@/hooks/useBusinessStats";
+import { Sheet, type Tone } from "@/components/page";
 import { motion, useReducedMotion } from "motion/react";
 import { trackReviewCarouselScroll } from "@/utils/analytics";
 import { GBP_PROFILE_URL } from "@shared/businessProfile";
-
-interface GoogleReview {
-  rating: number;
-  text: string;
-  author: string;
-  publishTime: string | null;
-  relativeTime?: string | null;
-}
-
-interface BusinessStatsResponse {
-  rating: number;
-  userRatingCount: number;
-  displayName: string | null;
-  recentReviews: GoogleReview[];
-  lastSyncedAt: string | null;
-  isFallback: boolean;
-}
 
 interface NormalizedReview {
   id: string;
@@ -85,7 +69,7 @@ const ReviewCard = memo(function ReviewCard({
   const dateLabel = reviewDateLabel(review, locale);
   return (
     <figure className="flex w-[260px] flex-shrink-0 snap-start flex-col rounded-2xl border border-border bg-background p-5 sm:w-[300px]">
-      <div className="mb-3 flex gap-0.5" role="img" aria-label={`${review.rating} de 5 estrellas`}>
+      <div className="mb-3 flex gap-0.5" role="img" aria-label={`${review.rating}/5`}>
         {Array.from({ length: 5 }).map((_, i) => (
           <Star
             key={i}
@@ -103,7 +87,9 @@ const ReviewCard = memo(function ReviewCard({
         {review.text}
       </blockquote>
       <figcaption className="mt-4 border-t border-border pt-3">
-        <p className="text-[length:calc(13px_-_var(--fs-cut))] font-medium text-foreground">{review.name}</p>
+        <p className="text-[length:calc(13px_-_var(--fs-cut))] font-medium text-foreground">
+          {review.name}
+        </p>
         {dateLabel && <p className="text-xs text-muted-foreground">{dateLabel}</p>}
       </figcaption>
     </figure>
@@ -111,11 +97,12 @@ const ReviewCard = memo(function ReviewCard({
 });
 
 interface ReviewsSectionProps {
+  tone?: Tone;
   /** Colour of the band that follows, so the rounded bottom corners reveal it. */
-  wrapperClassName?: string;
+  next?: Tone;
 }
 
-function ReviewsSection({ wrapperClassName = "bg-muted/40" }: ReviewsSectionProps) {
+function ReviewsSection({ tone = "background", next = "muted" }: ReviewsSectionProps) {
   const t = useTranslations();
   const { language, localizedPath } = useLanguage();
   const reduce = useReducedMotion();
@@ -127,9 +114,7 @@ function ReviewsSection({ wrapperClassName = "bg-muted/40" }: ReviewsSectionProp
 
   // Live reviews + rating from Google Business Profile (synced via Places API).
   // Endpoint cached server-side: 1h browser, 6h CDN.
-  const { data: businessStats } = useQuery<BusinessStatsResponse>({
-    queryKey: ["/api/business-stats"],
-  });
+  const { data: businessStats, isPlaceholderData } = useBusinessStats();
 
   // Map Google Places reviews to display shape. Preserve API order (Google
   // ranks by relevance/recency); skip empty bodies.
@@ -146,18 +131,6 @@ function ReviewsSection({ wrapperClassName = "bg-muted/40" }: ReviewsSectionProp
         relativeTime: r.relativeTime ?? null,
       }));
   }, [businessStats]);
-
-  // Use real Google rating (e.g. 4.8) — falls back to computed avg if missing.
-  const averageRating = useMemo(() => {
-    if (typeof businessStats?.rating === "number") {
-      return businessStats.rating.toFixed(1);
-    }
-    if (displayReviews.length === 0) return "0.0";
-    const sum = displayReviews.reduce((acc, r) => acc + r.rating, 0);
-    return (sum / displayReviews.length).toFixed(1);
-  }, [businessStats, displayReviews]);
-
-  const totalReviewCount = businessStats?.userRatingCount ?? displayReviews.length;
 
   // Scroll state tracking: batched reads in rAF to avoid forced reflow
   const scrollRafRef = useRef(0);
@@ -192,7 +165,9 @@ function ReviewsSection({ wrapperClassName = "bg-muted/40" }: ReviewsSectionProp
     trackReviewCarouselScroll(direction);
   }, []);
 
-  if (displayReviews.length === 0) return null;
+  // Hold the space while the reviews load; no reviews, no section.
+  if (isPlaceholderData) return <div className="below-fold min-h-[640px]" aria-hidden="true" />;
+  if (!businessStats || displayReviews.length === 0) return null;
 
   const featured = displayReviews[0];
   const hasMore = displayReviews.length > 1;
@@ -201,116 +176,123 @@ function ReviewsSection({ wrapperClassName = "bg-muted/40" }: ReviewsSectionProp
     "flex h-11 w-11 items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta enabled:[@media(hover:hover)]:hover:bg-muted disabled:opacity-35 motion-reduce:transition-none";
 
   return (
-    <div className={wrapperClassName}>
-      <section id="reviews" className="below-fold rounded-b-2xl squircle-b bg-card py-16 sm:py-24">
-        <motion.div
-          className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8"
-          initial={reduce ? false : { y: 24 }}
-          whileInView={{ y: 0 }}
-          viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+    <Sheet
+      tone={tone}
+      next={next}
+      id="reviews"
+      aria-labelledby="reviews-title"
+      className="below-fold"
+    >
+      <motion.div
+        className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8"
+        initial={reduce ? false : { y: 24 }}
+        whileInView={{ y: 0 }}
+        viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <h2
+          id="reviews-title"
+          className="mb-8 text-center font-heading text-2xl font-semibold tracking-tight text-foreground text-balance sm:mb-10 sm:text-3xl"
         >
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-10">
-            {/* The proof: real Google rating and count */}
-            <div className="flex flex-col justify-between gap-8 rounded-2xl bg-cta p-7 text-primary-foreground dark:text-background sm:p-9">
-              <div>
-                <p className="font-heading text-6xl font-semibold leading-none tracking-tight sm:text-7xl">
-                  {averageRating}
-                </p>
-                <div className="mt-4 flex gap-1" aria-hidden="true">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} className="h-5 w-5 fill-amber-400 text-amber-400" />
-                  ))}
-                </div>
+          {t.reviews.boatReviewsTitle}
+        </h2>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-10">
+          {/* The proof: real Google rating and count */}
+          <div className="flex flex-col justify-between gap-8 rounded-2xl bg-cta p-7 text-primary-foreground dark:text-background sm:p-9">
+            <div>
+              <p className="font-heading text-6xl font-semibold leading-none tracking-tight sm:text-7xl">
+                {businessStats.rating.toLocaleString(language, {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                })}
+              </p>
+              <div className="mt-4 flex gap-1" aria-hidden="true">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star key={i} className="h-5 w-5 fill-amber-400 text-amber-400" />
+                ))}
               </div>
-              <a
-                href={GBP_PROFILE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex min-h-11 w-full items-center justify-between gap-4 rounded-full bg-background px-6 py-3.5 text-sm font-medium text-foreground transition-colors hover:bg-background/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background focus-visible:ring-offset-2 focus-visible:ring-offset-cta motion-reduce:transition-none sm:w-auto sm:self-start"
-              >
-                {totalReviewCount} {t.reviews.opinions} {t.reviews.googleReviews ?? ""}
-                <ArrowRight
-                  className="h-4 w-4 arrow-stretch"
-                  aria-hidden="true"
-                />
-              </a>
             </div>
-
-            {/* The story: the featured review, in clean heading type */}
-            <figure className="flex flex-col justify-center py-2 lg:px-4">
-              <blockquote
-                cite={REVIEW_URL}
-                className="line-clamp-6 font-heading text-xl font-medium leading-snug tracking-tight text-foreground text-pretty sm:text-2xl lg:text-[length:calc(1.75rem_-_var(--fs-cut))]"
-              >
-                {featured.text}
-              </blockquote>
-              <figcaption className="mt-6 text-sm text-muted-foreground">
-                <span className="font-medium text-foreground">{featured.name}</span>
-                {featuredDateLabel && (
-                  <>
-                    <span className="mx-1.5" aria-hidden="true">
-                      ·
-                    </span>
-                    <span>{featuredDateLabel}</span>
-                  </>
-                )}
-              </figcaption>
-            </figure>
+            <a
+              href={GBP_PROFILE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex min-h-11 w-full items-center justify-between gap-4 rounded-full bg-background px-6 py-3.5 text-sm font-medium text-foreground transition-colors hover:bg-background/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background focus-visible:ring-offset-2 focus-visible:ring-offset-cta motion-reduce:transition-none sm:w-auto sm:self-start"
+            >
+              {businessStats.userRatingCount} {t.reviews.opinions} {t.reviews.googleReviews ?? ""}
+              <ArrowRight className="h-4 w-4 arrow-stretch" aria-hidden="true" />
+            </a>
           </div>
 
-          {/* Carousel */}
-          <div className="mt-12 sm:mt-14">
-            <div className="mb-5 flex items-center justify-between gap-4">
-              <a
-                href={localizedPath("testimonials")}
-                className="group inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-foreground transition-colors hover:text-cta"
-              >
-                {t.reviews.viewAll}
-                <ArrowRight
-                  className="h-4 w-4 arrow-stretch"
-                  aria-hidden="true"
-                />
-              </a>
-              {hasMore && (
-                <div className="hidden gap-2 md:flex">
-                  <button
-                    type="button"
-                    onClick={() => scrollByCards("left")}
-                    disabled={!canScrollLeft}
-                    aria-label={t.a11y.reviewPrev}
-                    className={arrowClass}
-                  >
-                    <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollByCards("right")}
-                    disabled={!canScrollRight}
-                    aria-label={t.a11y.reviewNext}
-                    className={arrowClass}
-                  >
-                    <ChevronRight className="h-5 w-5" aria-hidden="true" />
-                  </button>
-                </div>
+          {/* The story: the featured review, in clean heading type */}
+          <figure className="flex flex-col justify-center py-2 lg:px-4">
+            <blockquote
+              cite={REVIEW_URL}
+              className="line-clamp-6 font-heading text-xl font-medium leading-snug tracking-tight text-foreground text-pretty sm:text-2xl lg:text-[length:calc(1.75rem_-_var(--fs-cut))]"
+            >
+              {featured.text}
+            </blockquote>
+            <figcaption className="mt-6 text-sm text-muted-foreground">
+              <span className="font-medium text-foreground">{featured.name}</span>
+              {featuredDateLabel && (
+                <>
+                  <span className="mx-1.5" aria-hidden="true">
+                    ·
+                  </span>
+                  <span>{featuredDateLabel}</span>
+                </>
               )}
-            </div>
+            </figcaption>
+          </figure>
+        </div>
+
+        {/* Carousel */}
+        <div className="mt-12 sm:mt-14">
+          <div className="mb-5 flex items-center justify-between gap-4">
+            <a
+              href={localizedPath("testimonials")}
+              className="group inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-foreground transition-colors hover:text-cta"
+            >
+              {t.reviews.viewAll}
+              <ArrowRight className="h-4 w-4 arrow-stretch" aria-hidden="true" />
+            </a>
             {hasMore && (
-              <div
-                ref={scrollRef}
-                tabIndex={0}
-                className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8"
-                style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-              >
-                {displayReviews.slice(1).map(review => (
-                  <ReviewCard key={review.id} review={review} locale={locale} />
-                ))}
+              <div className="hidden gap-2 md:flex">
+                <button
+                  type="button"
+                  onClick={() => scrollByCards("left")}
+                  disabled={!canScrollLeft}
+                  aria-label={t.a11y.reviewPrev}
+                  className={arrowClass}
+                >
+                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollByCards("right")}
+                  disabled={!canScrollRight}
+                  aria-label={t.a11y.reviewNext}
+                  className={arrowClass}
+                >
+                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                </button>
               </div>
             )}
           </div>
-        </motion.div>
-      </section>
-    </div>
+          {hasMore && (
+            <div
+              ref={scrollRef}
+              tabIndex={0}
+              className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8"
+              style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+            >
+              {displayReviews.slice(1).map(review => (
+                <ReviewCard key={review.id} review={review} locale={locale} />
+              ))}
+            </div>
+          )}
+        </div>
+      </motion.div>
+    </Sheet>
   );
 }
 

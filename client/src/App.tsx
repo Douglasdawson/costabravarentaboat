@@ -101,6 +101,7 @@ const WhatsAppFloatingButton = lazy(() => import("./components/WhatsAppFloatingB
 const CookieBanner = lazy(() => import("./components/CookieBanner"));
 const ReturnVisitorBanner = lazy(() => import("./components/ReturnVisitorBanner").then(m => ({ default: m.ReturnVisitorBanner })));
 
+const ReviewsSection = lazy(() => import("@/components/ReviewsSection"));
 const HomePageSEO = lazy(() => import("@/components/HomePageSEO"));
 
 // SPA Virtual Pageview Tracking
@@ -190,6 +191,9 @@ function HomePage() {
         </Suspense>
         <Suspense fallback={null}>
           <LifetimeStatsSection />
+        </Suspense>
+        <Suspense fallback={null}>
+          <ReviewsSection tone="muted" next="navy" />
         </Suspense>
         <Suspense fallback={<div className="min-h-[400px] below-fold" />}>
           <TitulinSection />

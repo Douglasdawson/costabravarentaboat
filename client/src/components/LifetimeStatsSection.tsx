@@ -1,20 +1,16 @@
-import { Star } from "lucide-react";
 import { Sheet } from "@/components/page";
 import { useTranslations } from "@/lib/translations";
 import { useLanguage } from "@/hooks/use-language";
 import { useLifetimeStats } from "@/hooks/useLifetimeStats";
-import { useBusinessStats } from "@/hooks/useBusinessStats";
-import { GBP_PROFILE_URL } from "@shared/businessProfile";
 
 /**
- * Home, the one trust band (v2): the real CRM figures, still, and the Google rating under
- * them. The count-up and the hero's trust strip are gone: one place says it, quietly.
+ * Home, the one trust band (v2): the real CRM figures, still. The Google rating and
+ * the reviews live in ReviewsSection, right below. The count-up and the hero's trust strip are gone: one place says it, quietly.
  */
 export default function LifetimeStatsSection() {
   const t = useTranslations();
   const { language } = useLanguage();
   const { data, isLoading } = useLifetimeStats();
-  const { data: businessStats } = useBusinessStats();
 
   // Never invent numbers: no CRM data, no section.
   if (!isLoading && !data?.available) return null;
@@ -34,7 +30,7 @@ export default function LifetimeStatsSection() {
   return (
     <Sheet
       tone="background"
-      next="navy"
+      next="muted"
       pad="md"
       id="stats"
       aria-labelledby="stats-title"
@@ -65,24 +61,8 @@ export default function LifetimeStatsSection() {
         ))}
       </ul>
 
-      {/* The only rating on the home: Google's, linked to the profile (never a typed figure). */}
-      {businessStats && (
-        <p className="mt-8 text-center sm:mt-10">
-          <a
-            href={GBP_PROFILE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 text-base font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2"
-          >
-            <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
-            {businessStats.rating.toFixed(1)}/5 · {businessStats.userRatingCount}+{" "}
-            {t.hero.reviewsLabel}
-          </a>
-        </p>
-      )}
-
       {/* Provenance, as a quiet footnote under the figures. */}
-      <p className="mx-auto mt-2 max-w-xl px-2 text-center text-sm text-muted-foreground text-balance">
+      <p className="mx-auto mt-8 max-w-xl px-2 text-center text-sm text-muted-foreground text-balance">
         {copy.subtitle}
       </p>
     </Sheet>

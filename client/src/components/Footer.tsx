@@ -4,12 +4,25 @@ import { motion, useReducedMotion, type Variants } from "motion/react";
 import { eraCopy, isLicenseFreeEraActive } from "@shared/constants";
 import { Phone, Mail, MapPin, Clock, Lock, ArrowUpRight } from "lucide-react";
 import LogoCostaBravaFooter from "@/components/icons/LogoCostaBravaFooter";
-import { SiWhatsapp, SiInstagram, SiFacebook, SiTiktok } from "@/components/icons/BrandIcons";
+import {
+  BravissimaIcon,
+  SiFacebook,
+  SiGoogle,
+  SiInstagram,
+  SiTiktok,
+  SiTripadvisor,
+  SiWhatsapp,
+} from "@/components/icons/BrandIcons";
 import { useTranslations } from "@/lib/translations";
 import { NewsletterLegalNote } from "@/components/NewsletterLegalNote";
 import CoastrentOfficeNote from "@/components/CoastrentOfficeNote";
 import { useLanguage } from "@/hooks/use-language";
-import { BUSINESS_ADDRESS_FORMATTED } from "@shared/businessProfile";
+import { useBusinessStats } from "@/hooks/useBusinessStats";
+import {
+  BUSINESS_ADDRESS_FORMATTED,
+  GBP_PROFILE_URL,
+  REVIEW_PORTALS,
+} from "@shared/businessProfile";
 import CentresNLCatalunyaLogo from "@/components/icons/CentresNLCatalunyaLogo";
 import ClusterNauticLogo from "@/components/icons/ClusterNauticLogo";
 import DonQualitaLogo from "@/components/icons/DonQualitaLogo";
@@ -48,6 +61,7 @@ export default function Footer() {
   const [website, setWebsite] = useState("");
   const [newsletterEmailError, setNewsletterEmailError] = useState(false);
   const reduce = useReducedMotion();
+  const { data: google } = useBusinessStats();
 
   const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -187,6 +201,24 @@ export default function Footer() {
     },
   ];
 
+  const reviewPortals = [
+    ...(google
+      ? [
+          {
+            name: "Google",
+            rating: google.rating,
+            count: google.userRatingCount,
+            url: GBP_PROFILE_URL,
+            Icon: SiGoogle,
+          },
+        ]
+      : []),
+    { ...REVIEW_PORTALS.tripadvisor, Icon: SiTripadvisor },
+    { ...REVIEW_PORTALS.bravissima, Icon: BravissimaIcon },
+  ];
+  const formatRating = (n: number) =>
+    n.toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
   const linkHref = (l: FooterLink) => (l.to ? localizedPath(l.to) : (l.href ?? "#"));
   const legalClass = `hover:text-primary-foreground transition-colors min-h-11 inline-flex items-center rounded ${ring}`;
 
@@ -230,6 +262,33 @@ export default function Footer() {
             >
               {eraCopy(t.footer.description, t.footer.descriptionPostEra ?? t.footer.description)}
             </p>
+            {/* Our score on each review site, linked to the page it comes from. */}
+            <ul
+              className="flex flex-wrap gap-x-7 gap-y-2 max-sm:justify-between max-sm:gap-x-2"
+              data-testid="footer-review-portals"
+            >
+              {reviewPortals.map(({ name, rating, count, url, Icon }) => (
+                <li key={name}>
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${name}: ${formatRating(rating)}/5, ${count} ${t.reviews.opinions}`}
+                    className={`inline-flex min-h-11 items-center gap-2 rounded-sm text-primary-foreground/80 transition-colors [@media(hover:hover)]:hover:text-primary-foreground ${ring}`}
+                  >
+                    <Icon className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" aria-hidden="true" />
+                    <span className="leading-tight">
+                      <span className="block text-base font-semibold tabular-nums text-primary-foreground">
+                        {formatRating(rating)}/5
+                      </span>
+                      <span className="block text-xs text-primary-foreground/70">
+                        {name} ({count})
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
 
           {/* Newsletter */}
