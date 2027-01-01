@@ -5710,7 +5710,7 @@ export const de: Translations = {
     specDepositLabel: "Kaution",
     pricingTitle: "Preise der privaten Bootstour mit Skipper",
     pricingIntro:
-      "Der Preis gilt pro Boot, nicht pro Person: zu sechst sind das ab 40€ pro Kopf für die 2 Stunden. Saison von April bis Oktober, Ausfahrten zwischen 9:00 und 20:00 Uhr.",
+      "Der Preis gilt pro Boot, nicht pro Person: zu sechst sind das ab 45€ pro Kopf für die 2 Stunden. Saison von April bis Oktober, Ausfahrten zwischen 9:00 und 20:00 Uhr.",
     pricingColDuration: "Dauer",
     pricingDurations: ["2 Stunden", "3 Stunden", "4 Stunden"],
     seasonLow: "April bis Juni und September",
@@ -6250,7 +6250,7 @@ export const de: Translations = {
         },
         {
           question: 'Wie viel kostet die private Exkursion mit Kapitän nach Tossa?',
-          answer: 'Pacific Craft 625 mit professionellem Skipper, max. 4 Std., bis zu 6 Personen (plus Skipper). Ab {excursionBaja4h} € Nebensaison (April–Juni, September–Saisonende). Inklusive MwSt., Skipper, Liegeplatz, Reinigung und Versicherung. Kraftstoff separat.',
+          answer: 'Pacific Craft 625 mit professionellem Skipper, max. 4 Std., bis zu 6 Personen (plus Skipper). Ab {excursionBaja4h} € für 4 Stunden in der Nebensaison (April–Juni, September–Saisonende). Inklusive MwSt., Skipper, Liegeplatz, Reinigung und Versicherung. Kraftstoff separat.',
         },
         {
           question: 'Wie viel kostet die Miete nach Tossa mit Licencia de Navegación (LN)?',
@@ -6316,7 +6316,7 @@ export const de: Translations = {
         ctaDescription: 'Buchen Sie Ihr Boot ab dem Hafen von Blanes und erleben Sie das einzigartige Erlebnis, auf dem Seeweg das schönste mittelalterliche Dorf der Costa Brava zu erreichen.',
         ctaButton: 'Ausflug nach Tossa buchen',
         warningTitle: 'Zwei Wege von Blanes nach Tossa',
-        warningBody: "Seit dem 1. Oktober 2026 werden keine führerscheinfreien Boote mehr vermietet. Um von Blanes nach Tossa zu kommen, haben Sie zwei Möglichkeiten: (1) Selbstfahrer-Miete mit der Licencia de Navegación (feste Pakete 2 h / 4 h / 8 h ab {licBaja2h} € mit Mingolla Brava 19, Trimarchi 57S oder Pacific Craft 625, MwSt., Liegeplatz, Reinigung und Versicherung inklusive; Treibstoff und 500 € Kaution extra), oder (2) die <a href=\"/es/barco/excursion-privada\" class=\"underline font-medium text-foreground hover:text-primary\">Private Bootsfahrt mit Kapitän</a> (Pacific Craft 625 + Skipper, max. 4 h, bis zu 6 Pers., ab {excursionBaja4h} € inkl. MwSt., Skipper, Liegeplatz, Reinigung und Versicherung; Treibstoff extra). Wenn Sie den Schein noch nicht haben: Die Licencia de Navegación erwerben Sie an 1 Tag ohne Prüfung.",
+        warningBody: "Seit dem 1. Oktober 2026 werden keine führerscheinfreien Boote mehr vermietet. Um von Blanes nach Tossa zu kommen, haben Sie zwei Möglichkeiten: (1) Selbstfahrer-Miete mit der Licencia de Navegación (feste Pakete 2 h / 4 h / 8 h ab {licBaja2h} € mit Mingolla Brava 19, Trimarchi 57S oder Pacific Craft 625, MwSt., Liegeplatz, Reinigung und Versicherung inklusive; Treibstoff und 500 € Kaution extra), oder (2) die <a href=\"/es/barco/excursion-privada\" class=\"underline font-medium text-foreground hover:text-primary\">Private Bootsfahrt mit Kapitän</a> (Pacific Craft 625 + Skipper, max. 4 h, bis zu 6 Pers., ab {excursionBaja4h} € für 4 Stunden inkl. MwSt., Skipper, Liegeplatz, Reinigung und Versicherung; Treibstoff extra). Wenn Sie den Schein noch nicht haben: Die Licencia de Navegación erwerben Sie an 1 Tag ohne Prüfung.",
         crossLinkingText: 'Wir bieten auch Service für Touristen, die in <a href="{malgratPath}" class="text-primary hover:underline font-medium">Malgrat de Mar</a>, <a href="{santaSusannaPath}" class="text-primary hover:underline font-medium">Santa Susanna</a> und <a href="{calellaPath}" class="text-primary hover:underline font-medium">Calella</a> untergebracht sind. Von diesen Küstenorten des Maresme erreicht man den Hafen von Blanes in 10-20 Minuten mit dem Auto.',
         relatedTitle: 'Verwandte Dienstleistungen und Ziele',
         relatedCostaBrava: 'Weitere Ziele an der Costa Brava',

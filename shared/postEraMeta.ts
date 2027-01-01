@@ -139,8 +139,9 @@ export const POST_ERA_META: Record<string, LangMap> = {
   },
   "/alquiler-barcos-blanes": {
     es: {
-      title: "Alquiler Barcos Puerto Blanes | Con Titulín o Patrón",
-      description: `Alquila barcos en el Puerto de Blanes (Costa Brava): lanchas con Licencia de Navegación o excursión con patrón. Hasta 115 CV y 7 plazas. ★${R} Google.`,
+      // Ola 2: vuelve el verbo en singular ("alquiler de barco en Blanes"), la query que la landing debe ganar a la home.
+      title: `Alquiler de Barco en Blanes | Puerto, Titulín o Patrón | ★${R}`,
+      description: `Alquiler de barco en el Puerto de Blanes: lanchas con Licencia de Navegación (titulín) o excursión con patrón. Hasta 115 CV y 7 plazas. ★${R} Google.`,
     },
     en: {
       title: "Boat Rental Blanes Port | Licence or Skipper",

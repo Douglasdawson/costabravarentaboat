@@ -3515,6 +3515,9 @@ ${internalLinksHtml(lang, ["licensed", "captained", "pricing", "blanes"])}
 <h1>${esc(homeH1)}</h1>
 <p>${esc(homeSummary)}</p>
 <p>${esc(heroT?.specsLine ?? "")}</p>
+<p>
+${placeLinksHtml}
+</p>
 ${section(fe.withLicense?.title, [fe.withLicense?.description, heroT?.licenseNote])}
 ${section(tHome.captainedPage?.crossLinkLabel, [tHome.captainedPage?.heroDescription])}
 ${section(tHome.navigationLicensePage?.hero?.title, [tHome.navigationLicensePage?.fleet?.body, heroT?.subtitleLine2])}
@@ -3532,9 +3535,6 @@ ${tHome.faqPreview?.title ? `<h2>${esc(tHome.faqPreview.title)}</h2>\n${homeFaqH
   <a href="${BASE_URL}${getLocalizedPath("boatClub", lang)}">${esc(tHome.boatClubPage?.navLabel ?? "Boat Club")}</a> ·
   <a href="${jetskiHref}">${esc(jetskiLabel)}</a> ·
   <a href="${efoilHref}">${esc(efoilLabel)}</a>
-</p>
-<p>
-${placeLinksHtml}
 </p>
 <p>
   <a href="https://wa.me/34611500372">${esc(ctaLabel)}</a> ·

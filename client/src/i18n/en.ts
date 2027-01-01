@@ -5735,7 +5735,7 @@ export const en: Translations = {
     specDepositLabel: "Deposit",
     pricingTitle: "Private excursion with skipper: prices",
     pricingIntro:
-      "The price is per boat, not per person: between 6 of you it works out from 40€ each for the 2 hours. Season from April to October, departures between 9:00 and 20:00.",
+      "The price is per boat, not per person: between 6 of you it works out from 45€ each for the 2 hours. Season from April to October, departures between 9:00 and 20:00.",
     pricingColDuration: "Duration",
     pricingDurations: ["2 hours", "3 hours", "4 hours"],
     seasonLow: "April-June and September",
@@ -6275,7 +6275,7 @@ export const en: Translations = {
         },
         {
           question: 'How much does the Private Excursion with Captain to Tossa cost?',
-          answer: 'Pacific Craft 625 with professional skipper, 4 h maximum, up to 6 people (plus the skipper). From {excursionBaja4h} € low season (April–June, September–close). Includes VAT, skipper, mooring, cleaning and insurance. Fuel extra.',
+          answer: 'Pacific Craft 625 with professional skipper, 4 h maximum, up to 6 people (plus the skipper). From {excursionBaja4h} € for the 4 hours in low season (April–June, September–close). Includes VAT, skipper, mooring, cleaning and insurance. Fuel extra.',
         },
         {
           question: 'How much does it cost to rent to Tossa with the Licencia de Navegación (LN)?',
@@ -6341,7 +6341,7 @@ export const en: Translations = {
         ctaDescription: 'Book your boat from the Port of Blanes and experience the unique thrill of arriving by sea at the most beautiful medieval town on the Costa Brava.',
         ctaButton: 'Book a Trip to Tossa',
         warningTitle: 'Two ways to reach Tossa from Blanes',
-        warningBody: "From 1 October 2026 licence-free boats are no longer rented. To reach Tossa from Blanes you have two options: (1) self-drive rental with the Licencia de Navegación (fixed packages 2 h / 4 h / 8 h from {licBaja2h} € with Mingolla Brava 19, Trimarchi 57S or Pacific Craft 625, VAT, mooring, cleaning and insurance included; fuel and 500 € deposit separate), or (2) the <a href=\"/es/barco/excursion-privada\" class=\"underline font-medium text-foreground hover:text-primary\">Private Excursion with Captain</a> (Pacific Craft 625 + skipper, 4 h maximum, up to 6 pax, from {excursionBaja4h} € with VAT, skipper, mooring, cleaning and insurance included; fuel separate). If you don't have the licence yet, the Licencia de Navegación is obtained in 1 day with no exam.",
+        warningBody: "From 1 October 2026 licence-free boats are no longer rented. To reach Tossa from Blanes you have two options: (1) self-drive rental with the Licencia de Navegación (fixed packages 2 h / 4 h / 8 h from {licBaja2h} € with Mingolla Brava 19, Trimarchi 57S or Pacific Craft 625, VAT, mooring, cleaning and insurance included; fuel and 500 € deposit separate), or (2) the <a href=\"/es/barco/excursion-privada\" class=\"underline font-medium text-foreground hover:text-primary\">Private Excursion with Captain</a> (Pacific Craft 625 + skipper, 4 h maximum, up to 6 pax, from {excursionBaja4h} € for the 4 hours with VAT, skipper, mooring, cleaning and insurance included; fuel separate). If you don't have the licence yet, the Licencia de Navegación is obtained in 1 day with no exam.",
         crossLinkingText: 'We also offer service for tourists staying in <a href="{malgratPath}" class="text-primary hover:underline font-medium">Malgrat de Mar</a>, <a href="{santaSusannaPath}" class="text-primary hover:underline font-medium">Santa Susanna</a> and <a href="{calellaPath}" class="text-primary hover:underline font-medium">Calella</a>. From these towns on the Maresme coast, Blanes Port can be reached in 10-20 minutes by car.',
         relatedTitle: 'Related services and destinations',
         relatedCostaBrava: 'More destinations on the Costa Brava',

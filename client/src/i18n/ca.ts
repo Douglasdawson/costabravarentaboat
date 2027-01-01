@@ -5688,7 +5688,7 @@ export const ca: Translations = {
     specDepositLabel: "Fiança",
     pricingTitle: "Preus de l'excursió privada amb patró",
     pricingIntro:
-      "El preu és per vaixell, no per persona: entre 6 surt des de 40€ per cap les 2 hores. Temporada d'abril a octubre, sortides entre les 9:00 i les 20:00.",
+      "El preu és per vaixell, no per persona: entre 6 surt des de 45€ per cap les 2 hores. Temporada d'abril a octubre, sortides entre les 9:00 i les 20:00.",
     pricingColDuration: "Durada",
     pricingDurations: ["2 hores", "3 hores", "4 hores"],
     seasonLow: "Abril-juny i setembre",
@@ -6228,7 +6228,7 @@ export const ca: Translations = {
         },
         {
           question: 'Quan costa l\'Excursió Privada amb Capità a Tossa?',
-          answer: 'Pacific Craft 625 amb patró professional, 4 h màxim, fins a 6 persones (més el patró). Des de {excursionBaja4h} € temporada baixa (abril-juny, setembre-tancament). Inclou IVA, patró, amarratge, neteja i assegurança. Combustible a part.',
+          answer: 'Pacific Craft 625 amb patró professional, 4 h màxim, fins a 6 persones (més el patró). Des de {excursionBaja4h} € les 4 hores en temporada baixa (abril-juny, setembre-tancament). Inclou IVA, patró, amarratge, neteja i assegurança. Combustible a part.',
         },
         {
           question: 'Quan costa llogar a Tossa amb Llicència de Navegació (LN)?',
@@ -6294,7 +6294,7 @@ export const ca: Translations = {
         ctaDescription: 'Reserva el teu vaixell des del Port de Blanes i viu l\'experiència única d\'arribar per mar al poble medieval més bonic de la Costa Brava.',
         ctaButton: 'Reservar Excursió a Tossa',
         warningTitle: 'Dues maneres d\'arribar a Tossa des de Blanes',
-        warningBody: "Des de l'1 d'octubre de 2026 ja no es lloguen barques sense llicència. Per arribar a Tossa des de Blanes tens dues opcions: (1) autolloguer amb Llicència de Navegació (packs tancats 2 h / 4 h / 8 h des de {licBaja2h} € amb Mingolla Brava 19, Trimarchi 57S o Pacific Craft 625, IVA, amarratge, neteja i assegurança inclosos; combustible i fiança de 500 € a part), o (2) l'<a href=\"/es/barco/excursion-privada\" class=\"underline font-medium text-foreground hover:text-primary\">Excursió Privada amb Capità</a> (Pacific Craft 625 + patró, 4 h màxim, fins a 6 pax, des de {excursionBaja4h} € amb IVA, patró, amarratge, neteja i assegurança inclosos; combustible a part). Si encara no tens el títol, la Llicència de Navegació es treu en 1 dia, sense examen.",
+        warningBody: "Des de l'1 d'octubre de 2026 ja no es lloguen barques sense llicència. Per arribar a Tossa des de Blanes tens dues opcions: (1) autolloguer amb Llicència de Navegació (packs tancats 2 h / 4 h / 8 h des de {licBaja2h} € amb Mingolla Brava 19, Trimarchi 57S o Pacific Craft 625, IVA, amarratge, neteja i assegurança inclosos; combustible i fiança de 500 € a part), o (2) l'<a href=\"/es/barco/excursion-privada\" class=\"underline font-medium text-foreground hover:text-primary\">Excursió Privada amb Capità</a> (Pacific Craft 625 + patró, 4 h màxim, fins a 6 pax, des de {excursionBaja4h} € les 4 hores amb IVA, patró, amarratge, neteja i assegurança inclosos; combustible a part). Si encara no tens el títol, la Llicència de Navegació es treu en 1 dia, sense examen.",
         crossLinkingText: 'També oferim servei per a turistes allotjats a <a href="{malgratPath}" class="text-primary hover:underline font-medium">Malgrat de Mar</a>, <a href="{santaSusannaPath}" class="text-primary hover:underline font-medium">Santa Susanna</a> i <a href="{calellaPath}" class="text-primary hover:underline font-medium">Calella</a>. Des d\'aquests pobles de la costa del Maresme s\'arriba al Port de Blanes en 10-20 minuts amb cotxe.',
         relatedTitle: 'Serveis i destinacions relacionats',
         relatedCostaBrava: 'Més destinacions a la Costa Brava',

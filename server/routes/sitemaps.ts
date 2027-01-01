@@ -9,6 +9,7 @@ import {
   CAPTAINED_LANDING_LASTMOD,
   TITULIN_PILLAR_LASTMOD,
   TOSSA_LANDING_LASTMOD,
+  BLANES_LANDING_LASTMOD,
   SCHOOL_HUB_LASTMOD,
 } from "../../shared/seoLastmod";
 import { isJetSkiProduct } from "../../shared/jetskiProducts";
@@ -321,7 +322,7 @@ export function registerSitemapRoutes(app: Express) {
       // from that file fall back to ES-only.
 
       // Location pages
-      sitemap += generateUrlEntry(baseUrl, "locationBlanes", "0.7", null, "monthly");
+      sitemap += generateUrlEntry(baseUrl, "locationBlanes", "0.7", BLANES_LANDING_LASTMOD, "monthly");
       sitemap += generateUrlEntry(baseUrl, "locationLloret", "0.7", null, "monthly");
       sitemap += generateUrlEntry(baseUrl, "locationTossa", "0.7", TOSSA_LANDING_LASTMOD, "monthly");
       sitemap += generateUrlEntry(baseUrl, "locationMalgrat", "0.7", null, "monthly");

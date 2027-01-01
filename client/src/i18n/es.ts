@@ -2203,7 +2203,7 @@ export const es: Translations = {
         {
           question: "¿Cuánto cuesta la Excursión Privada con Capitán a Tossa?",
           answer:
-            "Pacific Craft 625 con patrón profesional, 4 h máximo, hasta 6 personas (más el patrón). Desde {excursionBaja4h} € temporada baja (abril-junio, septiembre-cierre). Incluye IVA, patrón, amarre, limpieza y seguro. Combustible aparte.",
+            "Pacific Craft 625 con patrón profesional, 4 h máximo, hasta 6 personas (más el patrón). Desde {excursionBaja4h} € las 4 horas en temporada baja (abril-junio, septiembre-cierre). Incluye IVA, patrón, amarre, limpieza y seguro. Combustible aparte.",
         },
         {
           question: "¿Cuánto cuesta alquilar a Tossa con Licencia de Navegación (LN)?",
@@ -2286,7 +2286,7 @@ export const es: Translations = {
         ctaButton: "Reservar Excursión a Tossa",
         warningTitle: "Dos formas de llegar a Tossa desde Blanes",
         warningBody:
-          "Desde el 1 de octubre de 2026 ya no se alquilan barcos sin licencia. Para llegar a Tossa desde Blanes tienes dos opciones: (1) auto-alquiler con Licencia de Navegación (packs cerrados 2 h / 4 h / 8 h desde {licBaja2h} € con Mingolla Brava 19, Trimarchi 57S o Pacific Craft 625, IVA, amarre, limpieza y seguro incluidos; combustible y fianza 500 € aparte), o (2) la <a href=\"/es/barco/excursion-privada\" class=\"underline font-medium text-foreground hover:text-primary\">Excursión Privada con Capitán</a> (Pacific Craft 625 + patrón, 4 h máximo, hasta 6 pax, desde {excursionBaja4h} € con IVA, patrón, amarre, limpieza y seguro incluidos; combustible aparte). Si todavía no tienes el título, la Licencia de Navegación se saca en 1 día, sin examen.",
+          "Desde el 1 de octubre de 2026 ya no se alquilan barcos sin licencia. Para llegar a Tossa desde Blanes tienes dos opciones: (1) auto-alquiler con Licencia de Navegación (packs cerrados 2 h / 4 h / 8 h desde {licBaja2h} € con Mingolla Brava 19, Trimarchi 57S o Pacific Craft 625, IVA, amarre, limpieza y seguro incluidos; combustible y fianza 500 € aparte), o (2) la <a href=\"/es/barco/excursion-privada\" class=\"underline font-medium text-foreground hover:text-primary\">Excursión Privada con Capitán</a> (Pacific Craft 625 + patrón, 4 h máximo, hasta 6 pax, desde {excursionBaja4h} € las 4 horas con IVA, patrón, amarre, limpieza y seguro incluidos; combustible aparte). Si todavía no tienes el título, la Licencia de Navegación se saca en 1 día, sin examen.",
         crossLinkingText:
           'También ofrecemos servicio para turistas alojados en <a href="{malgratPath}" class="text-primary hover:underline font-medium">Malgrat de Mar</a>, <a href="{santaSusannaPath}" class="text-primary hover:underline font-medium">Santa Susanna</a> y <a href="{calellaPath}" class="text-primary hover:underline font-medium">Calella</a>. Desde estos pueblos de la costa del Maresme se llega al Puerto de Blanes en 10-20 minutos por carretera.',
         relatedTitle: "Servicios y destinos relacionados",
@@ -7031,7 +7031,7 @@ export const es: Translations = {
     specDepositLabel: "Fianza",
     pricingTitle: "Precios de la excursión privada con patrón",
     pricingIntro:
-      "El precio es por barco, no por persona: entre 6 sale desde 40€ por cabeza las 2 horas. Temporada de abril a octubre, salidas entre las 9:00 y las 20:00.",
+      "El precio es por barco, no por persona: entre 6 sale desde 45€ por cabeza las 2 horas. Temporada de abril a octubre, salidas entre las 9:00 y las 20:00.",
     pricingColDuration: "Duración",
     pricingDurations: ["2 horas", "3 horas", "4 horas"],
     seasonLow: "Abril-junio y septiembre",

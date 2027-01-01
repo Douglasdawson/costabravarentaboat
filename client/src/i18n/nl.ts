@@ -5704,7 +5704,7 @@ export const nl: Translations = {
     specDepositLabel: "Borg",
     pricingTitle: "Prijzen van de privé boottocht met schipper",
     pricingIntro:
-      "De prijs is per boot, niet per persoon: met zes komt dat neer op vanaf 40€ per persoon voor 2 uur. Seizoen van april tot oktober, vertrek tussen 9:00 en 20:00.",
+      "De prijs is per boot, niet per persoon: met zes komt dat neer op vanaf 45€ per persoon voor 2 uur. Seizoen van april tot oktober, vertrek tussen 9:00 en 20:00.",
     pricingColDuration: "Duur",
     pricingDurations: ["2 uur", "3 uur", "4 uur"],
     seasonLow: "April-juni en september",
@@ -6244,7 +6244,7 @@ export const nl: Translations = {
         },
         {
           question: 'Hoeveel kost de privé-excursie met schipper naar Tossa?',
-          answer: 'Pacific Craft 625 met professionele schipper, maximaal 4 uur, tot 6 personen (plus de schipper). Vanaf {excursionBaja4h} € laagseizoen (april-juni, september-sluiting). Inclusief btw, schipper, aanlegplaats, reiniging en verzekering. Brandstof apart.',
+          answer: 'Pacific Craft 625 met professionele schipper, maximaal 4 uur, tot 6 personen (plus de schipper). Vanaf {excursionBaja4h} € voor 4 uur in het laagseizoen (april-juni, september-sluiting). Inclusief btw, schipper, aanlegplaats, reiniging en verzekering. Brandstof apart.',
         },
         {
           question: 'Hoeveel kost huren naar Tossa met de Licencia de Navegación (LN)?',
@@ -6310,7 +6310,7 @@ export const nl: Translations = {
         ctaDescription: 'Reserveer je boot vanuit de haven van Blanes en beleef de unieke ervaring om over zee aan te komen bij het mooiste middeleeuwse dorp van de Costa Brava.',
         ctaButton: 'Uitstapje naar Tossa Reserveren',
         warningTitle: 'Twee manieren om vanuit Blanes naar Tossa te gaan',
-        warningBody: "Sinds 1 oktober 2026 worden boten zonder vaarbewijs niet meer verhuurd. Om vanuit Blanes naar Tossa te gaan heb je twee opties: (1) zelf varen met de Licencia de Navegación (vaste pakketten 2 u / 4 u / 8 u vanaf {licBaja2h} € met Mingolla Brava 19, Trimarchi 57S of Pacific Craft 625, inclusief btw, ligplaats, schoonmaak en verzekering; brandstof en borg van 500 € apart), of (2) de <a href=\"/es/barco/excursion-privada\" class=\"underline font-medium text-foreground hover:text-primary\">Privé-excursie met Schipper</a> (Pacific Craft 625 + schipper, max. 4 u, tot 6 pers., vanaf {excursionBaja4h} € inclusief btw, schipper, ligplaats, schoonmaak en verzekering; brandstof apart). Heb je het vaarbewijs nog niet, dan haal je de Licencia de Navegación in 1 dag, zonder examen.",
+        warningBody: "Sinds 1 oktober 2026 worden boten zonder vaarbewijs niet meer verhuurd. Om vanuit Blanes naar Tossa te gaan heb je twee opties: (1) zelf varen met de Licencia de Navegación (vaste pakketten 2 u / 4 u / 8 u vanaf {licBaja2h} € met Mingolla Brava 19, Trimarchi 57S of Pacific Craft 625, inclusief btw, ligplaats, schoonmaak en verzekering; brandstof en borg van 500 € apart), of (2) de <a href=\"/es/barco/excursion-privada\" class=\"underline font-medium text-foreground hover:text-primary\">Privé-excursie met Schipper</a> (Pacific Craft 625 + schipper, max. 4 u, tot 6 pers., vanaf {excursionBaja4h} € voor 4 uur inclusief btw, schipper, ligplaats, schoonmaak en verzekering; brandstof apart). Heb je het vaarbewijs nog niet, dan haal je de Licencia de Navegación in 1 dag, zonder examen.",
         crossLinkingText: 'We bieden ook service voor toeristen die verblijven in <a href="{malgratPath}" class="text-primary hover:underline font-medium">Malgrat de Mar</a>, <a href="{santaSusannaPath}" class="text-primary hover:underline font-medium">Santa Susanna</a> en <a href="{calellaPath}" class="text-primary hover:underline font-medium">Calella</a>. Vanuit deze plaatsen aan de kust van de Maresme bereik je de haven van Blanes in 10-20 minuten met de auto.',
         relatedTitle: 'Gerelateerde services en bestemmingen',
         relatedCostaBrava: 'Meer bestemmingen aan de Costa Brava',

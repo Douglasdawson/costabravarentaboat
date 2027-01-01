@@ -180,6 +180,11 @@ describe("home bodyFallback", () => {
       expect(links).toContain(getLocalizedPath("categoryCaptained", lang));
       expect(links).toContain(getLocalizedPath("navigationLicense", lang));
       expect(links).not.toContain(getLocalizedPath("categoryLicenseFree", lang));
+      // keyword link to the Blanes landing sits in the top of the body, not after ~1,100 words
+      const body = fallbackOf(r.text);
+      const before = body.slice(0, body.indexOf(`href="https://www.costabravarentaboat.com${getLocalizedPath("locationBlanes", lang)}"`));
+      expect(before.length, "home links Blanes").toBeGreaterThan(0);
+      expect(before.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length).toBeLessThan(200);
     });
 
     it(`${lang}: home body carries the FAQ answers (800+ words)`, async () => {
