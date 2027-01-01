@@ -181,8 +181,8 @@ export const SEO_CONFIGS: Record<Language, Record<string, SEOConfig>> = {
       // "sin patr\u00f3n" (808 imp pos 9.8) y Tossa (1,844 imp). Retarget completo;
       // "con licencia" queda como cualificador de body. MUST mirror STATIC_META
       // de server/seoInjector.ts (regla del bug Lloret/Maresme).
-      title: "Alquiler Lancha Costa Brava Sin Patr\u00f3n | Blanes desde 175\u20ac",
-      description: `3 lanchas de 80 a 115 CV para pilotar t\u00fa mismo desde Blanes: Lloret 15 min, Tossa de Mar 30-45 min. Basta la Licencia de Navegaci\u00f3n. ${BUSINESS_RATING_STR}\u2605 Google.`,
+      title: "Alquiler Barcos con Licencia | Lancha Sin Patr\u00f3n en Blanes",
+      description: `Alquiler de barcos con licencia en Blanes: 3 lanchas de 80 a 115 CV sin patr\u00f3n. Lloret 15 min, Tossa 30-45 min. Basta la Licencia de Navegaci\u00f3n. ${BUSINESS_RATING_STR}\u2605 Google.`,
       keywords: "alquiler lancha costa brava, alquiler lancha blanes, alquiler barco sin patron costa brava, alquiler lanchas costa brava, alquiler motora costa brava, barcos con licencia blanes, alquiler barco con licencia, lancha sin patron blanes",
       ogTitle: "Alquiler de Lanchas Sin Patr\u00f3n en Blanes | Tossa en 30-45 min",
       ogDescription: `3 lanchas 80-115 CV. T\u00fa al tim\u00f3n con tu Licencia de Navegaci\u00f3n. Verificamos t\u00edtulos extranjeros online. ${BUSINESS_RATING_STR}\u2605 Google.`

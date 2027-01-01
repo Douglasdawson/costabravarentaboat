@@ -964,13 +964,15 @@ const STATIC_META: Record<string, Partial<Record<LangCode, SEOMeta>>> = {
       description: "5 лодок без лицензии в Бланесе от 70€/ч. Топливо включено, 4-7 человек. Без опыта, обучение 15 мин. 4.8★ Google. Бронируйте онлайн.",
     },
   },
+  // 2027-01-01: "alquiler barcos con licencia" is back as the top query of the segment (GSC Dec 2026:
+  // 295 imp between home pos 34 and this page pos 79), so the ES title leads with it and keeps "lancha sin patrón".
   // Retargeted 2026-08-06: GSC shows zero demand for "con licencia" (225 imp/90d)
   // while "lancha" (636), "sin patrón" (808) and Tossa (1,844) carry the segment.
   // MUST mirror client seo-config.ts categoryLicensed exactly (Lloret/Maresme rule).
   "/barcos-con-licencia": {
     es: {
-      title: "Alquiler Lancha Costa Brava Sin Patrón | Blanes desde 175€",
-      description: `3 lanchas de 80 a 115 CV para pilotar tú mismo desde Blanes: Lloret 15 min, Tossa de Mar 30-45 min. Basta la Licencia de Navegación. ${BUSINESS_RATING_STR}★ Google.`,
+      title: "Alquiler Barcos con Licencia | Lancha Sin Patrón en Blanes",
+      description: `Alquiler de barcos con licencia en Blanes: 3 lanchas de 80 a 115 CV sin patrón. Lloret 15 min, Tossa 30-45 min. Basta la Licencia de Navegación. ${BUSINESS_RATING_STR}★ Google.`,
       ogTitle: "Alquiler de Lanchas Sin Patrón en Blanes | Tossa en 30-45 min",
       ogDescription: `3 lanchas 80-115 CV. Tú al timón con tu Licencia de Navegación. Verificamos títulos extranjeros online. ${BUSINESS_RATING_STR}★ Google.`,
     },
